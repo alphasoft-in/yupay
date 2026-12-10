@@ -1,0 +1,637 @@
+  <!-- ================= MODAL: REGISTRAR MOVIMIENTO (ENTRADA / DESPACHO) ================= -->
+  @if (host().isMovementModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <!-- Header del Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6 shrink-0" [class]="host().movementForm.type === 'ENTRADA' ? 'text-blue-600' : 'text-orange-500'"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="m16 3 4 4-4 4" />
+            <path d="M20 7H4" />
+            <path d="m8 21-4-4 4-4" />
+            <path d="M4 17h16" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800">
+              {{ host().movementForm.type === 'ENTRADA' ? 'Registrar Entrada de Mercadería' : 'Despachar a Área Operativa' }}
+            </h3>
+            <p class="text-[11px] text-slate-400 font-normal">Movimiento oficial en el Kárdex de Almacén</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeMovementModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Formulario del Modal -->
+      <div class="p-5 space-y-3.5 text-xs">
+        <!-- Tipo de Movimiento -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Tipo de Operación</label>
+          <div class="relative">
+            <select [ngModel]="host().movementForm.type" (ngModelChange)="host().onMovementTypeChange($event)"
+              class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+              <option value="ENTRADA">Entrada por Compra (Proveedor)</option>
+              <option value="SALIDA_PARRILLAS">Despacho a Parrillas (Pollos / Carbón)</option>
+              <option value="SALIDA_COCINA">Despacho a Cocina (Papas / Aceite / Salsas)</option>
+              <option value="SALIDA_BAR">Despacho a Bar & Bebidas (Gaseosas / Cervezas)</option>
+              <option value="MERMA">Merma / Baja Operativa Justificada</option>
+              <option value="AJUSTE">Ajuste Físico de Inventario</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Insumo Seleccionado -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Insumo / Producto de Almacén</label>
+          <div class="relative">
+            <select [(ngModel)]="host().movementForm.itemId" (ngModelChange)="host().onMovementItemSelect($event)"
+              [disabled]="host().warehouseItems().length === 0"
+              class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <option value="" disabled>{{ host().warehouseItems().length === 0 ? 'No hay insumos registrados en almacén' :
+                'Seleccione un insumo...' }}</option>
+              @for (i of host().warehouseItems(); track i.id) {
+              <option [value]="i.id">[{{ i.code }}] {{ i.name }} (Stock: {{ i.currentStock }} {{ i.unit }})</option>
+              }
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+          @if (host().warehouseItems().length === 0) {
+          <div
+            class="mt-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] text-amber-800">
+            <span>No hay insumos registrados en el catálogo.</span>
+            <button type="button" (click)="host().closeMovementModal(); host().openNewItemModal()"
+              class="font-medium text-blue-600 hover:underline shrink-0 cursor-pointer">+ Crear insumo</button>
+          </div>
+          }
+        </div>
+
+        <!-- Cantidad y Costo -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Cantidad a Mover</label>
+            <input type="number" min="0.1" step="any" [(ngModel)]="host().movementForm.quantity"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Costo Unitario (S/)</label>
+            <input type="number" min="0" step="0.01" [(ngModel)]="host().movementForm.unitCost"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <!-- Documento y Destino/Proveedor -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">N° Guía / Factura / Vale</label>
+            <input type="text" [(ngModel)]="host().movementForm.documentNumber" placeholder="ej. BOL-001, FAC-001248 o GR-045"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">
+              {{ host().movementForm.type === 'ENTRADA' ? 'Proveedor' : 'Área Destino' }}
+            </label>
+            <input type="text" [(ngModel)]="host().movementForm.destinationOrSupplier"
+              [placeholder]="host().movementForm.type === 'ENTRADA' ? 'ej. Proveedor o mercado' : 'ej. Área Parrillas / Cocina'"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <!-- Responsable -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Responsable del Registro</label>
+          <div class="relative">
+            <select [(ngModel)]="host().movementForm.responsible"
+              class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+              <option value="" disabled>Seleccione responsable...</option>
+              @for (resp of host().warehouseResponsibleOptions(); track resp) {
+              <option [value]="resp">{{ resp }}</option>
+              }
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observaciones -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Observaciones / Notas (Opcional)</label>
+          <input type="text" [(ngModel)]="host().movementForm.notes"
+            placeholder="ej. Verificado con balanza digital, lote fresco"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" (click)="host().closeMovementModal()"
+          class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-normal transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().saveWarehouseMovement()"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition cursor-pointer shadow-xs">
+          Guardar Movimiento
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ================= MODAL: NUEVO / EDITAR INSUMO ================= -->
+  @if (host().isItemModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <!-- Header del Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+            <path d="M12 22V12" />
+            <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+            <path d="m7.5 4.27 9 5.15" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800">
+              {{ host().isEditItemMode() ? 'Editar Insumo del Catálogo' : 'Nuevo Insumo para Almacén' }}
+            </h3>
+            <p class="text-[11px] text-slate-400 font-normal">Ficha técnica y niveles de stock</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeItemModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Formulario del Insumo -->
+      <div class="p-5 space-y-3.5 text-xs">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Código</label>
+            <input type="text" [(ngModel)]="host().itemForm.code"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Categoría</label>
+            <div class="relative">
+              <select [(ngModel)]="host().itemForm.category"
+                class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                <option value="carnes">Carnes y Pollo</option>
+                <option value="verduras">Papas y Verduras</option>
+                <option value="abarrotes">Abarrotes y Carbón</option>
+                <option value="bebidas">Bebidas y Licores</option>
+                <option value="descartables">Descartables y Empaques</option>
+                <option value="limpieza">Limpieza y Desinfección</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre / Descripción del Insumo</label>
+          <input type="text" [(ngModel)]="host().itemForm.name" placeholder="ej. Pollo Entero Eviscerado"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Unidad de Medida</label>
+            <input type="text" [(ngModel)]="host().itemForm.unit" placeholder="Kg, Unid, Saco 50kg, etc."
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Costo Unitario Referencial (S/)</label>
+            <input type="number" min="0" step="0.01" [(ngModel)]="host().itemForm.unitCost"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Stock Actual</label>
+            <input type="number" min="0" step="any" [(ngModel)]="host().itemForm.currentStock"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Stock Mínimo</label>
+            <input type="number" min="0" step="any" [(ngModel)]="host().itemForm.minStock"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Stock Ideal</label>
+            <input type="number" min="0" step="any" [(ngModel)]="host().itemForm.idealStock"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Proveedor Habitual</label>
+          <input type="text" [(ngModel)]="host().itemForm.lastSupplier" placeholder="ej. San Fernando S.A."
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" (click)="host().closeItemModal()"
+          class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-normal transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().saveWarehouseItem()"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition cursor-pointer shadow-xs">
+          {{ host().isEditItemMode() ? 'Actualizar Insumo' : 'Crear Insumo' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ================= MODAL: DETALLE COMPLETO DEL INSUMO (FICHA TÉCNICA) ================= -->
+  @if (host().isDetailModalOpen() && host().selectedDetailItem()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- Header del Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800">Ficha Detallada del Insumo</h3>
+            <p class="text-[11px] text-slate-400 font-normal">Información integral de inventario, costos y control</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeItemDetailModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido con scroll -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Tarjeta de Identificación Principal -->
+        <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span
+                  class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">
+                  {{ host().selectedDetailItem()!.code }}
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-md font-normal" [class]="host().selectedDetailItem()!.category === 'carnes' ? 'bg-orange-50 text-orange-700 border border-orange-200/60' :
+                                      host().selectedDetailItem()!.category === 'verduras' ? 'bg-amber-50 text-amber-700 border border-amber-200/60' :
+                                      host().selectedDetailItem()!.category === 'abarrotes' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' :
+                                      host().selectedDetailItem()!.category === 'bebidas' ? 'bg-blue-50 text-blue-700 border border-blue-200/60' :
+                                      host().selectedDetailItem()!.category === 'descartables' ? 'bg-purple-50 text-purple-700 border border-purple-200/60' :
+                                      'bg-teal-50 text-teal-700 border border-teal-200/60'">
+                  {{ host().getCategoryLabel(host().selectedDetailItem()!.category) }}
+                </span>
+              </div>
+              <h4 class="text-sm font-semibold text-slate-900 leading-snug">{{ host().selectedDetailItem()!.name }}</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5 font-normal">Proveedor habitual: <span
+                  class="font-medium text-slate-700">{{ host().selectedDetailItem()!.lastSupplier }}</span></p>
+            </div>
+
+            <!-- Estado Badge -->
+            <div>
+              @if (host().selectedDetailItem()!.status === 'OPTIMO') {
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Stock Óptimo</span>
+              </span>
+              } @else if (host().selectedDetailItem()!.status === 'POR_AGOTAR') {
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-normal bg-amber-50 text-amber-700 border border-amber-200/80">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>Por Agotar</span>
+              </span>
+              } @else {
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-normal bg-rose-50 text-rose-700 border border-rose-200/80">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span>Stock Crítico</span>
+              </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Tarjetas de Métricas Clave -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100/80 text-center">
+            <span class="text-[10.5px] font-medium text-blue-600 block mb-0.5">Stock Físico</span>
+            <div class="font-mono text-base font-bold text-slate-800">
+              {{ host().selectedDetailItem()!.currentStock }}
+            </div>
+            <span class="text-[10px] text-slate-500 font-normal">{{ host().selectedDetailItem()!.unit }}</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
+            <span class="text-[10.5px] font-medium text-slate-500 block mb-0.5">Costo Unitario</span>
+            <div class="font-mono text-base font-semibold text-slate-800">
+              S/ {{ host().selectedDetailItem()!.unitCost | number:'1.2-2' }}
+            </div>
+            <span class="text-[10px] text-slate-400 font-normal">por {{ host().selectedDetailItem()!.unit }}</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
+            <span class="text-[10.5px] font-medium text-slate-500 block mb-0.5">Valorización Total</span>
+            <div class="font-mono text-base font-semibold text-slate-800">
+              S/ {{ (host().selectedDetailItem()!.currentStock * host().selectedDetailItem()!.unitCost) | number:'1.2-2' }}
+            </div>
+            <span class="text-[10px] text-slate-400 font-normal">capital en almacén</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
+            <span class="text-[10.5px] font-medium text-slate-500 block mb-0.5">Límites de Control</span>
+            <div class="font-mono text-xs font-medium text-slate-700 mt-1">
+              Mín: <span class="font-semibold text-rose-600">{{ host().selectedDetailItem()!.minStock }}</span> / Max: <span
+                class="font-semibold text-emerald-600">{{ host().selectedDetailItem()!.idealStock }}</span>
+            </div>
+            <span class="text-[10px] text-slate-400 font-normal">{{ host().selectedDetailItem()!.unit }}</span>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Detalles Operativos -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
+          <h5 class="text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Parámetros Operativos</h5>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">Unidad de Medida / Presentación:</span>
+              <span class="text-slate-800 font-medium">{{ host().selectedDetailItem()!.unit }}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">Categoría Logística:</span>
+              <span class="text-slate-800 font-medium">{{ host().getCategoryLabel(host().selectedDetailItem()!.category) }}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">Proveedor Principal:</span>
+              <span class="text-slate-800 font-medium">{{ host().selectedDetailItem()!.lastSupplier }}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">Última Actualización:</span>
+              <span class="text-slate-600 font-mono text-[11px]">{{ host().selectedDetailItem()!.updatedAt }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial de Movimientos Recientes de este Insumo -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h5 class="text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Últimos Movimientos en Kárdex
+            </h5>
+            <span class="text-[10px] text-slate-400 font-normal">Últimos 5 registros</span>
+          </div>
+
+          @if (host().selectedItemMovements().length > 0) {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px]">
+              <thead>
+                <tr class="text-slate-400 border-b border-slate-100 text-[10px] uppercase">
+                  <th class="py-1 px-2">Fecha</th>
+                  <th class="py-1 px-2">Operación</th>
+                  <th class="py-1 px-2 text-right">Cantidad</th>
+                  <th class="py-1 px-2">Doc / Ref</th>
+                  <th class="py-1 px-2">Responsable</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (m of host().selectedItemMovements(); track m.id) {
+                <tr>
+                  <td class="py-1.5 px-2 font-mono text-slate-600">{{ m.date }}</td>
+                  <td class="py-1.5 px-2">
+                    <span class="text-[10px] font-normal"
+                      [class]="m.type === 'ENTRADA' ? 'text-blue-600 font-medium' :
+                                              m.type.startsWith('SALIDA') ? 'text-orange-600 font-medium' : 'text-slate-600'">
+                      {{ m.type === 'ENTRADA' ? 'Entrada' : m.type.startsWith('SALIDA') ? 'Despacho' : 'Ajuste' }}
+                    </span>
+                  </td>
+                  <td class="py-1.5 px-2 text-right font-mono font-medium"
+                    [class]="m.quantity > 0 ? 'text-blue-600' : 'text-orange-600'">
+                    {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }} {{ host().selectedDetailItem()!.unit }}
+                  </td>
+                  <td class="py-1.5 px-2 font-mono text-slate-500 text-[10px]">{{ m.documentNumber || '—' }}</td>
+                  <td class="py-1.5 px-2 text-slate-600 truncate max-w-[120px]">{{ m.responsible }}</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          } @else {
+          <p class="text-slate-400 text-center py-3 text-xs font-normal">Sin movimientos registrados recientemente para
+            este insumo.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Footer con Acciones Rápidas -->
+      <div
+        class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" (click)="host().deleteWarehouseItem(host().selectedDetailItem()!.id); host().closeItemDetailModal()"
+          class="px-2.5 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-xs font-normal transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Eliminar</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().openEditItemModal(host().selectedDetailItem()!); host().closeItemDetailModal()"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-normal transition cursor-pointer flex items-center gap-1 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Editar</span>
+          </button>
+
+          <button type="button"
+            (click)="host().openNewMovementModal('SALIDA_PARRILLAS', host().selectedDetailItem()!); host().closeItemDetailModal()"
+            class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-medium transition cursor-pointer flex items-center gap-1 shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7" />
+            </svg>
+            <span>Despachar</span>
+          </button>
+
+          <button type="button" (click)="host().openNewMovementModal('ENTRADA', host().selectedDetailItem()!); host().closeItemDetailModal()"
+            class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition cursor-pointer flex items-center gap-1 shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Entrada</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+
+  <!-- ================= MODAL: DETALLE DEL MOVIMIENTO DE KÁRDEX ================= -->
+  @if (host().isMovementDetailModalOpen() && host().selectedDetailMovement(); as mov) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Header del Modal -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center border"
+            [class]="mov.type === 'ENTRADA' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-orange-50 text-orange-600 border-orange-100'">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Ficha del Movimiento de Kárdex</h3>
+            <p class="text-[11px] text-slate-400 font-normal">Trazabilidad y registro oficial de transacción</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeMovementDetailModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido con scroll -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs">
+        <!-- Tarjeta de Identificación Principal -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10.5px] px-2.5 py-0.5 rounded-md font-normal" [class]="mov.type === 'ENTRADA' ? 'bg-blue-50 text-blue-700 border border-blue-200/70' :
+                                    mov.type === 'SALIDA_PARRILLAS' ? 'bg-orange-50 text-orange-700 border border-orange-200/70' :
+                                    mov.type === 'SALIDA_COCINA' ? 'bg-amber-50 text-amber-700 border border-amber-200/70' :
+                                    mov.type === 'SALIDA_BAR' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/70' :
+                                    mov.type === 'MERMA' ? 'bg-rose-50 text-rose-700 border border-rose-200/70' :
+                                    'bg-slate-100 text-slate-700 border border-slate-200'">
+                {{ mov.type === 'ENTRADA' ? 'Entrada por Compra' :
+                mov.type === 'SALIDA_PARRILLAS' ? 'Despacho a Parrillas' :
+                mov.type === 'SALIDA_COCINA' ? 'Despacho a Cocina' :
+                mov.type === 'SALIDA_BAR' ? 'Despacho a Bar' :
+                mov.type === 'MERMA' ? 'Merma / Baja Operativa' : 'Ajuste de Inventario' }}
+              </span>
+              <span
+                class="font-mono text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
+                {{ mov.documentNumber || 'S/N' }}
+              </span>
+            </div>
+            <span class="font-mono text-slate-500 text-[11px]">{{ mov.date }}</span>
+          </div>
+          <h4 class="text-sm font-medium text-slate-800">{{ mov.itemName }}</h4>
+          <p class="text-[11px] text-slate-400 font-mono mt-0.5">Código: {{ mov.itemCode }}</p>
+        </div>
+
+        <!-- Métricas del Movimiento (3 tarjetas) -->
+        <div class="grid grid-cols-3 gap-3">
+          <!-- Cantidad -->
+          <div class="p-3.5 rounded-xl border border-slate-200/80 bg-white">
+            <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Cantidad</span>
+            <div class="text-lg font-mono font-medium mt-1"
+              [class]="mov.type === 'ENTRADA' ? 'text-blue-600' : 'text-orange-600'">
+              {{ mov.type === 'ENTRADA' ? '+' : '-' }}{{ mov.quantity }}
+              <span class="text-[11px] font-normal text-slate-400 ml-0.5">{{ mov.unit }}</span>
+            </div>
+            <span class="text-[10px] text-slate-400 block mt-0.5">volumen físico</span>
+          </div>
+
+          <!-- Costo Unitario -->
+          <div class="p-3.5 rounded-xl border border-slate-200/80 bg-white">
+            <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Costo Unit.</span>
+            <div class="text-lg font-mono font-medium text-slate-800 mt-1">
+              S/ {{ mov.unitCost | number:'1.2-2' }}
+            </div>
+            <span class="text-[10px] text-slate-400 block mt-0.5">por {{ mov.unit }}</span>
+          </div>
+
+          <!-- Monto Total -->
+          <div class="p-3.5 rounded-xl border border-slate-200/80 bg-white">
+            <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Total Operación</span>
+            <div class="text-lg font-mono font-medium text-slate-800 mt-1">
+              S/ {{ mov.totalCost | number:'1.2-2' }}
+            </div>
+            <span class="text-[10px] text-slate-400 block mt-0.5">costo total valorizado</span>
+          </div>
+        </div>
+
+        <!-- Datos Operativos de la Transacción -->
+        <div class="p-4 rounded-xl border border-slate-200/80 bg-white space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <span class="text-[10.5px] text-slate-400 font-normal block">{{ mov.type === 'ENTRADA' ? 'Proveedor' :
+                'Destino / Área Operativa' }}</span>
+              <span class="text-xs font-normal text-slate-800 mt-0.5 block">{{ mov.destinationOrSupplier }}</span>
+            </div>
+            <div>
+              <span class="text-[10.5px] text-slate-400 font-normal block">Responsable del Registro</span>
+              <span class="text-xs font-normal text-slate-800 mt-0.5 block">{{ mov.responsible }}</span>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-2.5">
+            <span class="text-[10.5px] text-slate-400 font-normal block">Observaciones / Notas</span>
+            <p class="text-xs text-slate-600 font-normal mt-0.5 italic">
+              {{ mov.notes || 'Sin observaciones adicionales registradas.' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer con Acciones -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <button type="button" (click)="host().viewItemFromMovement(mov.itemId)"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-normal transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Ver Ficha del Insumo</span>
+        </button>
+
+        <button type="button" (click)="host().closeMovementDetailModal()"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-xs font-normal transition cursor-pointer shadow-2xs">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+

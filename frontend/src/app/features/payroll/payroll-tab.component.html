@@ -1,0 +1,1234 @@
+        <!-- ==================== TAB 3: PLANILLA MENSUAL & BOLETAS (PDT PLAME) ==================== -->
+        @if (host().tenantTab() === 'payroll') {
+        @if (host().isLoadingPayroll()) {
+        <div class="space-y-6 max-w-7xl mx-auto animate-pulse">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="h-6 w-80 bg-slate-200/80 rounded-lg"></div>
+              <div class="h-3.5 w-96 max-w-full bg-slate-200/60 rounded"></div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="h-9 w-44 bg-slate-200/80 rounded-xl"></div>
+              <div class="h-9 w-28 bg-slate-200/80 rounded-xl"></div>
+              <div class="h-9 w-28 bg-slate-200/80 rounded-xl"></div>
+              <div class="h-9 w-32 bg-slate-200/80 rounded-xl"></div>
+            </div>
+          </div>
+
+          <!-- Period selector card -->
+          <div
+            class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-200/80 shrink-0"></div>
+              <div class="space-y-1.5">
+                <div class="h-4 w-40 bg-slate-200/80 rounded"></div>
+                <div class="h-3 w-56 bg-slate-200/60 rounded"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="h-9 w-32 bg-slate-200/80 rounded-xl"></div>
+              <div class="h-9 w-32 bg-slate-200/80 rounded-xl"></div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @for (i of [1,2,3,4]; track i) {
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card space-y-2.5">
+              <div class="h-3 w-28 bg-slate-200/80 rounded"></div>
+              <div class="h-7 w-24 bg-slate-200/90 rounded-md"></div>
+              <div class="h-2.5 w-36 bg-slate-100 rounded"></div>
+            </div>
+            }
+          </div>
+
+          <!-- Breakdown Table Skeleton -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+            <div class="p-4 bg-slate-50/70 border-b border-slate-200/70 flex justify-between items-center">
+              <div class="h-3 w-20 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-36 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-24 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-24 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-24 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-20 bg-slate-200/70 rounded"></div>
+            </div>
+            <div class="p-4 space-y-4">
+              @for (row of [1,2,3,4,5]; track row) {
+              <div class="flex items-center justify-between gap-4 py-2 border-b border-slate-100/60 last:border-0">
+                <div class="h-3.5 w-20 bg-slate-200/80 rounded font-mono"></div>
+                <div class="h-3.5 w-40 bg-slate-200/80 rounded"></div>
+                <div class="h-3.5 w-20 bg-slate-200/70 rounded"></div>
+                <div class="h-3.5 w-20 bg-slate-200/70 rounded"></div>
+                <div class="h-3.5 w-20 bg-slate-200/70 rounded"></div>
+                <div class="h-7 w-20 bg-slate-200/80 rounded-lg"></div>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        } @else {
+        <div class="space-y-6 max-w-7xl mx-auto animate-fade">
+
+          <!-- Sub-navegación de Planilla + Catálogo SUNAT y Exportaciones Oficiales -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div
+              class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl w-fit">
+            <button type="button" (click)="host().switchPayrollSubTab('MONTHLY')"
+              [class]="host().payrollSubTab() === 'MONTHLY'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-blue-700 shadow-xs border border-slate-200/80 transition cursor-pointer'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-normal text-slate-600 hover:text-slate-900 transition cursor-pointer'">
+              Planilla Mensual / Quincenal
+            </button>
+            <button type="button" (click)="host().switchPayrollSubTab('CTS')"
+              [class]="host().payrollSubTab() === 'CTS'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-emerald-700 shadow-xs border border-slate-200/80 transition cursor-pointer flex items-center gap-1.5'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-normal text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5'">
+              <span>CTS (May / Nov)</span>
+              @if (host().ctsRuns().length > 0) {
+              <span
+                class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200">{{ host().ctsRuns().length }}</span>
+              }
+            </button>
+            <button type="button" (click)="host().switchPayrollSubTab('GRATIFICATION')"
+              [class]="host().payrollSubTab() === 'GRATIFICATION'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-amber-700 shadow-xs border border-slate-200/80 transition cursor-pointer flex items-center gap-1.5'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-normal text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5'">
+              <span>Gratificaciones (Jul / Dic)</span>
+              @if (host().gratificationRuns().length > 0) {
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-50 text-amber-700 border border-amber-200">{{ host().gratificationRuns().length }}</span>
+              }
+            </button>
+            <button type="button" (click)="host().switchPayrollSubTab('VACATIONS')"
+              [class]="host().payrollSubTab() === 'VACATIONS'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-indigo-700 shadow-xs border border-slate-200/80 transition cursor-pointer flex items-center gap-1.5'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-normal text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5'">
+              <span>Vacaciones (D. Leg. 713)</span>
+              @if (host().vacationTotals().tripleRiskCount > 0) {
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-50 text-rose-700 border border-rose-200">{{ host().vacationTotals().tripleRiskCount }}</span>
+              }
+            </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Catálogo SUNAT (Tabla 22) -->
+              <button type="button" (click)="host().openSunatCatalogueModal()"
+                title="Consultar Catálogo Oficial de Conceptos SUNAT (Tabla 22 del PDT PLAME)"
+                class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-normal text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span>Catálogo SUNAT (Tabla 22)</span>
+              </button>
+
+              <!-- Centro de Exportaciones Oficiales (PLAME, AFPnet, Telecrédito BCP, BBVA) -->
+              <button type="button" (click)="host().openExportHubModal()" [disabled]="host().filteredPayrollDetails().length === 0"
+                title="Centro de Exportaciones Oficiales: PDT PLAME (.rem/.jor), AFPnet SBS (.txt), Telecrédito BCP y BBVA"
+                class="px-3 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-normal text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+                </svg>
+                <span>Exportaciones Oficiales</span>
+                <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          @if (host().payrollSubTab() === 'MONTHLY') {
+
+          <!-- Encabezado con Botones de Acción de Planilla (Estilo Unificado Asistencia) -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div>
+              <h2 class="text-base font-medium text-slate-800 tracking-tight">Cálculo de Planilla y Boletas de Pago (PDT
+                PLAME)</h2>
+              <p class="text-slate-400 text-xs mt-0.5 font-normal">Liquidación de remuneraciones, descuentos de ley (ONP
+                / AFP / Renta 5ta) y aportes patronales EsSalud</p>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Exportar Excel / Bancos Rápido -->
+              <button type="button" (click)="host().exportPayrollExcelFile()"
+                [disabled]="host().filteredPayrollDetails().length === 0"
+                title="Descargar Nómina Consolidada con Cuentas de Haberes (Excel Oficial D.S. 001-98-TR)"
+                class="px-3 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-normal text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Excel</span>
+              </button>
+
+              <!-- Despacho Masivo: Correo y WhatsApp -->
+              @if (host().hasModuleWrite('payslips')) {
+              <button type="button" (click)="host().openBulkDispatchModal()" [disabled]="host().filteredPayrollDetails().length === 0"
+                title="Envío masivo de boletas por correo electrónico y WhatsApp"
+                class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-700 font-normal text-xs rounded-xl border border-indigo-200/80 shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+                <span>Enviar Boletas Masivas</span>
+              </button>
+              }
+
+              <!-- Botón Principal: Calcular Planilla -->
+              @if (host().hasModuleWrite('payroll')) {
+              <button type="button" (click)="host().onCalculatePayroll()"
+                [disabled]="host().isCalculatingPayroll() || host().tenantEmployees().length === 0"
+                [title]="host().tenantEmployees().length === 0 ? 'No hay colaboradores registrados en la nómina para procesar la planilla' : 'Calcular liquidación legal de haberes'"
+                class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-normal text-xs rounded-xl shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                @if (host().isCalculatingPayroll()) {
+                <svg class="w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span>Calculando...</span>
+                } @else {
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span>Calcular Periodo</span>
+                }
+              </button>
+              }
+            </div>
+          </div>
+
+          <!-- Selector de Periodicidad Quincenal vs Mensual -->
+          <div
+            class="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-medium text-slate-800">Periodicidad de Pago: Quincenal</span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/60">Cada
+                    15 Días</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 font-normal">Selecciona el periodo a liquidar o exportar (1ª
+                  Quincena, 2ª Quincena o Mes Completo PLAME)</p>
+              </div>
+            </div>
+
+            <div class="inline-flex flex-wrap rounded-xl border border-slate-200 p-1 bg-slate-100/80 gap-1 text-xs self-start xl:self-auto">
+              <!-- 1. 1ª Quincena -->
+              <button type="button" (click)="host().onSelectPeriod(host().currentMonthPrefix() + '-Q1')" [class]="host().selectedPeriodCode() === (host().currentMonthPrefix() + '-Q1') 
+                      ? 'px-3 py-1.5 bg-white text-blue-700 font-medium rounded-lg shadow-2xs border border-blue-200/80 cursor-pointer inline-flex items-center whitespace-nowrap' 
+                      : 'px-3 py-1.5 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer inline-flex items-center whitespace-nowrap'">
+                <span>1ª Quincena</span>
+                <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
+                  [class]="host().selectedPeriodCode() === (host().currentMonthPrefix() + '-Q1') ? 'bg-blue-50 text-blue-700 font-semibold' : 'bg-slate-100 text-slate-500'">15
+                  Días</span>
+              </button>
+
+              <!-- 2. 2ª Quincena -->
+              <button type="button" (click)="host().onSelectPeriod(host().currentMonthPrefix() + '-Q2')" [class]="host().selectedPeriodCode() === (host().currentMonthPrefix() + '-Q2') 
+                      ? 'px-3 py-1.5 bg-white text-blue-700 font-medium rounded-lg shadow-2xs border border-blue-200/80 cursor-pointer inline-flex items-center whitespace-nowrap' 
+                      : 'px-3 py-1.5 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer inline-flex items-center whitespace-nowrap'">
+                <span>2ª Quincena</span>
+                <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
+                  [class]="host().selectedPeriodCode() === (host().currentMonthPrefix() + '-Q2') ? 'bg-blue-50 text-blue-700 font-semibold' : 'bg-slate-100 text-slate-500'">15
+                  Días</span>
+              </button>
+
+              <!-- 3. Mes Completo (PLAME) -->
+              <button type="button" (click)="host().onSelectPeriod(host().currentMonthPrefix())" [class]="host().selectedPeriodCode() === host().currentMonthPrefix() 
+                      ? 'px-3 py-1.5 bg-white text-blue-700 font-medium rounded-lg shadow-2xs border border-blue-200/90 cursor-pointer inline-flex items-center whitespace-nowrap' 
+                      : 'px-3 py-1.5 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer inline-flex items-center whitespace-nowrap'">
+                <span>★ Mes Completo (PLAME)</span>
+                <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
+                  [class]="host().selectedPeriodCode() === host().currentMonthPrefix() ? 'bg-blue-50 text-blue-700 font-semibold' : 'bg-slate-100 text-slate-500'">30
+                  Días</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Resumen Financiero del Periodo -->
+          @if (host().selectedPayrollPeriod()) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Total Remuneración
+                Bruta</span>
+              <div class="text-base font-medium text-slate-800 mt-0.5">{{ host().formatCurrency(host().selectedPayrollPeriod()?.totalGrossSalary || 0) }}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-normal truncate">Sueldo base + Asignación Familiar
+              </div>
+            </div>
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Total Retenciones
+                Ley</span>
+              <div class="text-base font-medium text-rose-600 mt-0.5">- {{ host().formatCurrency(host().selectedPayrollPeriod()?.totalDeductions || 0) }}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-normal truncate">Aportes ONP (13%) y AFPnet</div>
+            </div>
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Total Neto a
+                Pagar</span>
+              <div class="text-base font-medium text-emerald-600 mt-0.5">{{ host().formatCurrency(host().selectedPayrollPeriod()?.totalNetSalary || 0) }}</div>
+              <div class="text-[10px] text-emerald-600 mt-0.5 font-normal truncate">Líquido a depositar a colaboradores
+              </div>
+            </div>
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Aporte EsSalud
+                (9%)</span>
+              <div class="text-base font-medium text-blue-600 mt-0.5">{{ host().formatCurrency(host().selectedPayrollPeriod()?.totalEssaludEmployer || 0) }}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-normal truncate">Aporte patronal Ley 26790</div>
+            </div>
+          </div>
+          }
+
+          <!-- Filtros y Barra de Búsqueda -->
+          <div
+            class="bg-white border border-slate-200/90 rounded-xl p-3 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-1 max-w-md">
+              <div class="relative w-full">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </span>
+                <input type="text" [ngModel]="host().payrollSearchTerm()" (ngModelChange)="host().payrollSearchTerm.set($event)" placeholder="Buscar por colaborador, DNI o cargo..."
+                  class="w-full pl-8 pr-3 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-slate-700 font-normal text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="text-xs text-slate-500 font-normal flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
+                <svg class="w-3.5 h-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Periodo {{ host().selectedPeriodCode() }}</span>
+              </span>
+              <span class="text-xs text-slate-400 font-normal">
+                {{ host().filteredPayrollDetails().length }} boleta(s)
+              </span>
+            </div>
+          </div>
+
+          <!-- Tabla de Boletas del Periodo -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+            @if (host().filteredPayrollDetails().length > 0) {
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="border-b border-slate-100 bg-slate-50/75 text-[11px] font-normal text-slate-400 uppercase tracking-wider">
+                    <th class="py-2.5 px-4">Colaborador</th>
+                    <th class="py-2.5 px-3">Cargo / Área</th>
+                    <th class="py-2.5 px-3">Sistema Pensión</th>
+                    <th class="py-2.5 px-3">Total Bruto</th>
+                    <th class="py-2.5 px-3">Retenciones Ley</th>
+                    <th class="py-2.5 px-3">Neto a Cobrar</th>
+                    <th class="py-2.5 px-4 text-right">Boleta Oficial</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  @for (det of host().filteredPayrollDetails(); track det.id) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <td class="py-2.5 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div
+                          class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-medium text-xs shrink-0">
+                          {{ (det.employee?.fullName || 'C').charAt(0) }}
+                        </div>
+                        <div>
+                          <div class="font-normal text-slate-800 text-xs">{{ det.employee?.fullName }}</div>
+                          <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="text-[10px] text-slate-400 font-mono">DNI: {{ det.employee?.documentNumber }}</span>
+                            @if (det.signatureStatus === 'SIGNED') {
+                            <span
+                              class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                              title="Conforme y firmado digitalmente según D.S. 009-2011-TR">
+                              ✓ Conforme
+                            </span>
+                            } @else if (det.signatureStatus === 'OBSERVED') {
+                            <span
+                              class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80"
+                              [title]="det.signatureComment || 'Observada'">
+                              ⚠️ Observada
+                            </span>
+                            } @else {
+                            <span
+                              class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-normal bg-slate-100 text-slate-400"
+                              title="Pendiente de acuse o confirmación del colaborador">
+                              ⏳ Pendiente
+                            </span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-2.5 px-3 font-normal text-slate-600">
+                      <div class="text-xs">{{ det.employee?.position || 'Operativo' }}</div>
+                      <div class="text-[10px] text-slate-400">{{ det.employee?.department || 'Operaciones' }}</div>
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-normal bg-slate-100 text-slate-700 border border-slate-200">
+                        {{ det.employee?.pensionSystem || 'ONP' }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 font-normal text-slate-800 text-xs whitespace-nowrap">
+                      {{ host().formatCurrency(det.grossSalary) }}
+                    </td>
+                    <td class="py-2.5 px-3 text-rose-600 font-normal text-xs whitespace-nowrap">
+                      - {{ host().formatCurrency(det.totalDeductions) }}
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span
+                        class="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200/70 font-normal text-xs">
+                        {{ host().formatCurrency(det.netSalary) }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <button type="button" (click)="host().openEditConceptsModal(det)"
+                          title="Agregar o Modificar Conceptos (Horas Extras 25%, 35%, Bonos, Descuentos)"
+                          class="px-2.5 py-1 bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200 rounded-lg text-xs font-normal transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                          <svg class="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          <span>Conceptos</span>
+                        </button>
+
+                        <button type="button" (click)="host().openPayslipModal(det)"
+                          class="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 border border-slate-200 rounded-lg text-xs font-normal transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span>Ver Boleta</span>
+                        </button>
+
+                        <!-- Enviar Correo Individual -->
+                        <button type="button" (click)="host().sendSinglePayslipEmail(det)"
+                          [disabled]="host().sendingSingleEmailId() === det.id || !det.employee?.email"
+                          [title]="det.employee?.email ? ('Enviar boleta al correo: ' + det.employee?.email) : 'Sin correo registrado'"
+                          class="p-1.5 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 disabled:opacity-35 disabled:cursor-not-allowed border border-slate-200 rounded-lg text-xs transition inline-flex items-center shadow-2xs cursor-pointer">
+                          @if (host().sendingSingleEmailId() === det.id) {
+                          <svg class="w-3.5 h-3.5 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                          </svg>
+                          } @else {
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          }
+                        </button>
+
+                        <!-- WhatsApp Individual -->
+                        <button type="button" (click)="host().openSinglePayslipWhatsApp(det)"
+                          [disabled]="host().generatingWhatsAppId() === det.id || !det.employee?.phone"
+                          [title]="det.employee?.phone ? ('Enviar vía WhatsApp al: ' + det.employee?.phone) : 'Sin celular registrado'"
+                          class="p-1.5 bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 disabled:opacity-35 disabled:cursor-not-allowed border border-slate-200 rounded-lg text-xs transition inline-flex items-center shadow-2xs cursor-pointer">
+                          @if (host().generatingWhatsAppId() === det.id) {
+                          <svg class="w-3.5 h-3.5 animate-spin text-emerald-600" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                          </svg>
+                          } @else {
+                          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                              d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                          </svg>
+                          }
+                        </button>
+
+                        <!-- Registrar Firma Digital / Conformidad -->
+                        @if (det.signatureStatus !== 'SIGNED') {
+                        <button type="button" (click)="host().registerPayslipSignature(det, 'SIGNED')"
+                          title="Registrar conformidad digital y acuse SUNAFIL (D.S. 009-2011-TR)"
+                          class="p-1.5 bg-white hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border border-slate-200 rounded-lg text-xs transition inline-flex items-center shadow-2xs cursor-pointer">
+                          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          </svg>
+                        </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            } @else {
+            <div class="p-12 text-center">
+              <div
+                class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div class="text-xs font-normal text-slate-700">Aún no se ha generado la planilla para este periodo.</div>
+              <p class="text-[11px] text-slate-400 mt-1 max-w-sm mx-auto font-normal">
+                Presione "Calcular Periodo" para liquidar automáticamente sueldos, asignación familiar, retenciones de
+                ley (ONP/AFP) y aportes EsSalud.
+              </p>
+              @if (host().hasModuleWrite('payroll')) {
+              <div class="flex items-center justify-center gap-2 mt-4">
+                <button type="button" (click)="host().onCalculatePayroll()"
+                  [disabled]="host().isCalculatingPayroll() || host().tenantEmployees().length === 0"
+                  class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-xs font-normal transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Calcular Planilla del Periodo</span>
+                </button>
+              </div>
+              }
+            </div>
+            }
+          </div>
+          } @else if (host().payrollSubTab() === 'CTS') {
+          <!-- ==================== SUB-TAB: CTS SEMESTRAL (MAYO / NOVIEMBRE) ==================== -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-medium text-slate-800 tracking-tight">Compensación por Tiempo de Servicios
+                  (CTS)</h2>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  D. Leg. 650 / D.S. 004-97-TR
+                </span>
+                @if (host().activeCtsRun()?.status === 'CLOSED') {
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Lote Cerrado
+                </span>
+                }
+              </div>
+              <p class="text-slate-400 text-xs mt-0.5">Depósitos semestrales de Mayo y Noviembre (incluye 1/6
+                gratificación, descuento de faltas y multiplicador REMYPE)</p>
+            </div>
+
+            <!-- Controles Agrupados en Una Sola Línea Compacta -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <!-- Grupo 1: Selector Unificado de Periodo CTS -->
+              <div
+                class="inline-flex items-center bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden divide-x divide-slate-200">
+                <div class="relative">
+                  <select [ngModel]="host().selectedCtsYear()" (ngModelChange)="host().selectedCtsYear.set(+$event)"
+                    aria-label="Año CTS"
+                    class="appearance-none pl-3 pr-7 py-1.5 bg-transparent text-xs font-medium text-slate-700 outline-none cursor-pointer">
+                    @for (y of [2025, 2026, 2027]; track y) {
+                    <option [value]="y">{{ y }}</option>
+                    }
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+
+                <div class="relative">
+                  <select [ngModel]="host().selectedCtsSemester()" (ngModelChange)="host().selectedCtsSemester.set($event)"
+                    aria-label="Semestre CTS"
+                    class="appearance-none pl-3 pr-7 py-1.5 bg-transparent text-xs text-slate-700 outline-none cursor-pointer">
+                    <option value="MAY">Mayo (Nov - Abr)</option>
+                    <option value="NOV">Noviembre (May - Oct)</option>
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Grupo 2: Menú Agrupado de Exportaciones y Cierre Oficial -->
+              @if (host().activeCtsRun(); as ctsRun) {
+              <div class="relative" (click)="$event.stopPropagation()">
+                <button type="button" (click)="host().toggleCtsActionsMenu($event)"
+                  [class]="host().ctsMissingBankEmployees().length > 0
+                    ? 'px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs rounded-xl border border-red-200 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer'
+                    : 'px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer'">
+                  @if (host().ctsMissingBankEmployees().length > 0) {
+                  <span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>
+                  } @else {
+                  <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+                  </svg>
+                  }
+                  <span>Exportar &amp; Cierre</span>
+                  <svg class="w-3 h-3 text-slate-400 transition-transform" [class.rotate-180]="host().isCtsActionsMenuOpen()"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                @if (host().isCtsActionsMenuOpen()) {
+                <div
+                  class="absolute right-0 mt-1.5 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-40 animate-fade">
+                  <div class="px-3.5 py-1.5 border-b border-slate-100 flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Gestión de Lote
+                      CTS</span>
+                    @if (host().ctsMissingBankEmployees().length > 0) {
+                    <span class="text-[10px] font-semibold text-red-600">{{ host().ctsMissingBankEmployees().length }}
+                      cuenta(s) faltante(s)</span>
+                    }
+                  </div>
+
+                  <button type="button" (click)="host().closeCtsActionsMenu(); host().exportBenefitRunExcel(ctsRun)"
+                    class="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5"
+                      [class]="host().ctsMissingBankEmployees().length > 0 ? 'text-red-500' : 'text-emerald-600'" fill="none"
+                      viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Exportar Excel CTS</div>
+                      <div class="text-[10px] text-slate-400">Planilla detallada con cuentas depositarias</div>
+                    </div>
+                  </button>
+
+                  <button type="button" (click)="host().closeCtsActionsMenu(); host().exportCtsTelecreditoBcpFile(ctsRun)"
+                    class="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5"
+                      [class]="host().ctsMissingBankEmployees().length > 0 ? 'text-red-500' : 'text-blue-600'" fill="none"
+                      viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Telecrédito BCP (.txt)</div>
+                      <div class="text-[10px] text-slate-400">Archivo masivo de abono CTS bancario</div>
+                    </div>
+                  </button>
+
+                  @if (host().hasModuleWrite('payroll')) {
+                  <div class="my-1 border-t border-slate-100"></div>
+                  @if (ctsRun.status === 'CLOSED') {
+                  <div class="px-3.5 py-2 flex items-center gap-2 text-emerald-700 bg-emerald-50/70">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-xs font-medium">Lote CTS Cerrado Oficialmente</span>
+                  </div>
+                  } @else {
+                  <button type="button" (click)="host().closeCtsActionsMenu(); host().closeCtsBenefitBatch(ctsRun)"
+                    [disabled]="host().isClosingCts()"
+                    class="w-full px-3.5 py-2 text-left transition flex items-start gap-2.5 cursor-pointer disabled:opacity-50"
+                    [class]="host().ctsMissingBankEmployees().length > 0 ? 'hover:bg-red-50' : 'hover:bg-slate-50'">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5"
+                      [class]="host().ctsMissingBankEmployees().length > 0 ? 'text-red-600' : 'text-slate-700'" fill="none"
+                      viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium"
+                        [class]="host().ctsMissingBankEmployees().length > 0 ? 'text-red-700' : 'text-slate-800'">
+                        {{ host().isClosingCts() ? 'Cerrando Lote...' : 'Cerrar Lote CTS Oficial' }}
+                      </div>
+                      <div class="text-[10px] text-slate-400">Valida cuentas y registra cierre en Auditoría</div>
+                    </div>
+                  </button>
+                  }
+                  }
+                </div>
+                }
+              </div>
+              }
+
+              <!-- Grupo 3: Acción Primaria -->
+              @if (host().hasModuleWrite('payroll')) {
+              <button type="button" (click)="host().calculateCtsBenefit()" [disabled]="host().isCalculatingCts()"
+                class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium text-xs rounded-xl shadow-xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                <span>{{ host().isCalculatingCts() ? 'Calculando...' : 'Calcular CTS del Semestre' }}</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          @if (host().activeCtsRun(); as ctsRun) {
+          @if (host().ctsMissingBankEmployees().length > 0) {
+          <div class="bg-red-50 border border-red-300 rounded-2xl p-4 shadow-xs space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex items-start gap-2.5">
+                <div
+                  class="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01M10.29 3.86l-7.1 12.26A2 2 0 004.92 19h14.16a2 2 0 001.73-2.88l-7.1-12.26a2 2 0 00-3.42 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-xs sm:text-sm font-semibold text-red-900">
+                    Bloqueo Preventivo: {{ host().ctsMissingBankEmployees().length }} trabajador(es) con Depósito CTS &gt; S/
+                    0.00 sin Cuenta CTS ni CCI
+                  </h4>
+                  <p class="text-[11px] text-red-800 mt-0.5">
+                    No se permitirá cerrar el lote ni exportar archivos de pago (Excel / Telecrédito BCP) hasta
+                    completar la Cuenta CTS o CCI para evitar rechazos parciales del banco.
+                  </p>
+                </div>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-semibold tracking-wide self-start sm:self-center shrink-0">
+                BLOQUEADO PARA PAGO
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              @for (m of host().ctsMissingBankEmployees(); track m.employeeId) {
+              <div
+                class="inline-flex items-center gap-2 px-2.5 py-1.5 bg-white border border-red-200 rounded-xl text-[11px]">
+                <span class="font-mono text-red-700">{{ m.documentNumber }}</span>
+                <span class="text-slate-800 font-medium">{{ m.fullName }}</span>
+                <span class="font-mono text-emerald-700">S/ {{ m.netToPay | number:'1.2-2' }}</span>
+                <button type="button" (click)="host().openEmployeeBankFix(m.employeeId)"
+                  class="px-2 py-0.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[10px] font-medium transition cursor-pointer">
+                  Completar cuenta
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+          }
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Total a Depositar (CTS Neto)</div>
+              <div class="text-xl font-semibold text-emerald-700 mt-1">S/ {{ ctsRun.totals.totalNetToPay |
+                number:'1.2-2' }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Inafecto a ONP / AFP / Renta 5ta</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Colaboradores Afectos</div>
+              <div class="text-xl font-semibold text-slate-800 mt-1">{{ ctsRun.totals.eligibleEmployees }} / {{ ctsRun.totals.totalEmployees }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{{ ctsRun.semesterStart }} al {{ ctsRun.semesterEnd }}
+              </div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Vencimiento Legal de Depósito</div>
+              <div class="text-xl font-semibold text-slate-800 mt-1">{{ host().formatDateDMY(ctsRun.legalDeadline) }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Calculado el {{ host().formatDateDMY(ctsRun.calculatedAt) }}</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] text-slate-500 font-medium">
+                  <th class="py-3 px-4">Colaborador</th>
+                  <th class="py-3 px-3">Régimen</th>
+                  <th class="py-3 px-3 text-right">Básico + Asig.</th>
+                  <th class="py-3 px-3 text-right">1/6 Grati</th>
+                  <th class="py-3 px-3 text-right">Base Comp.</th>
+                  <th class="py-3 px-3 text-center">Tiempo / Faltas</th>
+                  <th class="py-3 px-3">Cuenta / Banco</th>
+                  <th class="py-3 px-4 text-right">Depósito CTS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (r of ctsRun.rows; track r.employeeId) {
+                <tr class="hover:bg-slate-50/60 transition">
+                  <td class="py-3 px-4">
+                    <div class="font-medium text-slate-800">{{ r.fullName }}</div>
+                    <div class="text-[10px] text-slate-400">DNI {{ r.documentNumber }} • {{ r.position }}</div>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 text-slate-700">{{ r.regimeLabel }}</span>
+                    <div class="text-[10px] text-slate-400 mt-0.5">{{ r.observation }}</div>
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono text-slate-700">S/ {{ r.principalMonthly | number:'1.2-2' }}
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono text-slate-600">S/ {{ r.sixthOfGratification |
+                    number:'1.2-2' }}</td>
+                  <td class="py-3 px-3 text-right font-mono text-slate-800 font-medium">S/ {{ r.computableRemuneration |
+                    number:'1.2-2' }}</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="font-medium text-slate-700">{{ r.monthsComputed }}m {{ r.daysComputed }}d</span>
+                    @if (r.absentDaysDeducted > 0) {
+                    <span class="block text-[10px] text-rose-600">-{{ r.absentDaysDeducted }} falta(s)</span>
+                    }
+                  </td>
+                  <td class="py-3 px-3 text-[11px]"
+                    [class]="host().getCtsLiveAccountInfo(r).missing ? 'text-red-700 bg-red-50/60' : 'text-slate-600'">
+                    @if (host().getCtsLiveAccountInfo(r).missing) {
+                    <div class="inline-flex items-center gap-1.5 font-semibold text-red-700">
+                      <span>Sin Cuenta CTS / CCI</span>
+                      <button type="button" (click)="host().openEmployeeBankFix(r.employeeId)"
+                        class="underline text-[10px] text-red-800 hover:text-red-950 cursor-pointer">
+                        Completar
+                      </button>
+                    </div>
+                    <div class="text-[10px] text-red-500">Bloquea cierre/exportación</div>
+                    } @else {
+                    <div>{{ host().getCtsLiveAccountInfo(r).bankName }}</div>
+                    <div class="font-mono text-[10px] text-slate-400">{{ host().getCtsLiveAccountInfo(r).account ||
+                      host().getCtsLiveAccountInfo(r).cci || 'No aplica (CTS S/ 0.00)' }}</div>
+                    }
+                  </td>
+                  <td class="py-3 px-4 text-right font-mono font-semibold"
+                    [class]="r.netToPay > 0 ? 'text-emerald-700' : 'text-slate-400'">
+                    S/ {{ r.netToPay | number:'1.2-2' }}
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          } @else {
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card p-10 text-center">
+            <div class="text-xs font-medium text-slate-700">Aún no se ha calculado la CTS para {{ host().selectedCtsSemester()
+              === 'MAY' ? 'Mayo' : 'Noviembre' }} {{ host().selectedCtsYear() }}.</div>
+            <p class="text-[11px] text-slate-400 mt-1">Presiona "Calcular CTS del Semestre" para generar automáticamente
+              el cálculo legal con 1/6 de gratificación y descuentos de faltas.</p>
+          </div>
+          }
+
+          } @else if (host().payrollSubTab() === 'GRATIFICATION') {
+          <!-- ==================== SUB-TAB: GRATIFICACIONES (JULIO / DICIEMBRE) ==================== -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-medium text-slate-800 tracking-tight">Gratificaciones Legales y Bonificación
+                  Extraordinaria</h2>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200/80">
+                  Ley 27735 / Ley 30334
+                </span>
+              </div>
+              <p class="text-slate-400 text-xs mt-0.5">Fiestas Patrias (Julio) y Navidad (Diciembre) por meses
+                calendario completos + 9% EsSalud / 6.75% EPS inafecto a pensiones</p>
+            </div>
+
+            <!-- Controles Agrupados en Una Sola Línea Compacta -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <!-- Grupo 1: Selector Unificado de Periodo (Año | Semestre) -->
+              <div
+                class="inline-flex items-center bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden divide-x divide-slate-200">
+                <div class="relative">
+                  <select [ngModel]="host().selectedGratiYear()" (ngModelChange)="host().selectedGratiYear.set(+$event)"
+                    aria-label="Año Gratificación"
+                    class="appearance-none pl-3 pr-7 py-1.5 bg-transparent text-xs font-medium text-slate-700 outline-none cursor-pointer">
+                    @for (y of [2025, 2026, 2027]; track y) {
+                    <option [value]="y">{{ y }}</option>
+                    }
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+
+                <div class="relative">
+                  <select [ngModel]="host().selectedGratiSemester()" (ngModelChange)="host().selectedGratiSemester.set($event)"
+                    aria-label="Semestre Gratificación"
+                    class="appearance-none pl-3 pr-7 py-1.5 bg-transparent text-xs text-slate-700 outline-none cursor-pointer">
+                    <option value="JUL">Julio (Ene - Jun)</option>
+                    <option value="DIC">Diciembre (Jul - Dic)</option>
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              @if (host().activeGratiRun(); as gratiRun) {
+              <button type="button" (click)="host().exportBenefitRunExcel(gratiRun)"
+                class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Excel</span>
+              </button>
+              }
+
+              @if (host().hasModuleWrite('payroll')) {
+              <button type="button" (click)="host().calculateGratificationBenefit()" [disabled]="host().isCalculatingGrati()"
+                class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-medium text-xs rounded-xl shadow-xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                <span>{{ host().isCalculatingGrati() ? 'Calculando...' : 'Calcular Gratificación' }}</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          @if (host().activeGratiRun(); as gratiRun) {
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Gratificación Base</div>
+              <div class="text-xl font-semibold text-slate-800 mt-1">S/ {{ gratiRun.totals.totalBaseGross |
+                number:'1.2-2' }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{{ gratiRun.totals.eligibleEmployees }} de {{ gratiRun.totals.totalEmployees }} con derecho</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Bono Extraordinario Ley 30334</div>
+              <div class="text-xl font-semibold text-amber-700 mt-1">S/ {{ gratiRun.totals.totalExtraordinaryBonus |
+                number:'1.2-2' }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">9% EsSalud / 6.75% EPS</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Total Neto a Pagar (Venc. {{ host().formatDateDMY(gratiRun.legalDeadline) }})</div>
+              <div class="text-xl font-semibold text-emerald-700 mt-1">S/ {{ gratiRun.totals.totalNetToPay |
+                number:'1.2-2' }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Semestre {{ gratiRun.semesterStart }} al {{ gratiRun.semesterEnd }}</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] text-slate-500 font-medium">
+                  <th class="py-3 px-4">Colaborador</th>
+                  <th class="py-3 px-3">Régimen / Salud</th>
+                  <th class="py-3 px-3 text-right">Base Comp.</th>
+                  <th class="py-3 px-3 text-center">Meses / Faltas</th>
+                  <th class="py-3 px-3 text-right">Gratificación</th>
+                  <th class="py-3 px-3 text-right">Bono Ext.</th>
+                  <th class="py-3 px-4 text-right">Total a Pagar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (r of gratiRun.rows; track r.employeeId) {
+                <tr class="hover:bg-slate-50/60 transition">
+                  <td class="py-3 px-4">
+                    <div class="font-medium text-slate-800">{{ r.fullName }}</div>
+                    <div class="text-[10px] text-slate-400">DNI {{ r.documentNumber }} • {{ r.position }}</div>
+                  </td>
+                  <td class="py-3 px-3">
+                    <div class="text-slate-700">{{ r.regimeLabel }} ({{ r.healthSystem }})</div>
+                    <div class="text-[10px] text-slate-400">{{ r.observation }}</div>
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono text-slate-700">S/ {{ r.computableRemuneration |
+                    number:'1.2-2' }}</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="font-medium text-slate-700">{{ r.monthsComputed }} / 6 m.</span>
+                    @if (r.absentDaysDeducted > 0) {
+                    <span class="block text-[10px] text-rose-600">-{{ r.absentDaysDeducted }} falta(s)</span>
+                    }
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono text-slate-700">S/ {{ r.grossAmount | number:'1.2-2' }}</td>
+                  <td class="py-3 px-3 text-right font-mono text-amber-700">S/ {{ r.extraordinaryBonusAmount |
+                    number:'1.2-2' }}</td>
+                  <td class="py-3 px-4 text-right font-mono font-semibold"
+                    [class]="r.netToPay > 0 ? 'text-emerald-700' : 'text-slate-400'">
+                    S/ {{ r.netToPay | number:'1.2-2' }}
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          } @else {
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card p-10 text-center">
+            <div class="text-xs font-medium text-slate-700">Aún no se ha calculado la Gratificación de {{ host().selectedGratiSemester() === 'JUL' ? 'Julio (Fiestas Patrias)' : 'Diciembre (Navidad)' }} {{ host().selectedGratiYear() }}.</div>
+            <p class="text-[11px] text-slate-400 mt-1">Presiona "Calcular Gratificación" para generar el cálculo por
+              meses completos con su Bonificación Extraordinaria Ley 30334.</p>
+          </div>
+          }
+
+          } @else if (host().payrollSubTab() === 'VACATIONS') {
+          <!-- ==================== SUB-TAB: VACACIONES (D. LEG. 713 / KÁRDEX) ==================== -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-base font-medium text-slate-800 tracking-tight">Control y Planilla de Vacaciones</h2>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                  D. Leg. 713 / Kárdex Vacacional
+                </span>
+              </div>
+              <p class="text-slate-400 text-xs mt-0.5">Saldo de días ganados, vacaciones truncas devengadas, registro de
+                goce o compra y alertas de triple vacacional</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" [ngModel]="host().vacationSearchQuery()"
+                (ngModelChange)="host().vacationSearchQuery.set($event); host().vacationKardexPage.set(1)"
+                placeholder="Buscar por nombre o DNI..."
+                class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:ring-1 focus:ring-indigo-500 w-48 sm:w-56">
+
+              <button type="button" (click)="host().exportVacationKardexExcel()" [disabled]="host().vacationKardex().length === 0"
+                class="px-3 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs rounded-xl border border-slate-200 shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Excel</span>
+              </button>
+
+              @if (host().hasModuleWrite('payroll')) {
+              <button type="button" (click)="host().openVacationModal()" [disabled]="host().tenantEmployees().length === 0"
+                class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                <span>+ Registrar Vacaciones</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Días Disponibles (Ganados)</div>
+              <div class="text-xl font-semibold text-indigo-700 mt-1">{{ host().vacationTotals().availableDays }} días</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Listos para goce físico</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Vacaciones Truncas Acumuladas</div>
+              <div class="text-xl font-semibold text-slate-800 mt-1">{{ host().vacationTotals().truncatedDays }} días</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Devengadas del periodo en curso</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Provisión Vacacional Bruta</div>
+              <div class="text-xl font-semibold text-slate-800 mt-1">S/ {{ host().vacationTotals().totalLiabilityGross |
+                number:'1.2-2' }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Pasivo total (disponibles + truncas)</div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card">
+              <div class="text-[11px] text-slate-500">Alertas Triple Vacacional</div>
+              <div class="text-xl font-semibold mt-1"
+                [class]="host().vacationTotals().tripleRiskCount > 0 ? 'text-rose-600' : 'text-emerald-600'">
+                {{ host().vacationTotals().tripleRiskCount }} colaborador(es)
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Más de 1 periodo vencido sin goce</div>
+            </div>
+          </div>
+
+          <!-- Tabla Kárdex Vacacional -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] text-slate-500 font-medium">
+                    <th class="py-3 px-4">Colaborador</th>
+                    <th class="py-3 px-3">Ingreso / Tiempo</th>
+                    <th class="py-3 px-3 text-center">Derecho/Año</th>
+                    <th class="py-3 px-3 text-center">Ganados</th>
+                    <th class="py-3 px-3 text-center">Gozados</th>
+                    <th class="py-3 px-3 text-center">Saldo Disp.</th>
+                    <th class="py-3 px-3 text-center">Truncas</th>
+                    <th class="py-3 px-3 text-right">Provisión</th>
+                    <th class="py-3 px-4 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (k of host().paginatedVacationKardex(); track k.employeeId) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <td class="py-3 px-4">
+                      <div class="font-medium text-slate-800">{{ k.fullName }}</div>
+                      <div class="text-[10px] text-slate-400">DNI {{ k.documentNumber }} • {{ k.regimeLabel }}</div>
+                    </td>
+                    <td class="py-3 px-3 text-slate-600">
+                      <div>{{ host().formatDateDMY(k.hireDate) }}</div>
+                      <div class="text-[10px] text-slate-400">{{ k.serviceYears }}a {{ k.serviceMonths }}m {{ k.serviceDays }}d</div>
+                    </td>
+                    <td class="py-3 px-3 text-center font-mono text-slate-700">{{ k.annualEntitlement }}d</td>
+                    <td class="py-3 px-3 text-center font-mono text-slate-700">{{ k.earnedFullPeriodDays }}d</td>
+                    <td class="py-3 px-3 text-center font-mono text-slate-600">{{ k.takenDays }}d</td>
+                    <td class="py-3 px-3 text-center">
+                      <span class="px-2 py-0.5 rounded-full font-semibold"
+                        [class]="k.tripleRisk ? 'bg-rose-50 text-rose-700 border border-rose-200' : (k.availableDays > 0 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-500')">
+                        {{ k.availableDays }}d {{ k.tripleRisk ? '(!)' : '' }}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-center font-mono text-slate-600">{{ k.truncatedAccruedDays }}d</td>
+                    <td class="py-3 px-3 text-right font-mono text-slate-800">S/ {{ k.totalLiabilityGross |
+                      number:'1.2-2' }}</td>
+                    <td class="py-3 px-4 text-right">
+                      @if (host().hasModuleWrite('payroll')) {
+                      <button type="button" (click)="host().openVacationModal(k.employeeId)"
+                        class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-medium transition cursor-pointer">
+                        Programar
+                      </button>
+                      }
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="9" class="py-8 text-center text-slate-400">No se encontraron colaboradores con ese
+                      criterio.</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación Kárdex Vacacional -->
+            @if (host().filteredVacationKardex().length > 0) {
+            <div
+              class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="font-normal text-slate-500">
+                Mostrando
+                <span class="font-medium text-slate-800">{{ host().vacationKardexPaginationInfo().start }}</span>
+                al
+                <span class="font-medium text-slate-800">{{ host().vacationKardexPaginationInfo().end }}</span>
+                de
+                <span class="font-medium text-slate-800">{{ host().vacationKardexPaginationInfo().total }}</span>
+                {{ host().vacationKardexPaginationInfo().total === 1 ? 'colaborador' : 'colaboradores' }}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().prevVacationKardexPage()" [disabled]="host().safeVacationKardexPage() <= 1"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Anterior</span>
+                </button>
+
+                <div class="flex items-center gap-1">
+                  @for (p of host().vacationKardexPageNumbers(); track p) {
+                  <button type="button" (click)="host().setVacationKardexPage(p)"
+                    class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                    [class]="host().safeVacationKardexPage() === p
+                                ? 'bg-blue-600 text-white shadow-2xs'
+                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                    {{ p }}
+                  </button>
+                  }
+                </div>
+
+                <button type="button" (click)="host().nextVacationKardexPage()"
+                  [disabled]="host().safeVacationKardexPage() >= host().totalVacationKardexPages()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <span>Siguiente</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            }
+          </div>
+
+          @if (host().vacationRecords().length > 0) {
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-slate-800">Historial de Vacaciones Programadas / Pagadas</h3>
+              <span class="text-[11px] text-slate-400">{{ host().vacationRecords().length }} registro(s)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] text-slate-500 font-medium">
+                    <th class="py-2.5 px-4">Colaborador</th>
+                    <th class="py-2.5 px-3">Modalidad</th>
+                    <th class="py-2.5 px-3">Rango</th>
+                    <th class="py-2.5 px-3 text-center">Días</th>
+                    <th class="py-2.5 px-3 text-right">Bruto</th>
+                    <th class="py-2.5 px-3 text-right">Pensión</th>
+                    <th class="py-2.5 px-3 text-right">Neto Vacacional</th>
+                    <th class="py-2.5 px-4 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (rec of host().paginatedVacationRecords(); track rec.id) {
+                  <tr class="hover:bg-slate-50/60">
+                    <td class="py-2.5 px-4">
+                      <div class="font-medium text-slate-800">{{ rec.fullName }}</div>
+                      <div class="text-[10px] text-slate-400">DNI {{ rec.documentNumber }}</div>
+                    </td>
+                    <td class="py-2.5 px-3">
+                      <span class="px-2 py-0.5 rounded-md text-[10px]"
+                        [class]="rec.grantType === 'VENTA_VACACIONES' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'">
+                        {{ rec.grantType === 'VENTA_VACACIONES' ? 'Compra / Reducción' : 'Goce Físico' }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-600">{{ host().formatDateDMY(rec.startDate) }} al {{ host().formatDateDMY(rec.endDate) }}</td>
+                    <td class="py-2.5 px-3 text-center font-mono">{{ rec.daysCount }}d</td>
+                    <td class="py-2.5 px-3 text-right font-mono">S/ {{ rec.grossAmount | number:'1.2-2' }}</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-rose-600">-S/ {{ rec.pensionDeduction |
+                      number:'1.2-2' }}</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700">S/ {{ rec.netToPay |
+                      number:'1.2-2' }}</td>
+                    <td class="py-2.5 px-4 text-right">
+                      @if (host().hasModuleWrite('payroll')) {
+                      <button type="button" (click)="host().deleteVacationGrant(rec)"
+                        class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] transition cursor-pointer">
+                        Anular
+                      </button>
+                      }
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación Historial de Vacaciones -->
+            <div
+              class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="font-normal text-slate-500">
+                Mostrando
+                <span class="font-medium text-slate-800">{{ host().vacationRecordsPaginationInfo().start }}</span>
+                al
+                <span class="font-medium text-slate-800">{{ host().vacationRecordsPaginationInfo().end }}</span>
+                de
+                <span class="font-medium text-slate-800">{{ host().vacationRecordsPaginationInfo().total }}</span>
+                {{ host().vacationRecordsPaginationInfo().total === 1 ? 'registro' : 'registros' }}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().prevVacationRecordsPage()" [disabled]="host().safeVacationRecordsPage() <= 1"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Anterior</span>
+                </button>
+
+                <div class="flex items-center gap-1">
+                  @for (p of host().vacationRecordsPageNumbers(); track p) {
+                  <button type="button" (click)="host().setVacationRecordsPage(p)"
+                    class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                    [class]="host().safeVacationRecordsPage() === p
+                                ? 'bg-blue-600 text-white shadow-2xs'
+                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                    {{ p }}
+                  </button>
+                  }
+                </div>
+
+                <button type="button" (click)="host().nextVacationRecordsPage()"
+                  [disabled]="host().safeVacationRecordsPage() >= host().totalVacationRecordsPages()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <span>Siguiente</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          }
+          }
+
+        </div>
+        }
+        }
+

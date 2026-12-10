@@ -1,0 +1,742 @@
+        <!-- ==================== TAB: ADELANTOS DE SUELDO ==================== -->
+        @if (host().tenantTab() === 'advances') {
+        <div class="space-y-6 animate-fade">
+
+          <!-- Encabezado del Módulo de Adelantos (Estilo Resumen Empresa) -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-medium text-slate-800 tracking-tight">Gestión de Adelantos de Sueldo</h2>
+              <p class="text-slate-500 text-xs mt-0.5">Control de anticipos quincenales y adelantos de remuneración
+                vinculados al legajo de colaboradores</p>
+            </div>
+
+            <!-- Toolbar: Acciones Principales -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              @if (host().hasModuleWrite('advances_vales')) {
+              <button type="button" (click)="host().openNewAdvanceModal()"
+                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Registrar Adelanto</span>
+              </button>
+              }
+
+              <button type="button" (click)="host().exportAdvancesToExcel()"
+                class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-medium transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Exportar (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas de Métricas KPI (Estilo Resumen Empresa) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- KPI 1: Total Otorgado -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Total Adelantos
+                  Otorgados</span>
+                <svg class="w-7 h-7 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="12" x="2" y="6" rx="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-0.5">
+                S/ {{ host().advancesKpis().totalAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">Histórico acumulado
+                activo</span>
+            </div>
+
+            <!-- KPI 2: Pendientes de Descuento -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Pendientes de Cobro</span>
+                <svg class="w-7 h-7 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 22h14" />
+                  <path d="M5 2h14" />
+                  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-0.5">
+                S/ {{ host().advancesKpis().pendingAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-amber-600 font-normal mt-0.5 block truncate">
+                {{ host().advancesKpis().pendingCount }} adelanto(s) por descontar
+              </span>
+            </div>
+
+            <!-- KPI 3: Descontados / Amortizados -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Descontados en
+                  Nómina</span>
+                <svg class="w-7 h-7 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+                  <path d="m9 11 3 3L22 4" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-0.5">
+                S/ {{ host().advancesKpis().deductedAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-emerald-600 font-normal mt-0.5 block truncate">
+                {{ host().advancesKpis().deductedCount }} adelanto(s) amortizados
+              </span>
+            </div>
+
+            <!-- KPI 4: Colaboradores Afectados -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Colaboradores con
+                  Saldo</span>
+                <svg class="w-7 h-7 text-purple-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-0.5">
+                {{ host().advancesKpis().uniqueEmployeesCount }}
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">Personas con retención
+                pendiente</span>
+            </div>
+          </div>
+
+          <!-- Barra de Filtros y Búsqueda -->
+          <div
+            class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="w-full md:w-80 relative">
+              <input type="text" [ngModel]="host().advancesSearchTerm()"
+                (ngModelChange)="host().advancesSearchTerm.set($event); host().advancesPage.set(1)"
+                placeholder="Buscar por código, colaborador o DNI..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none focus:bg-white focus:border-blue-500 transition">
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <!-- Filtros de Estado -->
+            <div class="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+              <button type="button" (click)="host().advancesStatusFilter.set('ALL'); host().advancesPage.set(1)"
+                [class]="host().advancesStatusFilter() === 'ALL'
+                    ? 'px-2.5 py-1 text-xs font-normal rounded-lg bg-blue-50 text-blue-700 border border-blue-200'
+                    : 'px-2.5 py-1 text-xs font-normal rounded-lg text-slate-500 hover:text-slate-800 border border-transparent'">
+                Todos
+              </button>
+              <button type="button" (click)="host().advancesStatusFilter.set('PENDING'); host().advancesPage.set(1)"
+                [class]="host().advancesStatusFilter() === 'PENDING'
+                    ? 'px-2.5 py-1 text-xs font-normal rounded-lg bg-amber-50 text-amber-700 border border-amber-200'
+                    : 'px-2.5 py-1 text-xs font-normal rounded-lg text-slate-500 hover:text-slate-800 border border-transparent'">
+                Pendientes
+              </button>
+              <button type="button" (click)="host().advancesStatusFilter.set('DEDUCTED'); host().advancesPage.set(1)"
+                [class]="host().advancesStatusFilter() === 'DEDUCTED'
+                    ? 'px-2.5 py-1 text-xs font-normal rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'px-2.5 py-1 text-xs font-normal rounded-lg text-slate-500 hover:text-slate-800 border border-transparent'">
+                Descontados
+              </button>
+              <button type="button" (click)="host().advancesStatusFilter.set('CANCELLED'); host().advancesPage.set(1)"
+                [class]="host().advancesStatusFilter() === 'CANCELLED'
+                    ? 'px-2.5 py-1 text-xs font-normal rounded-lg bg-slate-100 text-slate-700 border border-slate-300'
+                    : 'px-2.5 py-1 text-xs font-normal rounded-lg text-slate-500 hover:text-slate-800 border border-transparent'">
+                Anulados
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabla de Adelantos -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="border-b border-slate-100 bg-slate-50/75 text-[11px] font-normal text-slate-400 uppercase tracking-wider">
+                    <th class="py-2.5 px-3 font-normal">Código</th>
+                    <th class="py-2.5 px-3 font-normal">Fecha</th>
+                    <th class="py-2.5 px-3 font-normal">Colaborador</th>
+                    <th class="py-2.5 px-3 text-right font-normal">Monto</th>
+                    <th class="py-2.5 px-3 font-normal">Forma de Pago</th>
+                    <th class="py-2.5 px-3 font-normal">Motivo / Concepto</th>
+                    <th class="py-2.5 px-3 text-center font-normal">Estado</th>
+                    <th class="py-2.5 px-3 text-right font-normal">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  @for (adv of host().paginatedAdvances(); track adv.id) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <!-- Código -->
+                    <td class="py-2.5 px-3 text-slate-600 font-normal whitespace-nowrap text-xs">
+                      {{ adv.code }}
+                    </td>
+
+                    <!-- Fecha -->
+                    <td class="py-2.5 px-3 text-slate-500 font-normal whitespace-nowrap">
+                      {{ adv.date }}
+                    </td>
+
+                    <!-- Colaborador -->
+                    <td class="py-2.5 px-3">
+                      <div class="flex items-center gap-2.5">
+                        <div
+                          class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-normal text-[10px] shrink-0">
+                          {{ adv.employeeName.charAt(0) }}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-normal text-slate-800 text-xs leading-tight whitespace-nowrap">{{ adv.employeeName }}</div>
+                          <div class="text-[10px] text-slate-400 font-normal mt-0.5">DNI: {{ adv.employeeDocument }} {{ adv.employeePosition ? '• ' + adv.employeePosition : '' }}</div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Monto -->
+                    <td class="py-2.5 px-3 text-right font-normal text-slate-700 whitespace-nowrap">
+                      S/ {{ adv.amount | number:'1.2-2' }}
+                    </td>
+
+                    <!-- Forma de Pago -->
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-normal"
+                        [class]="adv.paymentMethod === 'TRANSFERENCIA' ? 'bg-indigo-50/70 text-indigo-700 border border-indigo-200/70' : 'bg-emerald-50/70 text-emerald-700 border border-emerald-200/70'">
+                        {{ adv.paymentMethod }} {{ adv.bankName ? '(' + adv.bankName + ')' : '' }}
+                      </span>
+                    </td>
+
+                    <!-- Motivo / Concepto -->
+                    <td class="py-2.5 px-3 max-w-xs">
+                      <div class="truncate text-slate-600 font-normal" [title]="adv.reason">{{ adv.reason }}</div>
+                      @if (adv.notes) {
+                      <div class="text-[10px] text-slate-400 font-normal truncate mt-0.5" [title]="adv.notes">{{ adv.notes }}</div>
+                      }
+                    </td>
+
+                    <!-- Estado -->
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                      @if (adv.status === 'PENDING') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        PENDIENTE
+                      </span>
+                      } @else if (adv.status === 'DEDUCTED') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        [title]="adv.deductedIn ? 'Descontado en: ' + adv.deductedIn : 'Descontado'">
+                        <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7" />
+                        </svg>
+                        DESCONTADO
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-slate-100 text-slate-600 border border-slate-200">
+                        ANULADO
+                      </span>
+                      }
+                    </td>
+
+                    <!-- Acciones -->
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <div class="flex items-center justify-end gap-1">
+                        <!-- Toggle Descontar / Marcar Pendiente -->
+                        @if (adv.status === 'PENDING') {
+                        <button type="button" (click)="host().toggleAdvanceStatus(adv, 'DEDUCTED')"
+                          title="Marcar como descontado manualmente"
+                          class="p-1 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </button>
+                        } @else if (adv.status === 'DEDUCTED') {
+                        <button type="button" (click)="host().toggleAdvanceStatus(adv, 'PENDING')"
+                          title="Volver a marcar como pendiente"
+                          class="p-1 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                        }
+
+                        <!-- Editar -->
+                        <button type="button" (click)="host().openEditAdvanceModal(adv)" title="Editar adelanto"
+                          class="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+
+                        <!-- Eliminar -->
+                        <button type="button" (click)="host().deleteAdvance(adv)" title="Eliminar adelanto"
+                          class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="8" class="py-8 text-center">
+                      <div class="max-w-xs mx-auto text-slate-400">
+                        <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <p class="text-xs font-medium text-slate-600">No se encontraron adelantos de sueldo</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Utilice el botón "Registrar Adelanto" para agregar
+                          un nuevo anticipo a un colaborador.</p>
+                      </div>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación -->
+            @if (host().filteredAdvances().length > host().advancesPageSize()) {
+            <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div>
+                Página <span class="font-semibold text-slate-700">{{ host().advancesPage() }}</span> de <span
+                  class="font-semibold text-slate-700">{{ host().totalAdvancePages() }}</span> ({{ host().filteredAdvances().length }}
+                registros)
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().advancesPage.set(host().advancesPage() - 1)" [disabled]="host().advancesPage() === 1"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Anterior
+                </button>
+                <button type="button" (click)="host().advancesPage.set(host().advancesPage() + 1)"
+                  [disabled]="host().advancesPage() >= host().totalAdvancePages()"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Siguiente
+                </button>
+              </div>
+            </div>
+            }
+          </div>
+
+        </div>
+        }
+
+        <!-- ==================== TAB: VALES Y CONSUMOS ==================== -->
+        @if (host().tenantTab() === 'vales') {
+        <div class="space-y-6 animate-fade">
+
+          <!-- Encabezado del Módulo de Vales -->
+          <div
+            class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
+                  <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-base font-semibold text-slate-800 tracking-tight">Gestión de Vales y Consumos</h2>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Emisión y control de vales de pollería, mercadería o caja
+                    con opción de asociar al colaborador para descuento en liquidación.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar: Acciones Principales -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              @if (host().hasModuleWrite('advances_vales')) {
+              <button type="button" (click)="host().openNewValeModal()"
+                class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Registrar Vale</span>
+              </button>
+              }
+
+              <button type="button" (click)="host().exportValesToExcel()"
+                class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs shrink-0">
+                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Exportar (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas de Métricas KPI de Vales -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- KPI 1: Total Vales Emitidos -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Total Vales
+                  Emitidos</span>
+                <svg class="w-7 h-7 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                  <path d="M12 17.5v-11" />
+                </svg>
+              </div>
+              <div class="text-base font-semibold text-slate-800 mt-1">
+                S/ {{ host().valesKpis().totalAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-slate-400 mt-0.5 block">Total histórico activo</span>
+            </div>
+
+            <!-- KPI 2: Vales a Colaboradores (Deducibles) -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Vales a
+                  Colaboradores</span>
+                <svg class="w-7 h-7 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 21a8 8 0 0 1 13.292-6" />
+                  <circle cx="10" cy="8" r="5" />
+                  <path d="m16 19 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="text-base font-semibold text-amber-700 mt-1">
+                S/ {{ host().valesKpis().pendingEmployeeAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-amber-600 font-medium mt-0.5 block">
+                {{ host().valesKpis().pendingEmployeeCount }} pendientes de retención
+              </span>
+            </div>
+
+            <!-- KPI 3: Vales Operativos / Terceros -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Vales Generales /
+                  Terceros</span>
+                <svg class="w-7 h-7 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                  <path d="M10 6h4M10 10h4M10 14h4M10 18h4" />
+                </svg>
+              </div>
+              <div class="text-base font-semibold text-slate-700 mt-1">
+                S/ {{ host().valesKpis().nonEmployeeAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-slate-400 mt-0.5 block">Gastos no deducibles de nómina</span>
+            </div>
+
+            <!-- KPI 4: Total Descontado -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Total Descontado</span>
+                <svg class="w-7 h-7 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+                  <path d="m9 11 3 3L22 4" />
+                </svg>
+              </div>
+              <div class="text-base font-semibold text-emerald-700 mt-1">
+                S/ {{ host().valesKpis().deductedAmount | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-emerald-600 font-medium mt-0.5 block">
+                {{ host().valesKpis().deductedCount }} vale(s) descontados
+              </span>
+            </div>
+          </div>
+
+          <!-- Barra de Filtros -->
+          <div
+            class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs flex flex-col lg:flex-row items-center justify-between gap-3">
+            <div class="w-full lg:w-72 relative">
+              <input type="text" [ngModel]="host().valesSearchTerm()"
+                (ngModelChange)="host().valesSearchTerm.set($event); host().valesPage.set(1)"
+                placeholder="Buscar vale, beneficiario o motivo..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none focus:bg-white focus:border-blue-500 transition">
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <!-- Selectores de Tipo y Asociación -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <!-- Filtro Tipo -->
+              <div class="relative">
+                <select [ngModel]="host().valesTypeFilter()" (ngModelChange)="host().valesTypeFilter.set($event); host().valesPage.set(1)"
+                  class="appearance-none pl-2.5 pr-7 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none focus:bg-white cursor-pointer">
+                  <option value="ALL">Todos los Tipos</option>
+                  <option value="CONSUMO_POLLERIA">Consumo Pollería</option>
+                  <option value="MERCADERIA">Mercadería / Tienda</option>
+                  <option value="CAJA_CHICA">Caja Chica / Operativo</option>
+                  <option value="REFRIGERIO">Refrigerio / Alimentos</option>
+                  <option value="OTRO">Otro Tipo</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Filtro Vinculación -->
+              <div class="relative">
+                <select [ngModel]="host().valesFilterEmployeeLinked()"
+                  (ngModelChange)="host().valesFilterEmployeeLinked.set($event); host().valesPage.set(1)"
+                  class="appearance-none pl-2.5 pr-7 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none focus:bg-white cursor-pointer">
+                  <option value="ALL">Todos los Destinos</option>
+                  <option value="WITH_EMPLOYEE">A Colaborador</option>
+                  <option value="WITHOUT_EMPLOYEE">Terceros / General</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Filtro Estado -->
+              <div class="relative">
+                <select [ngModel]="host().valesStatusFilter()"
+                  (ngModelChange)="host().valesStatusFilter.set($event); host().valesPage.set(1)"
+                  class="appearance-none pl-2.5 pr-7 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none focus:bg-white cursor-pointer">
+                  <option value="ALL">Todos los Estados</option>
+                  <option value="PENDING">Pendientes</option>
+                  <option value="DEDUCTED">Descontados</option>
+                  <option value="CANCELLED">Anulados</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de Vales -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50/80 border-b border-slate-200 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+                    <th class="py-2.5 px-3">Código</th>
+                    <th class="py-2.5 px-3">Fecha</th>
+                    <th class="py-2.5 px-3">Tipo de Vale</th>
+                    <th class="py-2.5 px-3">Beneficiario / Asociado</th>
+                    <th class="py-2.5 px-3 text-center">¿Descontable en Liq.?</th>
+                    <th class="py-2.5 px-3 text-right">Monto</th>
+                    <th class="py-2.5 px-3">Autorizado Por</th>
+                    <th class="py-2.5 px-3 text-center">Estado</th>
+                    <th class="py-2.5 px-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+                  @for (vale of host().paginatedVales(); track vale.id) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <!-- Código -->
+                    <td class="py-2.5 px-3 font-mono font-medium text-slate-900 whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-[11px] border border-blue-200/60">
+                        {{ vale.code }}
+                      </span>
+                    </td>
+
+                    <!-- Fecha -->
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      {{ vale.date }}
+                    </td>
+
+                    <!-- Tipo de Vale -->
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-medium" [class]="vale.type === 'CONSUMO_POLLERIA' ? 'bg-orange-50 text-orange-800 border border-orange-200' :
+                                    vale.type === 'MERCADERIA' ? 'bg-amber-50 text-amber-800 border border-amber-200' :
+                                    vale.type === 'CAJA_CHICA' ? 'bg-slate-100 text-slate-700 border border-slate-200' :
+                                    'bg-purple-50 text-purple-700 border border-purple-200'">
+                        {{ vale.typeName }}
+                      </span>
+                    </td>
+
+                    <!-- Beneficiario / Asociado -->
+                    <td class="py-2.5 px-3">
+                      @if (vale.hasEmployee) {
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-100 text-blue-800 shrink-0">
+                          COLABORADOR
+                        </span>
+                        <div>
+                          <div class="font-medium text-slate-800 leading-tight">{{ vale.employeeName }}</div>
+                          <div class="text-[10px] text-slate-400 font-mono">DNI: {{ vale.employeeDocument }}</div>
+                        </div>
+                      </div>
+                      } @else {
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-700 shrink-0">
+                          TERCERO
+                        </span>
+                        <span class="text-slate-700 font-medium truncate max-w-xs"
+                          [title]="vale.beneficiaryDescription">
+                          {{ vale.beneficiaryDescription }}
+                        </span>
+                      </div>
+                      }
+                      <div class="text-[10px] text-slate-500 truncate max-w-xs mt-0.5" [title]="vale.reason">{{ vale.reason }}</div>
+                    </td>
+
+                    <!-- Descontable en Liquidación -->
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                      @if (vale.hasEmployee && vale.isDeductibleFromLiquidation) {
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                        <svg class="w-3 h-3 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Sí - Descontable
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                        No Descontable
+                      </span>
+                      }
+                    </td>
+
+                    <!-- Monto -->
+                    <td class="py-2.5 px-3 text-right font-semibold text-slate-800 whitespace-nowrap">
+                      S/ {{ vale.amount | number:'1.2-2' }}
+                    </td>
+
+                    <!-- Autorizado Por -->
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      {{ vale.authorizedBy }}
+                    </td>
+
+                    <!-- Estado -->
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                      @if (vale.status === 'PENDING') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        PENDIENTE
+                      </span>
+                      } @else if (vale.status === 'DEDUCTED') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        DESCONTADO
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        ANULADO
+                      </span>
+                      }
+                    </td>
+
+                    <!-- Acciones -->
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <div class="flex items-center justify-end gap-1">
+                        @if (vale.status === 'PENDING') {
+                        <button type="button" (click)="host().toggleValeStatus(vale, 'DEDUCTED')"
+                          title="Marcar como descontado"
+                          class="p-1 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </button>
+                        } @else if (vale.status === 'DEDUCTED') {
+                        <button type="button" (click)="host().toggleValeStatus(vale, 'PENDING')"
+                          title="Volver a marcar como pendiente"
+                          class="p-1 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                        }
+
+                        <button type="button" (click)="host().openEditValeModal(vale)" title="Editar vale"
+                          class="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+
+                        <button type="button" (click)="host().deleteVale(vale)" title="Eliminar vale"
+                          class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="9" class="py-8 text-center">
+                      <div class="max-w-xs mx-auto text-slate-400">
+                        <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                        </svg>
+                        <p class="text-xs font-medium text-slate-600">No se encontraron vales emitidos</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Utilice el botón "Registrar Vale" para emitir vales
+                          de consumo o caja.</p>
+                      </div>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación Vales -->
+            @if (host().filteredVales().length > host().valesPageSize()) {
+            <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div>
+                Página <span class="font-semibold text-slate-700">{{ host().valesPage() }}</span> de <span
+                  class="font-semibold text-slate-700">{{ host().totalValePages() }}</span> ({{ host().filteredVales().length }}
+                registros)
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().valesPage.set(host().valesPage() - 1)" [disabled]="host().valesPage() === 1"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Anterior
+                </button>
+                <button type="button" (click)="host().valesPage.set(host().valesPage() + 1)"
+                  [disabled]="host().valesPage() >= host().totalValePages()"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Siguiente
+                </button>
+              </div>
+            </div>
+            }
+          </div>
+
+        </div>
+        }
+

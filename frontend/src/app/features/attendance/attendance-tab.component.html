@@ -1,0 +1,2017 @@
+        <!-- ==================== TAB 4: ASISTENCIA Y BIOMETRÍA (WORKERA / ADMS) ==================== -->
+        @if (host().tenantTab() === 'attendance') {
+        @if (host().isLoadingAttendance()) {
+        <div class="space-y-6 max-w-7xl mx-auto animate-pulse">
+          <!-- Header -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="h-6 w-80 bg-slate-200/80 rounded-lg"></div>
+              <div class="h-3.5 w-96 max-w-full bg-slate-200/60 rounded"></div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="h-8 w-36 bg-slate-200/80 rounded-lg"></div>
+              <div class="h-8 w-44 bg-slate-200/80 rounded-lg"></div>
+              <div class="h-8 w-44 bg-slate-200/80 rounded-lg"></div>
+              <div class="h-8 w-44 bg-slate-200/80 rounded-lg"></div>
+            </div>
+          </div>
+
+          <!-- 3 Tarjetas Analíticas de Asistencia -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @for (i of [1,2,3]; track i) {
+            <div class="p-4 bg-white border border-slate-200/90 rounded-xl shadow-card space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="h-3 w-32 bg-slate-200/80 rounded"></div>
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+              </div>
+              <div class="h-7 w-24 bg-slate-200/90 rounded-md"></div>
+              <div class="h-3 w-40 bg-slate-200/60 rounded"></div>
+            </div>
+            }
+          </div>
+
+          <!-- Tabs selector -->
+          <div class="h-10 w-96 max-w-full bg-slate-200/70 rounded-xl"></div>
+
+          <!-- Table Skeleton -->
+          <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+            <div class="p-4 bg-slate-50/70 border-b border-slate-200/70 flex justify-between items-center">
+              <div class="h-3 w-28 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-24 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-20 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-24 bg-slate-200/70 rounded"></div>
+              <div class="h-3 w-20 bg-slate-200/70 rounded"></div>
+            </div>
+            <div class="p-4 space-y-4">
+              @for (row of [1,2,3,4,5]; track row) {
+              <div class="flex items-center justify-between gap-4 py-2 border-b border-slate-100/60 last:border-0">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-slate-200/80"></div>
+                  <div class="space-y-1">
+                    <div class="h-3.5 w-32 bg-slate-200/80 rounded"></div>
+                    <div class="h-2.5 w-20 bg-slate-200/60 rounded"></div>
+                  </div>
+                </div>
+                <div class="h-3.5 w-24 bg-slate-200/70 rounded"></div>
+                <div class="h-3.5 w-16 bg-slate-200/70 rounded"></div>
+                <div class="h-6 w-20 bg-slate-200/80 rounded-full"></div>
+                <div class="h-3.5 w-28 bg-slate-200/70 rounded"></div>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        } @else {
+        <div class="space-y-6 max-w-7xl mx-auto animate-fade">
+          <!-- Encabezado Corporativo de Control de Asistencia (Acciones Agrupadas por Función) -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div class="min-w-0">
+              <h2 class="text-base font-medium text-slate-800 tracking-tight">
+                Control de Asistencia y Marcaciones Biométricas
+              </h2>
+              <p class="text-slate-400 text-xs mt-0.5 font-normal">
+                Sincronización directa con huellero biométrico, tablet digital y cálculo de jornada legal PDT PLAME
+              </p>
+            </div>
+
+            <!-- 3 Controles Agrupados por Coincidencia (Sin desbordamiento ni saturación) -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <!-- Grupo 1: Terminales Biométricas, Kiosko & Sincronización -->
+              <div class="relative" (click)="$event.stopPropagation()">
+                <button type="button" (click)="host().toggleAttendanceActionMenu('KIOSK', $event)"
+                  class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span>Kiosko &amp; Huellero</span>
+                  @if (host().isSyncingWorkera()) {
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+                  }
+                  <svg class="w-3 h-3 text-slate-400 transition-transform"
+                    [class.rotate-180]="host().attendanceActionMenu() === 'KIOSK'" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                @if (host().attendanceActionMenu() === 'KIOSK') {
+                <div
+                  class="absolute left-0 lg:left-auto lg:right-0 mt-1.5 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-40 animate-fade">
+                  <div class="px-3.5 py-1.5 border-b border-slate-100">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Terminales y Captura
+                      Biométrica</span>
+                  </div>
+
+                  @if (host().hasModuleWrite('attendance') && host().isDesktopOrLaptop()) {
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().openAttendanceKiosk()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-amber-50/70 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Abrir Kiosko (Modo PC / Laptop)</div>
+                      <div class="text-[10px] text-slate-400">Modo reloj biométrico directo en este equipo</div>
+                    </div>
+                  </button>
+                  }
+
+                  @if (host().hasModuleWrite('attendance')) {
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().openKioskProvisionModal()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-amber-50/70 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Vincular Tablet / Móvil (QR)</div>
+                      <div class="text-[10px] text-slate-400">Autorizar tablet exclusiva PWA del local</div>
+                    </div>
+                  </button>
+                  }
+
+                  <div class="my-1 border-t border-slate-100"></div>
+
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().openWorkeraImport()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Importar Archivo de Huellero</div>
+                      <div class="text-[10px] text-slate-400">Cargar marcaciones Excel / CSV (Workera / ZK)</div>
+                    </div>
+                  </button>
+
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().handleSyncWorkera()"
+                    [disabled]="host().isSyncingWorkera()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-blue-50/70 disabled:opacity-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" [class.animate-spin]="host().isSyncingWorkera()"
+                      fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">{{ host().isSyncingWorkera() ? 'Actualizando en vivo...' :
+                        'Actualizar Marcaciones en Vivo' }}</div>
+                      <div class="text-[10px] text-slate-400">Refrescar registros reales desde Kiosko y BD</div>
+                    </div>
+                  </button>
+                </div>
+                }
+              </div>
+
+              <!-- Grupo 2: SUNAFIL, Faltas y Auditoría Legal -->
+              <div class="relative" (click)="$event.stopPropagation()">
+                <button type="button" (click)="host().toggleAttendanceActionMenu('SUNAFIL', $event)"
+                  class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs rounded-xl border border-slate-200 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>SUNAFIL &amp; Control</span>
+                  @if (host().isDetectingAbsences()) {
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  }
+                  <svg class="w-3 h-3 text-slate-400 transition-transform"
+                    [class.rotate-180]="host().attendanceActionMenu() === 'SUNAFIL'" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                @if (host().attendanceActionMenu() === 'SUNAFIL') {
+                <div
+                  class="absolute left-0 lg:left-auto lg:right-0 mt-1.5 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-40 animate-fade">
+                  <div class="px-3.5 py-1.5 border-b border-slate-100">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Fiscalización y
+                      Control Legal</span>
+                  </div>
+
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().exportAttendanceSunafilExcel()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-emerald-50/70 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Exportar Registro SUNAFIL (Excel)</div>
+                      <div class="text-[10px] text-slate-400">Formato oficial D.S. N° 004-2006-TR con RUC</div>
+                    </div>
+                  </button>
+
+                  @if (host().hasModuleWrite('attendance')) {
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().runAutoDetectAbsences()"
+                    [disabled]="host().isDetectingAbsences()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-rose-50/70 disabled:opacity-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">{{ host().isDetectingAbsences() ? 'Detectando faltas...'
+                        : 'Detectar Faltas del Día' }}</div>
+                      <div class="text-[10px] text-slate-400">Cruzar turnos programados vs marcaciones</div>
+                    </div>
+                  </button>
+                  }
+
+                  <button type="button" (click)="host().closeAttendanceActionMenu(); host().openAttendanceAuditModal()"
+                    class="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div>
+                      <div class="text-xs font-medium text-slate-800">Auditoría de Correcciones</div>
+                      <div class="text-[10px] text-slate-400">Historial inalterable de cambios manuales</div>
+                    </div>
+                  </button>
+                </div>
+                }
+              </div>
+
+              <!-- Acción Primaria Directa -->
+              <button type="button" (click)="host().openPunchModal()"
+                class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs rounded-xl shadow-xs transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                title="Registro manual administrativo para contingencias, olvidos o regularizaciones de RRHH">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Marcación Manual</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjetas Analíticas de Asistencia -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Tarjeta 1: Dispositivos y Terminales Biométricas -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Terminales
+                  Conectadas</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-0.5 flex items-baseline gap-1">
+                <span>{{ host().connectedDevicesCount() }}</span>
+                <span class="text-[11px] font-normal text-slate-500">{{ host().connectedDevicesCount() === 1 ? 'terminal
+                  activa' : 'terminales activas' }}</span>
+              </div>
+              <div class="text-[11px] text-emerald-700 font-normal mt-0.5 flex items-center gap-1.5 truncate"
+                [title]="host().connectedDevicesList().join(' • ')">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                @if (host().connectedDevicesCount() === 1) {
+                <span class="truncate">{{ host().connectedDevicesList()[0] || 'Kiosko Tablet (Biométrica Facial)' }}</span>
+                } @else {
+                <span class="truncate">{{ host().connectedDevicesCount() }} terminales en red (Sede y Tiendas)</span>
+                }
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-normal truncate">
+                {{ host().attendanceRecords().length }} eventos de marcación hoy
+              </div>
+            </div>
+
+            <!-- Tarjeta 2: Puntualidad del Turno -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Puntualidad del
+                Turno</span>
+              <div class="text-base font-medium mt-0.5"
+                [class]="host().attendanceMetrics().punctualityRate >= 90 ? 'text-emerald-600' : 'text-amber-600'">
+                {{ host().attendanceMetrics().punctualityRate }}%
+              </div>
+              <div class="text-[11px] text-slate-500 font-normal mt-0.5">
+                @if (host().attendanceMetrics().totalLateCount === 0 && (host().attendanceMetrics().totalEarlyLeaveCount || 0) === 0)
+                {
+                <span>Sin tardanzas registradas en el turno</span>
+                } @else {
+                <span class="text-amber-600 font-normal">{{ host().attendanceMetrics().totalLateCount }} con tardanza</span>
+                @if ((host().attendanceMetrics().totalEarlyLeaveCount || 0) > 0) {
+                <span class="text-orange-600 font-normal"> · {{ host().attendanceMetrics().totalEarlyLeaveCount }} salida
+                  temp.</span>
+                }
+                <span class="text-slate-400"> (Tolerancia 15 min)</span>
+                }
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-normal">
+                Turno Oficial: {{ host().officialShifts()[0]?.name || 'Turno Mañana' }} ({{ host().officialShifts()[0]?.hours ||
+                '07:00 - 15:00' }})
+              </div>
+            </div>
+
+            <!-- Tarjeta 3: Horas Extras Computables -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <span class="text-[10px] text-slate-400 font-normal uppercase tracking-wider block">Horas Extras
+                Computables</span>
+              <div class="text-base font-medium text-blue-600 mt-0.5 flex items-baseline gap-2">
+                <span>{{ host().attendanceMetrics().overtimeHours | number:'1.2-2' }} hrs</span>
+                @if ((host().attendanceMetrics().holidayOvertimeHours || 0) > 0) {
+                <span
+                  class="text-[10px] font-normal text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200"
+                  title="Horas extras en Festivos / Domingos / DSO">
+                  +{{ host().attendanceMetrics().holidayOvertimeHours | number:'1.2-2' }}h Festivo
+                </span>
+                }
+              </div>
+              <div class="text-[11px] text-slate-400 font-normal mt-0.5">
+                @if ((host().attendanceMetrics().effectiveHours || 0) > 0) {
+                <span>{{ host().attendanceMetrics().effectiveHours | number:'1.2-2' }} hrs efectivas laboradas</span>
+                } @else {
+                <span>Cálculo automatizado 25% y 35%</span>
+                }
+              </div>
+              <div class="text-[10px] text-emerald-600 font-normal mt-0.5">
+                ✓ Vinculado a Boleta y PDT PLAME (.jor)
+              </div>
+            </div>
+          </div>
+
+          <!-- Selector de Sub-pestañas: Marcaciones vs Estadísticas Huellero vs Matriz de Turnos vs Excepciones vs Configuración a Todo el Ancho -->
+          <div class="border-b border-slate-200/80 pb-3">
+            <div
+              class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 p-1 bg-slate-100/80 rounded-xl border border-slate-200 text-xs w-full">
+              <button type="button" (click)="host().attendanceSubTab.set('records')"
+                [class]="host().attendanceSubTab() === 'records' 
+                      ? 'w-full py-2 bg-white text-slate-800 font-medium rounded-lg shadow-2xs border border-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer' 
+                      : 'w-full py-2 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer flex items-center justify-center gap-1.5'">
+                <span class="flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  <span class="truncate">Marcaciones & Eventos</span>
+                </span>
+              </button>
+
+              <button type="button" (click)="host().attendanceSubTab.set('statistics')"
+                [class]="host().attendanceSubTab() === 'statistics' 
+                      ? 'w-full py-2 bg-white text-blue-700 font-medium rounded-lg shadow-2xs border border-blue-200 flex items-center justify-center gap-1.5 transition cursor-pointer' 
+                      : 'w-full py-2 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer flex items-center justify-center gap-1.5'">
+                <span class="flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  <span class="truncate">Reporte Estadístico</span>
+                </span>
+              </button>
+
+              <button type="button" (click)="host().attendanceSubTab.set('shifts_matrix')"
+                [class]="host().attendanceSubTab() === 'shifts_matrix' 
+                      ? 'w-full py-2 bg-white text-indigo-700 font-medium rounded-lg shadow-2xs border border-indigo-200 flex items-center justify-center gap-1.5 transition cursor-pointer' 
+                      : 'w-full py-2 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer flex items-center justify-center gap-1.5'">
+                <span class="flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span class="truncate">Matriz de Turnos (Mes)</span>
+                </span>
+              </button>
+
+              <button type="button" (click)="host().attendanceSubTab.set('exceptions')"
+                [class]="host().attendanceSubTab() === 'exceptions' 
+                      ? 'w-full py-2 bg-white text-amber-700 font-medium rounded-lg shadow-2xs border border-amber-200 flex items-center justify-center gap-1.5 transition cursor-pointer' 
+                      : 'w-full py-2 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer flex items-center justify-center gap-1.5'">
+                <span class="flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span class="truncate">Reporte de Excepciones</span>
+                </span>
+              </button>
+
+              <button type="button" (click)="host().attendanceSubTab.set('shifts_config'); host().loadShifts()"
+                [class]="host().attendanceSubTab() === 'shifts_config' 
+                      ? 'w-full py-2 bg-white text-slate-700 font-medium rounded-lg shadow-2xs border border-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer' 
+                      : 'w-full py-2 text-slate-500 hover:text-slate-800 font-normal transition cursor-pointer flex items-center justify-center gap-1.5'">
+                <span class="flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span class="truncate">Turnos y Rol Semanal</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== SUB-TAB 1: MARCACIONES & EVENTOS (1 REGISTRO POR COLABORADOR) ==================== -->
+          @if (host().attendanceSubTab() === 'records') {
+          <div class="space-y-4 animate-fade">
+            <!-- Filtros y Barra de Búsqueda -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-xl p-3 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-full xl:flex-1 xl:max-w-sm">
+                <div class="relative w-full">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </span>
+                  <input type="text" [ngModel]="host().attendanceSearchTerm()" (ngModelChange)="host().attendanceSearchTerm.set($event); host().attendanceRecordsPage.set(1)"
+                    placeholder="Buscar por colaborador, DNI o departamento..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-slate-700 font-normal text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[11px]">
+                  <button type="button" (click)="host().attendanceStatusFilter.set('ALL'); host().attendanceRecordsPage.set(1)"
+                    [class]="host().attendanceStatusFilter() === 'ALL' ? 'px-2.5 py-1 bg-white font-medium text-slate-800 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Todos ({{ host().attendanceDateCounts().total }})
+                  </button>
+                  <button type="button" (click)="host().attendanceStatusFilter.set('PRESENT'); host().attendanceRecordsPage.set(1)"
+                    [class]="host().attendanceStatusFilter() === 'PRESENT' ? 'px-2.5 py-1 bg-white font-medium text-emerald-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Puntuales ({{ host().attendanceDateCounts().punctuales }})
+                  </button>
+                  <button type="button" (click)="host().attendanceStatusFilter.set('LATE'); host().attendanceRecordsPage.set(1)"
+                    [class]="host().attendanceStatusFilter() === 'LATE' ? 'px-2.5 py-1 bg-white font-medium text-amber-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Tardanzas ({{ host().attendanceDateCounts().tardanzas }})
+                  </button>
+                  <button type="button" (click)="host().attendanceStatusFilter.set('ABSENT'); host().attendanceRecordsPage.set(1)"
+                    [class]="host().attendanceStatusFilter() === 'ABSENT' ? 'px-2.5 py-1 bg-white font-medium text-rose-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Faltas ({{ host().attendanceDateCounts().faltas }})
+                  </button>
+                  <button type="button" (click)="host().attendanceStatusFilter.set('EXCUSED'); host().attendanceRecordsPage.set(1)"
+                    [class]="host().attendanceStatusFilter() === 'EXCUSED' ? 'px-2.5 py-1 bg-white font-medium text-slate-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Permisos / DSO ({{ host().attendanceDateCounts().permisos }})
+                  </button>
+                </div>
+
+                <span class="hidden xl:inline text-xs text-slate-300">|</span>
+
+                <!-- Selector Interactivo de Día con Flechas y Fecha -->
+                <div class="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-200">
+                  <button type="button" (click)="host().changeAttendanceDate(-1)"
+                    class="p-1 text-slate-400 hover:text-slate-700 hover:bg-white rounded transition cursor-pointer"
+                    title="Día anterior">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <label
+                    class="relative text-xs text-slate-700 font-medium font-mono flex items-center gap-1.5 px-1 cursor-pointer"
+                    title="Haga clic para cambiar de fecha">
+                    <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Fecha: {{ host().formatDateDMY(host().attendanceSelectedDate()) }}</span>
+                    <input type="date" [ngModel]="host().attendanceSelectedDate()"
+                      (ngModelChange)="host().attendanceSelectedDate.set($event); host().attendanceRecordsPage.set(1)"
+                      class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                  </label>
+                  <button type="button" (click)="host().changeAttendanceDate(1)"
+                    class="p-1 text-slate-400 hover:text-slate-700 hover:bg-white rounded transition cursor-pointer"
+                    title="Día siguiente">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Rango Histórico SUNAFIL (Conservación 5 años) -->
+                <div
+                  class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-lg px-2 py-1">
+                  <span class="text-[11px] text-slate-500">Histórico:</span>
+                  <input type="date" [ngModel]="host().attendanceRangeFrom()" (ngModelChange)="host().attendanceRangeFrom.set($event)"
+                    class="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[11px] text-slate-700 outline-none focus:border-blue-500"
+                    title="Fecha inicial (conservación mínima 5 años)">
+                  <span class="text-[11px] text-slate-400">-</span>
+                  <input type="date" [ngModel]="host().attendanceRangeTo()" (ngModelChange)="host().attendanceRangeTo.set($event)"
+                    class="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[11px] text-slate-700 outline-none focus:border-blue-500"
+                    title="Fecha final">
+                  <button type="button" (click)="host().applyAttendanceDateRange()"
+                    class="px-2 py-0.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] rounded transition cursor-pointer">
+                    Filtrar
+                  </button>
+                  @if (host().attendanceRangeFrom() || host().attendanceRangeTo()) {
+                  <button type="button" (click)="host().resetAttendanceDateRange()"
+                    class="px-1.5 py-0.5 bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-[11px] rounded transition cursor-pointer"
+                    title="Volver a vista por día">
+                    Limpiar
+                  </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Cabecera normativa SUNAFIL (D.S. N° 004-2006-TR) -->
+            @if (host().attendanceTenantHeader(); as th) {
+            <div
+              class="px-4 py-2 bg-slate-50/80 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+              <div class="flex flex-wrap items-center gap-3">
+                <span><strong class="font-medium text-slate-700">Empleador:</strong> {{ host().editBusinessName() || th.businessName }}</span>
+                <span><strong class="font-medium text-slate-700">RUC:</strong> {{ host().editRuc() || th.ruc }}</span>
+              </div>
+              <span class="text-slate-500">Registro Permanente D.S. N° 004-2006-TR · Refrigerio {{ host().editLunchMinutes() }} min ·
+                Conservación histórica ≥ 5 años</span>
+            </div>
+            }
+
+            <!-- Tabla Maestra de Asistencia (Marcaciones por Colaborador) -->
+            <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+              @if (host().filteredAttendanceRecords().length > 0) {
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr
+                      class="border-b border-slate-100 bg-slate-50/75 text-[11px] font-normal text-slate-400 uppercase tracking-wider">
+                      <th class="py-2.5 px-4">Colaborador</th>
+                      <th class="py-2.5 px-3">Horario</th>
+                      <th class="py-2.5 px-3">1° Ingreso</th>
+                      <th class="py-2.5 px-3">2° Sal. Refrig.</th>
+                      <th class="py-2.5 px-3">3° Ret. Refrig.</th>
+                      <th class="py-2.5 px-3">4° Salida</th>
+                      <th class="py-2.5 px-3">Tardanza / Salida Temp.</th>
+                      <th class="py-2.5 px-3 text-center">Estado</th>
+                      <th class="py-2.5 px-4 text-center">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @for (rec of host().paginatedAttendanceRecords(); track (host().getEmployeeDni(rec) + '_' + rec.id)) {
+                    <tr
+                      [class]="host().isAttendanceAbsent(rec) 
+                              ? 'bg-rose-50/75 hover:bg-rose-100/80 border-l-4 border-l-rose-500 transition-colors' 
+                              : (host().isAttendanceExcused(rec) ? 'bg-slate-50/50 hover:bg-slate-100/60 transition-colors' : 'hover:bg-slate-50/60 transition-colors')">
+                      <!-- Colaborador completo sin cortes -->
+                      <td class="py-2.5 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <div
+                            [class]="host().isAttendanceAbsent(rec) 
+                                    ? 'w-7 h-7 rounded-full bg-rose-100 text-rose-700 border border-rose-300 flex items-center justify-center font-medium text-[10px] shrink-0' 
+                                    : (host().isAttendanceExcused(rec)
+                                      ? 'w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center font-medium text-[10px] shrink-0'
+                                      : 'w-7 h-7 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-medium text-[10px] shrink-0')">
+                            {{ host().getEmployeeInitials(rec) }}
+                          </div>
+                          <div class="min-w-0">
+                            <div class="font-normal text-slate-800 text-xs whitespace-nowrap">{{ host().getEmployeeDisplayName(rec) }}</div>
+                            <div class="text-[11px] font-mono flex items-center gap-1.5 whitespace-nowrap"
+                              [class]="host().isAttendanceAbsent(rec) ? 'text-rose-500' : 'text-slate-400'">
+                              <span>DNI: {{ host().getEmployeeDni(rec) }}</span>
+                              <span>&bull;</span>
+                              <span>{{ host().getEmployeeDept(rec) }}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- Horario Base -->
+                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                        {{ host().getEmployeeShiftHours(rec) }}
+                      </td>
+
+                      <!-- 1° Ingreso / Entrada -->
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (rec.checkIn && rec.checkIn !== '-' && rec.checkIn !== '--:--' && rec.checkIn !== 'null') {
+                        <span class="font-mono text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                          {{ host().formatTime(rec.checkIn) }}
+                        </span>
+                        } @else if (host().isAttendanceAbsent(rec)) {
+                        <span class="font-mono text-xs text-rose-400 font-normal">--:--</span>
+                        } @else {
+                        <span class="font-mono text-xs text-slate-300">--:--</span>
+                        }
+                      </td>
+
+                      <!-- 2° Salida Refrigerio -->
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (rec.lunchOut && rec.lunchOut !== '-' && rec.lunchOut !== '--:--' && rec.lunchOut !==
+                        'null') {
+                        <span class="font-mono text-xs font-normal text-slate-700">{{ host().formatTime(rec.lunchOut) }}</span>
+                        } @else {
+                        <span class="font-mono text-xs text-slate-300">--:--</span>
+                        }
+                      </td>
+
+                      <!-- 3° Retorno Refrigerio -->
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (rec.lunchReturn && rec.lunchReturn !== '-' && rec.lunchReturn !== '--:--' &&
+                        rec.lunchReturn !== 'null') {
+                        <span class="font-mono text-xs font-normal text-slate-700">{{ host().formatTime(rec.lunchReturn) }}</span>
+                        } @else {
+                        <span class="font-mono text-xs text-slate-300">--:--</span>
+                        }
+                      </td>
+
+                      <!-- 4° Salida / Fin Jornada -->
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (rec.checkOut && rec.checkOut !== '-' && rec.checkOut !== '--:--' && rec.checkOut !==
+                        'null') {
+                        <span class="font-mono text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
+                          {{ host().formatTime(rec.checkOut) }}
+                        </span>
+                        } @else if (host().isAttendanceAbsent(rec)) {
+                        <span class="font-mono text-xs text-rose-400 font-normal">--:--</span>
+                        } @else {
+                        <span class="font-mono text-xs text-slate-300">--:--</span>
+                        }
+                      </td>
+
+                      <!-- Tardanza / Salida Anticipada -->
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (host().isAttendanceExcused(rec)) {
+                        <span
+                          class="inline-flex items-center gap-1 max-w-[180px] text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200"
+                          [title]="rec.notes || host().getAttendanceExcusedLabel(rec)">
+                          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                          <span class="truncate">{{ host().getAttendanceExcusedLabel(rec) }}</span>
+                        </span>
+                        } @else if (host().isAttendanceAbsent(rec)) {
+                        <span
+                          class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-100/90 px-2 py-0.5 rounded border border-rose-200">
+                          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                          Falta injustificada
+                        </span>
+                        } @else if ((rec.lateMinutes || 0) > 0 || (rec.lunchExcessMinutes || 0) > 0 || (rec.earlyLeaveMinutes || 0) > 0) {
+                        <div class="flex flex-col gap-0.5 items-start">
+                          @if ((rec.lateMinutes || 0) > 0) {
+                          <span
+                            class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80"
+                            [title]="(rec.lateMinutes || 0) + ' min de tardanza acumulada' + ((rec.lunchExcessMinutes || 0) > 0 ? ' (incluye +' + rec.lunchExcessMinutes + ' min exceso refrigerio)' : '')">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                            +{{ host().formatDurationMinutes(rec.lateMinutes) }}
+                          </span>
+                          }
+                          @if ((rec.lunchExcessMinutes || 0) > 0) {
+                          <span
+                            class="inline-flex items-center gap-1 text-[10px] font-medium text-purple-800 bg-purple-50 px-2 py-0.5 rounded border border-purple-200/80"
+                            [title]="'Demoró ' + (rec.lunchDurationMinutes || 0) + ' min en refrigerio (+' + rec.lunchExcessMinutes + ' min de exceso)'">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span>
+                            Refrig. +{{ host().formatDurationMinutes(rec.lunchExcessMinutes) }}
+                          </span>
+                          }
+                          @if ((rec.earlyLeaveMinutes || 0) > 0) {
+                          <span
+                            class="inline-flex items-center gap-1 text-[11px] font-medium text-orange-800 bg-orange-50 px-2 py-0.5 rounded border border-orange-200/80"
+                            [title]="(rec.earlyLeaveMinutes || 0) + ' minutos de salida anticipada'">
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
+                            -{{ host().formatDurationMinutes(rec.earlyLeaveMinutes) }}
+                          </span>
+                          }
+                        </div>
+                        } @else if (!rec.checkIn && rec.checkOut) {
+                        <span
+                          class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80"
+                          [title]="rec.notes || 'Cierre registrado sin 1° ingreso previo — Regularizar en Corregir'">
+                          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                          Sin 1° ingreso
+                        </span>
+                        } @else {
+                        <span
+                          class="inline-flex items-center gap-1 text-[11px] font-normal text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                          0 min (A tiempo)
+                        </span>
+                        }
+                      </td>
+
+                      <!-- Estado General -->
+                      <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                        @if (host().isAttendanceExcused(rec)) {
+                        <span
+                          class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+                          DSO
+                        </span>
+                        } @else if (host().isAttendanceAbsent(rec)) {
+                        <span
+                          class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
+                          FALTA
+                        </span>
+                        } @else if ((rec.lateMinutes || 0) > 0) {
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">
+                          Tardanza
+                        </span>
+                        } @else if (!rec.checkIn && rec.checkOut) {
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/80"
+                          [title]="rec.notes || 'Cierre nocturno sin 1° ingreso previo — Regularizar'">
+                          Por regularizar
+                        </span>
+                        } @else {
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-normal text-emerald-700 bg-emerald-50 border border-emerald-200/60">
+                          Puntual
+                        </span>
+                        }
+                      </td>
+
+                      <!-- Acción: Botón VER y CORREGIR (con auditoría SUNAFIL) -->
+                      <td class="py-2.5 px-4 text-center whitespace-nowrap">
+                        <div class="flex items-center justify-center gap-1.5">
+                          <button type="button" (click)="host().openAttendanceDetail(rec)"
+                            class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-600 hover:text-blue-700 font-normal text-xs rounded-lg border border-blue-200 transition shadow-2xs flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-blue-500" fill="none" viewBox="0 0 24 24"
+                              stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span>Ver</span>
+                          </button>
+                          @if (host().hasModuleWrite('attendance')) {
+                          <button type="button" (click)="host().openAttendanceCorrectModal(rec)"
+                            class="px-2.5 py-1 bg-white hover:bg-amber-50 text-amber-700 hover:text-amber-800 font-normal text-xs rounded-lg border border-amber-200 transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                            title="Corregir marcación con registro de auditoría y contraseña">
+                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24"
+                              stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>Corregir</span>
+                          </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginación de Colaboradores (10 por página) -->
+              <div
+                class="px-4 py-3 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div class="text-slate-500 font-normal text-[11px]">
+                  Mostrando <span class="font-medium text-slate-700">{{ (host().attendanceRecordsPage() - 1) *
+                    host().attendanceRecordsPageSize() + 1 }}</span> a
+                  <span class="font-medium text-slate-700">{{ host().attendanceRecordsPage() * host().attendanceRecordsPageSize() >
+                    host().filteredAttendanceRecords().length ? host().filteredAttendanceRecords().length : host().attendanceRecordsPage() *
+                    host().attendanceRecordsPageSize() }}</span> de
+                  <span class="font-medium text-slate-700">{{ host().filteredAttendanceRecords().length }}</span> colaboradores
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" (click)="host().attendanceRecordsPage.set(host().attendanceRecordsPage() - 1)"
+                    [disabled]="host().attendanceRecordsPage() <= 1"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    &larr; Anterior
+                  </button>
+                  <span class="px-2.5 py-1 text-slate-600 font-normal text-xs">Página {{ host().attendanceRecordsPage() }} de
+                    {{ host().totalAttendancePages() }}</span>
+                  <button type="button" (click)="host().attendanceRecordsPage.set(host().attendanceRecordsPage() + 1)"
+                    [disabled]="host().attendanceRecordsPage() >= host().totalAttendancePages()"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    Siguiente &rarr;
+                  </button>
+                </div>
+              </div>
+              } @else {
+              <div class="text-center py-12 px-4 text-slate-400">
+                <div
+                  class="w-10 h-10 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5 border border-blue-100">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                </div>
+                @if (host().effectiveAttendanceRecords().length === 0) {
+                <p class="text-xs font-medium text-slate-700">No hay registros de marcación en el sistema</p>
+                <p class="text-[11px] text-slate-400 max-w-md mx-auto mt-0.5 font-normal">
+                  Haz clic en "Importar Huellero" para cargar tu archivo Excel oficial del lector biométrico y procesar
+                  las marcaciones reales.
+                </p>
+                <button type="button" (click)="host().openWorkeraImport()"
+                  class="mt-3.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-normal text-xs rounded-xl shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>Importar Huellero (Excel)</span>
+                </button>
+                } @else {
+                <p class="text-xs font-medium text-slate-700">No se encontraron colaboradores para el filtro o fecha
+                  seleccionada.</p>
+                <p class="text-[11px] text-slate-400 max-w-md mx-auto mt-0.5 font-normal">
+                  Prueba seleccionando otra fecha con las flechas o ajustando el filtro de estado.
+                </p>
+                }
+              </div>
+              }
+            </div>
+          </div>
+          }
+
+          <!-- ==================== SUB-TAB 2: REPORTE ESTADÍSTICO DE ASISTENCIA ==================== -->
+          @if (host().attendanceSubTab() === 'statistics') {
+          <div class="space-y-4 animate-fade">
+            <!-- Banner de Periodo y Filtro -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-xl p-3 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-1 max-w-md">
+                <div class="relative w-full">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </span>
+                  <input type="text" [ngModel]="host().attendanceStatsSearch()" (ngModelChange)="host().attendanceStatsSearch.set($event); host().attendanceStatsPage.set(1)"
+                    placeholder="Buscar por colaborador, DNI o departamento..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-slate-700 font-normal text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div
+                  class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80 text-xs text-slate-600 font-medium font-mono">
+                  <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span class="text-slate-500 font-sans font-normal">Periodo:</span>
+                  <label class="relative cursor-pointer hover:text-blue-600 transition"
+                    title="Fecha inicio (clic para cambiar)">
+                    <span>{{ host().formatDateDMY(host().attendanceStatsStartDate()) }}</span>
+                    <input type="date" [ngModel]="host().attendanceStatsStartDate()"
+                      (ngModelChange)="host().attendanceStatsStartDate.set($event); host().attendanceStatsPage.set(1)"
+                      class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                  </label>
+                  <span class="text-slate-400 font-normal">~</span>
+                  <label class="relative cursor-pointer hover:text-blue-600 transition"
+                    title="Fecha fin (clic para cambiar)">
+                    <span>{{ host().formatDateDMY(host().attendanceStatsEndDate()) }}</span>
+                    <input type="date" [ngModel]="host().attendanceStatsEndDate()"
+                      (ngModelChange)="host().attendanceStatsEndDate.set($event); host().attendanceStatsPage.set(1)"
+                      class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla del Reporte Estadístico Oficial -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-medium text-slate-500">
+                      <th class="py-3 px-4">Colaborador</th>
+                      <th class="py-3 px-3">Jornada (Real / Plan)</th>
+                      <th class="py-3 px-3">Tardanzas</th>
+                      <th class="py-3 px-3">Salidas Anticipadas</th>
+                      <th class="py-3 px-3">Sobretiempo</th>
+                      <th class="py-3 px-3">Asistencia</th>
+                      <th class="py-3 px-3 text-center">Faltas</th>
+                      <th class="py-3 px-3 text-center">Permisos</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-600">
+                    @for (stat of host().paginatedAttendanceStats(); track stat.dni) {
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <!-- Colaborador + DNI + Avatar completo sin cortes -->
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200/80 flex items-center justify-center text-[10px] shrink-0">
+                            {{ host().getEmployeeInitials(stat) }}
+                          </div>
+                          <div class="min-w-0">
+                            <div class="font-normal text-slate-800 text-xs whitespace-nowrap">{{ host().getEmployeeDisplayName(stat) }}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">DNI: {{ host().getEmployeeDni(stat) }}</div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- Horas Real vs Plan -->
+                      <td class="py-3 px-3 whitespace-nowrap">
+                        <div class="font-mono text-xs font-normal text-slate-800">{{ stat.realHours }} hrs</div>
+                        <div class="text-[10px] text-slate-400 font-normal">plan: {{ stat.normalHours }}</div>
+                      </td>
+
+                      <!-- Tardanzas -->
+                      <td class="py-3 px-3 whitespace-nowrap">
+                        @if (stat.lateMinutes > 0) {
+                        <div class="font-mono text-xs font-normal text-slate-800">{{ stat.lateMinutes }} min</div>
+                        <div class="text-[10px] text-slate-400 font-normal">{{ stat.lateCount }} {{ stat.lateCount === 1
+                          ? 'tardanza' : 'tardanzas' }}</div>
+                        } @else {
+                        <span class="text-slate-300 font-mono text-xs">—</span>
+                        }
+                      </td>
+
+                      <!-- Salidas Anticipadas -->
+                      <td class="py-3 px-3 whitespace-nowrap">
+                        @if (stat.earlyLeaveMinutes > 0) {
+                        <div class="font-mono text-xs font-normal text-slate-800">{{ stat.earlyLeaveMinutes }} min</div>
+                        <div class="text-[10px] text-slate-400 font-normal">{{ stat.earlyLeaveCount }} {{ stat.earlyLeaveCount === 1 ? 'salida' : 'salidas' }}</div>
+                        } @else {
+                        <span class="text-slate-300 font-mono text-xs">—</span>
+                        }
+                      </td>
+
+                      <!-- Sobretiempo / Festivo -->
+                      <td class="py-3 px-3 whitespace-nowrap">
+                        @if (stat.overtimeHoliday && stat.overtimeHoliday !== '0:00' && stat.overtimeHoliday !==
+                        '0.00h') {
+                        <div class="font-mono text-xs font-normal text-blue-700">+{{ stat.overtimeHoliday }}</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Festivo / DSO</div>
+                        } @else {
+                        <span class="text-slate-300 font-mono text-xs">—</span>
+                        }
+                      </td>
+
+                      <!-- Asistencia (Días) -->
+                      <td class="py-3 px-3 whitespace-nowrap">
+                        <div class="font-mono text-xs font-normal text-slate-800">{{ stat.attendedDays }}</div>
+                        <div class="text-[10px] text-slate-400 font-normal">días registrados</div>
+                      </td>
+
+                      <!-- Faltas -->
+                      <td class="py-3 px-3 text-center whitespace-nowrap">
+                        @if (stat.absencesDays > 0) {
+                        <span class="font-mono text-xs font-normal text-rose-600">{{ stat.absencesDays }} d</span>
+                        } @else {
+                        <span class="text-slate-300 font-mono text-xs">—</span>
+                        }
+                      </td>
+
+                      <!-- Permisos -->
+                      <td class="py-3 px-3 text-center whitespace-nowrap">
+                        @if (stat.permissionsDays > 0) {
+                        <span class="font-mono text-xs font-normal text-slate-700">{{ stat.permissionsDays }} d</span>
+                        } @else {
+                        <span class="text-slate-300 font-mono text-xs">—</span>
+                        }
+                      </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                      <td colspan="8" class="py-12 text-center text-slate-400">
+                        <div class="flex flex-col items-center justify-center">
+                          <div
+                            class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                          </div>
+                          <span class="text-xs font-medium text-slate-600">Ningún registro para mostrar</span>
+                          <span class="text-[11px] text-slate-400 mt-0.5">No hay estadísticas de asistencia disponibles
+                            en este periodo</span>
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginación de Estadísticas (10 por página) -->
+              <div
+                class="px-4 py-3 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div class="text-slate-500 font-normal text-[11px]">
+                  @if (host().filteredAttendanceStats().length === 0) {
+                  <span>Ningún registro para mostrar</span>
+                  } @else {
+                  Mostrando <span class="font-medium text-slate-700">{{ (host().attendanceStatsPage() - 1) *
+                    host().attendanceStatsPageSize() + 1 }}</span> a
+                  <span class="font-medium text-slate-700">{{ host().attendanceStatsPage() * host().attendanceStatsPageSize() >
+                    host().filteredAttendanceStats().length ? host().filteredAttendanceStats().length : host().attendanceStatsPage() *
+                    host().attendanceStatsPageSize() }}</span> de
+                  <span class="font-medium text-slate-700">{{ host().filteredAttendanceStats().length }}</span> colaboradores
+                  }
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" (click)="host().attendanceStatsPage.set(host().attendanceStatsPage() - 1)"
+                    [disabled]="host().attendanceStatsPage() <= 1"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    &larr; Anterior
+                  </button>
+                  <span class="px-2.5 py-1 text-slate-600 font-normal text-xs">Página {{ host().attendanceStatsPage() }} de {{ host().totalAttendanceStatsPages() }}</span>
+                  <button type="button" (click)="host().attendanceStatsPage.set(host().attendanceStatsPage() + 1)"
+                    [disabled]="host().attendanceStatsPage() >= host().totalAttendanceStatsPages()"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    Siguiente &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- ==================== SUB-TAB 3: MATRIZ DE TURNOS DEL MES ==================== -->
+          @if (host().attendanceSubTab() === 'shifts_matrix') {
+          <div class="space-y-4 animate-fade">
+            <!-- Banner Informativo, Buscador, Selector de Quincena/Mes y Leyenda -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-1 max-w-sm">
+                <div class="relative w-full">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </span>
+                  <input type="text" [ngModel]="host().attendanceMatrixSearch()" (ngModelChange)="host().attendanceMatrixSearch.set($event); host().attendanceMatrixPage.set(1)"
+                    placeholder="Buscar por colaborador o N° de documento..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-slate-700 font-normal text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                </div>
+              </div>
+
+              <!-- Selector de Vista: Quincenas y Todo el Mes -->
+              <div
+                class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] shrink-0">
+                <button type="button" (click)="host().attendanceMatrixViewMode.set('Q1')"
+                  [class]="host().attendanceMatrixViewMode() === 'Q1' ? 'px-2.5 py-1 bg-white font-medium text-blue-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                  1ª Quincena (01-15)
+                </button>
+                <button type="button" (click)="host().attendanceMatrixViewMode.set('Q2')"
+                  [class]="host().attendanceMatrixViewMode() === 'Q2' ? 'px-2.5 py-1 bg-white font-medium text-blue-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                  2ª Quincena (16-{{ host().huelleroDaysHeader().length }})
+                </button>
+                <button type="button" (click)="host().attendanceMatrixViewMode.set('MONTH')"
+                  [class]="host().attendanceMatrixViewMode() === 'MONTH' ? 'px-2.5 py-1 bg-white font-medium text-slate-800 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                  Todo el Mes (01-{{ host().huelleroDaysHeader().length }})
+                </button>
+              </div>
+
+              <!-- Leyenda de Códigos del Huellero -->
+              <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                <span class="text-slate-400 font-normal">Leyenda:</span>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                  <span>{{ host().officialShifts()[0]?.name || 'Turno 1' }} ({{ host().officialShifts()[0]?.hours || '07:00 - 15:00' }})</span>
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  <span>DSO: Descanso Semanal</span>
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                  <span>25: Permiso</span>
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+                  <span>F: Falta</span>
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium"
+                  title="Los turnos que pasan de medianoche se distinguen en índigo; pasa el cursor sobre la celda para ver el horario completo">
+                  <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                  <span>Turno tras medianoche</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Matriz Calendario Mensual / Quincenal -->
+            <div class="bg-white border border-slate-200/90 rounded-xl shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr
+                      class="border-b border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-600 text-center">
+                      <th
+                        class="py-2.5 px-3 text-left sticky left-0 bg-slate-50 z-20 w-32 border-r border-slate-200 whitespace-nowrap">
+                        N° de Documento
+                      </th>
+                      <th
+                        class="py-2.5 px-4 text-left sticky left-32 bg-slate-50 z-20 w-52 border-r border-slate-200 whitespace-nowrap">
+                        Colaborador / Departamento
+                      </th>
+                      @for (item of host().displayedMatrixDays(); track item.day) {
+                      <th class="py-1.5 px-1 font-mono min-w-[54px] border-r border-slate-100 text-center transition"
+                        [class]="item.isToday ? 'bg-blue-50/90 text-blue-900 border-b-2 border-b-blue-600' : (item.name === 'DOM' ? 'bg-amber-50/70 text-amber-900' : 'text-slate-700')">
+                        <div class="flex flex-col items-center justify-center leading-tight gap-0.5">
+                          <span class="text-xs font-semibold" [class.text-blue-700]="item.isToday">{{ item.day }}</span>
+                          <span class="text-[9px] uppercase tracking-wider"
+                            [class]="item.isToday ? 'text-blue-600 font-bold' : (item.name === 'DOM' ? 'text-amber-700 font-bold' : 'text-slate-400')">
+                            {{ item.name }}
+                          </span>
+                        </div>
+                      </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+                    @for (emp of host().paginatedShiftsMatrix(); track emp.dni) {
+                    <tr class="hover:bg-slate-50/60 transition">
+                      <td
+                        class="py-2.5 px-3 font-mono text-[11px] text-slate-800 sticky left-0 bg-white border-r border-slate-100 z-10 w-32 whitespace-nowrap">
+                        {{ emp.dni }}
+                      </td>
+                      <td
+                        class="py-2.5 px-4 font-normal text-slate-800 sticky left-32 bg-white border-r border-slate-100 z-10 w-52 whitespace-nowrap"
+                        [title]="host().getEmployeeDisplayName(emp)">
+                        <div class="font-normal text-slate-800 text-xs truncate max-w-[190px]">{{ host().getEmployeeDisplayName(emp) }}</div>
+                        <div class="text-[10px] text-slate-400 truncate max-w-[190px]">{{ host().getEmployeeDept(emp) }}</div>
+                      </td>
+                      @for (item of host().displayedMatrixDays(); track item.day) {
+                      @let span = emp.spans?.[item.day];
+                      <td
+                        class="relative p-0 text-center font-mono text-[11px] border-r border-slate-100/70 whitespace-nowrap align-middle"
+                        [class]="item.isToday ? 'bg-blue-50/20' : (item.name === 'DOM' ? 'bg-slate-50/40' : '')">
+                        <div class="relative min-h-[40px] flex items-center justify-center px-1 py-1.5">
+                          @if (emp.days && emp.days[item.day] === '1') {
+                          <span
+                            class="inline-flex items-center justify-center w-5 h-5 rounded-full border shadow-2xs mx-auto"
+                            [class]="span?.startsOvernight ? 'bg-indigo-50 border-indigo-300' : 'bg-blue-50 border-blue-200/90'"
+                            [title]="(span?.shiftCode || host().getEmployeeShiftName(emp)) + ' (' + (span?.hours || host().getEmployeeShiftHours(emp)) + ')' + (span?.startsOvernight ? ' · Turno tras medianoche (' + span.startTime + ' → ' + span.endTime + ')' : '')">
+                            <span class="w-2.5 h-2.5 rounded-full"
+                              [class]="span?.startsOvernight ? 'bg-indigo-600' : 'bg-blue-600'"></span>
+                          </span>
+                          } @else if (emp.days && emp.days[item.day] === 'F') {
+                          <span
+                            class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-50 text-rose-700 font-medium border border-rose-200 text-[10px] mx-auto"
+                            title="Falta Injustificada">
+                            F
+                          </span>
+                          } @else if (emp.days && emp.days[item.day] === '25') {
+                          <span
+                            class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-50 text-amber-700 font-medium border border-amber-200 text-[10px] mx-auto"
+                            title="Permiso / Licencia">
+                            25
+                          </span>
+                          } @else if (emp.days && emp.days[item.day] === 'DSO') {
+                          <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-medium"
+                            title="Descanso Semanal Obligatorio">
+                            DSO
+                          </span>
+                          } @else if (span?.shiftCode) {
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-medium border"
+                            [class]="span.startsOvernight ? 'bg-indigo-50/80 text-indigo-700 border-indigo-200' : 'bg-slate-50 text-slate-600 border-slate-200'"
+                            [title]="'Programado: ' + span.shiftCode + ' (' + (span.hours || '') + ')' + (span.startsOvernight ? ' · Turno tras medianoche (' + span.startTime + ' → ' + span.endTime + ')' : '')">
+                            {{ span.shiftCode }}
+                          </span>
+                          } @else {
+                          <span class="text-slate-300 text-[10px]">-</span>
+                          }
+                        </div>
+                      </td>
+                      }
+                    </tr>
+                    } @empty {
+                    <tr>
+                      <td [attr.colspan]="2 + host().displayedMatrixDays().length" class="py-12 text-center text-slate-400">
+                        <div class="flex flex-col items-center justify-center">
+                          <div
+                            class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                          <span class="text-xs font-medium text-slate-600">Ningún registro para mostrar</span>
+                          <span class="text-[11px] text-slate-400 mt-0.5">No hay colaboradores con turnos registrados en
+                            este periodo</span>
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginación de Matriz (10 por página) -->
+              <div
+                class="px-4 py-3 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div class="text-slate-500 font-normal text-[11px]">
+                  @if (host().filteredShiftsMatrix().length === 0) {
+                  <span>Ningún registro para mostrar</span>
+                  } @else {
+                  Mostrando <span class="font-medium text-slate-700">{{ (host().attendanceMatrixPage() - 1) *
+                    host().attendanceMatrixPageSize() + 1 }}</span> a
+                  <span class="font-medium text-slate-700">{{ host().attendanceMatrixPage() * host().attendanceMatrixPageSize() >
+                    host().filteredShiftsMatrix().length ? host().filteredShiftsMatrix().length : host().attendanceMatrixPage() *
+                    host().attendanceMatrixPageSize() }}</span> de
+                  <span class="font-medium text-slate-700">{{ host().filteredShiftsMatrix().length }}</span> colaboradores
+                  }
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" (click)="host().attendanceMatrixPage.set(host().attendanceMatrixPage() - 1)"
+                    [disabled]="host().attendanceMatrixPage() <= 1"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    &larr; Anterior
+                  </button>
+                  <span class="px-2.5 py-1 text-slate-600 font-normal text-xs">Página {{ host().attendanceMatrixPage() }} de {{ host().totalShiftsMatrixPages() }}</span>
+                  <button type="button" (click)="host().attendanceMatrixPage.set(host().attendanceMatrixPage() + 1)"
+                    [disabled]="host().attendanceMatrixPage() >= host().totalShiftsMatrixPages()"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    Siguiente &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- ==================== SUB-TAB 4: REPORTE DE EXCEPCIONES ==================== -->
+          @if (host().attendanceSubTab() === 'exceptions') {
+          <div class="space-y-4 animate-fade">
+            <!-- Filtros y Selector de Tipo -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-xl p-3 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-full xl:flex-1 xl:max-w-sm">
+                <div class="relative w-full">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </span>
+                  <input type="text" [ngModel]="host().attendanceExceptionsSearch()" (ngModelChange)="host().attendanceExceptionsSearch.set($event); host().attendanceExceptionsPage.set(1)"
+                    placeholder="Buscar por colaborador, DNI o motivo..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-slate-50/80 border border-slate-200 rounded-lg text-slate-700 font-normal text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[11px]">
+                  <button type="button"
+                    (click)="host().attendanceExceptionsTypeFilter.set('ALL'); host().attendanceExceptionsPage.set(1)"
+                    [class]="host().attendanceExceptionsTypeFilter() === 'ALL' ? 'px-2.5 py-1 bg-white font-medium text-slate-800 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Todas ({{ host().effectiveAttendanceExceptions().length }})
+                  </button>
+                  <button type="button"
+                    (click)="host().attendanceExceptionsTypeFilter.set('LATE'); host().attendanceExceptionsPage.set(1)"
+                    [class]="host().attendanceExceptionsTypeFilter() === 'LATE' ? 'px-2.5 py-1 bg-white font-medium text-amber-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Solo Tardanzas
+                  </button>
+                  <button type="button"
+                    (click)="host().attendanceExceptionsTypeFilter.set('EARLY'); host().attendanceExceptionsPage.set(1)"
+                    [class]="host().attendanceExceptionsTypeFilter() === 'EARLY' ? 'px-2.5 py-1 bg-white font-medium text-orange-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Salidas Temp.
+                  </button>
+                  <button type="button"
+                    (click)="host().attendanceExceptionsTypeFilter.set('ABSENT'); host().attendanceExceptionsPage.set(1)"
+                    [class]="host().attendanceExceptionsTypeFilter() === 'ABSENT' ? 'px-2.5 py-1 bg-white font-medium text-rose-700 shadow-2xs rounded-md' : 'px-2.5 py-1 font-normal text-slate-500 hover:text-slate-800 cursor-pointer'">
+                    Faltas
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de Excepciones del Huellero -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-medium text-slate-500">
+                      <th class="py-3 px-4">Colaborador</th>
+                      <th class="py-3 px-3">Fecha</th>
+                      <th class="py-3 px-3">Entrada Real</th>
+                      <th class="py-3 px-3">Salida Real</th>
+                      <th class="py-3 px-3 text-right">Tardanza</th>
+                      <th class="py-3 px-3 text-right">Salida Temp.</th>
+                      <th class="py-3 px-3 text-right">Falta</th>
+                      <th class="py-3 px-3 text-right">Total Min.</th>
+                      <th class="py-3 px-4">Motivo / Notas</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+                    @for (exc of host().paginatedAttendanceExceptions(); track exc.dni + '_' + exc.date + '_' + $index) {
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <div
+                            class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200/80 flex items-center justify-center text-[10px] shrink-0">
+                            {{ host().getEmployeeInitials(exc) }}
+                          </div>
+                          <div class="min-w-0">
+                            <div class="font-normal text-slate-800 text-xs whitespace-nowrap">{{ host().getEmployeeDisplayName(exc) }}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">DNI: {{ host().getEmployeeDni(exc) }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">{{ host().formatAttendanceDate(exc.date) }}</td>
+                      <td class="py-3 px-3 font-mono text-[11px] whitespace-nowrap">
+                        @if (exc.checkIn && exc.checkIn !== '-') {
+                        <span class="text-slate-700 font-normal">{{ host().formatTime(exc.checkIn) }}</span>
+                        } @else {
+                        <span class="text-slate-300">--:--</span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 font-mono text-[11px] whitespace-nowrap">
+                        @if (exc.checkOut && exc.checkOut !== '-') {
+                        <span class="text-slate-700 font-normal">{{ host().formatTime(exc.checkOut) }}</span>
+                        } @else {
+                        <span class="text-slate-300">--:--</span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap">
+                        @if (exc.lateMin > 0) {
+                        <span class="text-slate-800 font-normal">{{ exc.lateMin }}m</span>
+                        } @else {
+                        <span class="text-slate-300 font-mono">—</span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap">
+                        @if (exc.earlyMin > 0) {
+                        <span class="text-slate-800 font-normal">{{ exc.earlyMin }}m</span>
+                        } @else {
+                        <span class="text-slate-300 font-mono">—</span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap">
+                        @if (exc.absMin > 0) {
+                        <span class="text-rose-600 font-normal">{{ exc.absMin }}m</span>
+                        } @else {
+                        <span class="text-slate-300 font-mono">—</span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap font-normal text-slate-800">
+                        {{ exc.totMin }}m
+                      </td>
+                      <td class="py-3 px-4 text-[11px] text-slate-600 max-w-[260px]"
+                        [title]="exc.notes || formatExceptionReason(exc)">
+                        <div class="truncate">{{ formatExceptionReason(exc) }}</div>
+                      </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                      <td colspan="8" class="py-12 text-center text-slate-400">
+                        <div class="flex flex-col items-center justify-center">
+                          <div
+                            class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                          </div>
+                          <span class="text-xs font-medium text-slate-600">Ningún registro para mostrar</span>
+                          <span class="text-[11px] text-slate-400 mt-0.5">No se encontraron excepciones ni incidencias
+                            de asistencia</span>
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginación de Excepciones (10 por página) -->
+              <div
+                class="px-4 py-3 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div class="text-slate-500 font-normal text-[11px]">
+                  @if (host().filteredAttendanceExceptions().length === 0) {
+                  <span>Ningún registro para mostrar</span>
+                  } @else {
+                  Mostrando <span class="font-medium text-slate-700">{{ (host().attendanceExceptionsPage() - 1) *
+                    host().attendanceExceptionsPageSize() + 1 }}</span> a
+                  <span class="font-medium text-slate-700">{{ host().attendanceExceptionsPage() *
+                    host().attendanceExceptionsPageSize() > host().filteredAttendanceExceptions().length ?
+                    host().filteredAttendanceExceptions().length : host().attendanceExceptionsPage() * host().attendanceExceptionsPageSize() }}</span> de
+                  <span class="font-medium text-slate-700">{{ host().filteredAttendanceExceptions().length }}</span>
+                  excepciones
+                  }
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" (click)="host().attendanceExceptionsPage.set(host().attendanceExceptionsPage() - 1)"
+                    [disabled]="host().attendanceExceptionsPage() <= 1"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    &larr; Anterior
+                  </button>
+                  <span class="px-2.5 py-1 text-slate-600 font-normal text-xs">Página {{ host().attendanceExceptionsPage() }}
+                    de {{ host().totalAttendanceExceptionsPages() }}</span>
+                  <button type="button" (click)="host().attendanceExceptionsPage.set(host().attendanceExceptionsPage() + 1)"
+                    [disabled]="host().attendanceExceptionsPage() >= host().totalAttendanceExceptionsPages()"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition text-xs cursor-pointer">
+                    Siguiente &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- SUB-TAB 2: TURNOS ROTATIVOS Y ROL DE DESCANSOS (DSO) -->
+          @if (host().attendanceSubTab() === 'shifts_config') {
+          <div class="space-y-5 animate-fade">
+
+            <!-- Encabezado de Turnos Oficiales y Acciones -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-medium text-slate-800 text-sm">Turnos Oficiales de la Empresa</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Jornadas laborales y horarios rotativos configurados para {{ host().editBusinessName() || host().currentTenant()?.businessName }}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" (click)="host().attendanceSubTab.set('shifts_config'); host().loadShifts()"
+                  class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-normal text-xs rounded-xl border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Gestionar Turnos</span>
+                </button>
+                <button type="button" (click)="host().openNewShiftModal()"
+                  class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-normal text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Nuevo Turno</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjetas Dinámicas de Turnos Oficiales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              @for (s of host().officialShifts(); track s.id) {
+              <div
+                class="rounded-2xl p-3.5 border shadow-2xs transition relative"
+                [class]="s.isSplitShift
+                  ? 'bg-amber-50/50 border-amber-200/70 hover:border-amber-300'
+                  : (s.type === 'DIURNO'
+                      ? 'bg-emerald-50/45 border-emerald-200/70 hover:border-emerald-300'
+                      : (s.type === 'MIXTO'
+                          ? 'bg-blue-50/45 border-blue-200/70 hover:border-blue-300'
+                          : 'bg-indigo-50/50 border-indigo-200/70 hover:border-indigo-300'))">
+                <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    @if (s.type === 'DIURNO') {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Turno Diurno
+                    </span>
+                    } @else if (s.type === 'MIXTO') {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-blue-50 text-blue-700 border border-blue-200">
+                      Turno Mixto
+                    </span>
+                    } @else {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-purple-50 text-purple-700 border border-purple-200">
+                      Turno Nocturno
+                    </span>
+                    }
+
+                    @if (s.isSplitShift) {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Doble / Partido
+                    </span>
+                    }
+
+                    @if (s.surchargePct > 0) {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200">
+                      +{{ s.surchargePct }}% Sobretasa Legal
+                    </span>
+                    }
+                  </div>
+
+                  <span class="text-[10px] font-mono font-medium text-slate-500 whitespace-nowrap">{{ s.durationHours }}h / Día</span>
+                </div>
+
+                <div class="flex items-start justify-between mt-2">
+                  <div class="min-w-0">
+                    <h4 class="text-[11px] font-semibold text-slate-700 truncate">{{ s.name }} ({{ s.code }})</h4>
+                    <div class="text-xs font-semibold font-mono text-slate-800 mt-0.5">{{ s.hours }}</div>
+                  </div>
+                  <button type="button" (click)="host().openEditShiftModal(s)" title="Editar este turno"
+                    class="p-1 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-white/80 transition cursor-pointer shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <p class="text-[10px] text-slate-500 mt-1 line-clamp-2">{{ s.description || 'Jornada ordinaria
+                  reglamentaria.' }}</p>
+
+                <div
+                  class="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
+                  <span>Tolerancia: <span class="text-slate-600 font-normal">{{ s.toleranceMinutes ?? 15 }}
+                      min</span></span>
+                  <span>Refrigerio: <span class="text-slate-600 font-normal">{{ s.breakMinutes ?? 45 }}
+                      min</span></span>
+                </div>
+              </div>
+              }
+            </div>
+
+            <!-- Programador Semanal de Horarios (Rol Lun-Dom por Colaborador y Asignación Masiva) -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+              <!-- Cabecera y Navegador de Semana -->
+              <div
+                class="p-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-medium text-slate-800 text-xs sm:text-sm">Programación Semanal de Horarios (Lunes a
+                      Domingo)</h3>
+                    @if (host().weeklyScheduleWeekStart()) {
+                    <span
+                      class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80">
+                      {{ host().weeklyScheduleWeekStart() }} &rarr; {{ host().weeklyScheduleWeekEnd() }}
+                    </span>
+                    }
+                    @if (host().hasWeeklyScheduleChanges()) {
+                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                      Cambios sin guardar
+                    </span>
+                    }
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    Asigna horarios variables por día (ej. Lun–Vie 16:00–01:00 y Sáb–Dom 08:00–18:00) o clona la semana
+                    anterior.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <!-- Selector de Semana -->
+                  <div class="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-0.5 text-xs">
+                    <button type="button" (click)="host().changeWeeklyScheduleWeek(-7)"
+                      class="px-2.5 py-1 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition cursor-pointer"
+                      title="Semana anterior">
+                      &larr;
+                    </button>
+                    <button type="button" (click)="host().changeWeeklyScheduleWeek(0)"
+                      class="px-2.5 py-1 text-slate-700 font-medium hover:bg-white rounded-lg transition cursor-pointer">
+                      Semana Actual
+                    </button>
+                    <button type="button" (click)="host().changeWeeklyScheduleWeek(7)"
+                      class="px-2.5 py-1 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition cursor-pointer"
+                      title="Semana siguiente">
+                      &rarr;
+                    </button>
+                  </div>
+
+                  <button type="button" (click)="host().clonePreviousWeekScheduleAction()"
+                    [disabled]="host().isLoadingWeeklySchedule()"
+                    class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-normal transition cursor-pointer shadow-2xs">
+                    Clonar Semana Anterior
+                  </button>
+
+                  <button type="button" (click)="host().saveWeeklyScheduleChanges()"
+                    [disabled]="host().isSavingWeeklySchedule() || host().weeklyScheduleRows().length === 0"
+                    class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium text-xs rounded-xl shadow-xs transition cursor-pointer">
+                    {{ host().isSavingWeeklySchedule() ? 'Guardando...' : 'Guardar Programación' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Barra de Asignación Rápida Masiva -->
+              <div class="px-4 py-3 bg-slate-50/90 border-b border-slate-200/80 space-y-2.5">
+                <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Lun – Vie (Bloque)</label>
+                      <div class="relative">
+                        <select [ngModel]="host().bulkWeekdayShiftId()" (ngModelChange)="host().bulkWeekdayShiftId.set($event)"
+                          class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+                          @for (s of host().officialShifts(); track s.id) {
+                          <option [value]="s.id">{{ s.hours }} ({{ s.code }})</option>
+                          }
+                          <option value="DSO">DSO (Descanso)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Sábado</label>
+                      <div class="relative">
+                        <select [ngModel]="host().bulkSaturdayShiftId()" (ngModelChange)="host().bulkSaturdayShiftId.set($event)"
+                          class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+                          @for (s of host().officialShifts(); track s.id) {
+                          <option [value]="s.id">{{ s.hours }} ({{ s.code }})</option>
+                          }
+                          <option value="DSO">DSO (Descanso)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Domingo</label>
+                      <div class="relative">
+                        <select [ngModel]="host().bulkSundayShiftId()" (ngModelChange)="host().bulkSundayShiftId.set($event)"
+                          class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+                          @for (s of host().officialShifts(); track s.id) {
+                          <option [value]="s.id">{{ s.hours }} ({{ s.code }})</option>
+                          }
+                          <option value="DSO">DSO (Descanso)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Descanso Fijo (DSO)</label>
+                      <div class="relative">
+                        <select [ngModel]="host().bulkRestDayOfWeek()" (ngModelChange)="host().bulkRestDayOfWeek.set(+$event)"
+                          class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+                          <option [value]="-1">Ninguno (manual)</option>
+                          <option [value]="1">Lunes</option>
+                          <option [value]="2">Martes</option>
+                          <option [value]="3">Miércoles</option>
+                          <option [value]="4">Jueves</option>
+                          <option [value]="5">Viernes</option>
+                          <option [value]="6">Sábado</option>
+                          <option [value]="0">Domingo</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" (click)="host().applyBulkScheduleToSelected()"
+                      class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium rounded-xl transition cursor-pointer">
+                      Aplicar a Seleccionados ({{ host().weeklySelectedEmployeeIds().length }})
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-1">
+                  <div class="relative max-w-xs w-full">
+                    <input type="text" [ngModel]="host().weeklyScheduleSearch()"
+                      (ngModelChange)="host().weeklyScheduleSearch.set($event)" placeholder="Filtrar colaborador o DNI..."
+                      class="w-full pl-3 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-blue-500">
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 text-[10px] text-slate-500">
+                    <span class="inline-flex items-center gap-1">
+                      <span class="px-1.5 py-[1px] rounded bg-indigo-600 text-white font-mono text-[9px] font-semibold">Sigue 01:00 &rarr;</span>
+                      <span>Termina en la madrugada del día sig.</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                      <span class="px-1.5 py-[1px] rounded bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-[9px] font-semibold">&crarr; Cierra 01:00</span>
+                      <span>Cierre del turno anterior</span>
+                    </span>
+                    <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+                      <input type="checkbox" [ngModel]="host().weeklySaveAsTemplate()"
+                        (ngModelChange)="host().weeklySaveAsTemplate.set($event)"
+                        class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                      <span>Usar también como plantilla base para próximas semanas</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Grilla Rápida Calendario Semanal L-D (sin scroll incómodo + acción Ver) -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead
+                    class="bg-slate-50 text-slate-500 uppercase tracking-wider font-normal text-[10px] border-b border-slate-200/80">
+                    <tr>
+                      <th class="py-2.5 px-2.5 w-8 text-center">
+                        <input type="checkbox" [checked]="host().isAllWeeklySelected()" (change)="host().toggleAllWeeklySelection()"
+                          class="rounded border-slate-300 text-blue-600 cursor-pointer">
+                      </th>
+                      <th class="py-2.5 px-2.5 min-w-[150px] max-w-[200px] border-r border-slate-200">Colaborador</th>
+                      @for (day of host().weeklyScheduleDays(); track day.date) {
+                      <th class="py-2 px-1 text-center border-r border-slate-100"
+                        [class]="day.dayOfWeek === 0 ? 'bg-amber-50/70 text-amber-800' : ''">
+                        <div class="font-semibold text-[10px]">{{ day.shortLabel }}</div>
+                        <div class="text-[10px] font-mono text-slate-400">{{ day.shortDate }}</div>
+                      </th>
+                      }
+                      <th class="py-2.5 px-2 text-center whitespace-nowrap border-r border-slate-100">Hrs / Sem</th>
+                      <th class="py-2.5 px-2.5 text-center whitespace-nowrap">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @for (row of host().filteredWeeklyScheduleRows(); track row.employee.id) {
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-2 px-2.5 text-center">
+                        <input type="checkbox" [checked]="host().weeklySelectedEmployeeIds().includes(row.employee.id)"
+                          (change)="host().toggleWeeklyEmployeeSelection(row.employee.id)"
+                          class="rounded border-slate-300 text-blue-600 cursor-pointer">
+                      </td>
+                      <td class="py-2 px-2.5 border-r border-slate-100">
+                        <div class="font-medium text-slate-800 text-[11px] truncate max-w-[175px]"
+                          [title]="row.employee.fullName">
+                          {{ row.employee.fullName }}
+                        </div>
+                        <div class="text-[9.5px] text-slate-400 font-mono truncate max-w-[175px]">
+                          {{ row.employee.documentNumber }} · {{ row.employee.position }}
+                        </div>
+                      </td>
+
+                      @for (cell of row.days; track cell.date; let idx = $index) {
+                      @let lines = host().getWeeklyCellLines(cell);
+                      @let ovMeta = host().getWeeklyCellOvernightMeta(row, idx);
+                      <td class="relative p-0 border-r border-slate-100 text-center align-middle">
+                        <div class="min-h-[64px] flex flex-col justify-between py-1.5 px-1 gap-1">
+                          <!-- Cierre de madrugada arriba (si ayer inició turno > 00:00) -->
+                          @if (ovMeta.continuesFromPrev) {
+                          <div class="flex items-center -ml-1 pointer-events-none"
+                            [title]="'Cierre de madrugada del turno iniciado el día anterior (00:00 → ' + ovMeta.prevEndTime + ')'">
+                            <span class="w-2 h-[2px] bg-indigo-400 shrink-0"></span>
+                            <span
+                              class="px-1.5 py-[1px] rounded-r bg-indigo-50 border border-indigo-200 text-indigo-700 text-[8.5px] leading-tight font-mono font-semibold truncate">
+                              &crarr; Cierra {{ ovMeta.prevEndTime }}
+                            </span>
+                          </div>
+                          } @else {
+                          <div class="h-3"></div>
+                          }
+
+                          <button type="button" (click)="host().openWeeklyEmployeeDetailModal(row.employee.id)"
+                            [title]="cell.shiftName + ' (' + cell.hours + ') — Clic para ver o editar'"
+                            [class]="cell.isRestDay
+                              ? 'w-full px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-100/90 hover:bg-slate-200/70 text-slate-500 text-[10px] font-mono leading-tight transition cursor-pointer'
+                              : (cell.type === 'NOCTURNO'
+                                ? 'w-full px-1.5 py-1 rounded-lg border border-purple-200 bg-purple-50/80 hover:bg-purple-100/70 text-purple-800 text-[10px] font-mono leading-tight transition cursor-pointer'
+                                : (cell.type === 'MIXTO'
+                                  ? 'w-full px-1.5 py-1 rounded-lg border border-amber-200 bg-amber-50/80 hover:bg-amber-100/70 text-amber-800 text-[10px] font-mono leading-tight transition cursor-pointer'
+                                  : 'w-full px-1.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/60 text-emerald-800 text-[10px] font-mono leading-tight transition cursor-pointer'))">
+                            <div class="font-medium truncate">{{ lines.primary }}</div>
+                            @if (lines.secondary) {
+                            <div class="text-[9px] opacity-80 truncate">{{ lines.secondary }}</div>
+                            }
+                          </button>
+
+                          <!-- Continuación al día siguiente abajo a la derecha (solo si termina después de 00:00) -->
+                          @if (ovMeta.startsOvernight) {
+                          <div class="flex items-center justify-end -mr-1 pointer-events-none"
+                            [title]="'Inicia hoy a las ' + ovMeta.startTime + ' y termina mañana a las ' + ovMeta.endTime">
+                            <span
+                              class="px-1.5 py-[1px] rounded-l bg-indigo-600 text-white text-[8.5px] leading-tight font-mono font-semibold truncate">
+                              Sigue {{ ovMeta.endTime }} &rarr;
+                            </span>
+                            <span class="w-2 h-[2px] bg-indigo-600 shrink-0"></span>
+                          </div>
+                          } @else {
+                          <div class="h-3"></div>
+                          }
+                        </div>
+                      </td>
+                      }
+
+                      <td class="py-2 px-2 text-center whitespace-nowrap border-r border-slate-100">
+                        <span
+                          [class]="row.overLimit48h
+                          ? 'inline-block px-2 py-0.5 rounded-full text-[11px] font-medium font-mono bg-amber-50 text-amber-700 border border-amber-200'
+                          : 'inline-block px-2 py-0.5 rounded-full text-[11px] font-medium font-mono bg-emerald-50 text-emerald-700 border border-emerald-200'"
+                          [title]="row.totalNetHours + 'h netas (descontando refrigerio) · ' + row.totalGrossHours + 'h brutas (presencia)'">
+                          {{ row.totalNetHours }}h netas
+                        </span>
+                        <div class="text-[9px] text-slate-500 font-mono mt-0.5">{{ row.totalGrossHours }}h brutas</div>
+                        @if (row.totalNightHours > 0) {
+                        <div class="text-[9px] text-purple-600 font-mono">{{ row.totalNightHours }}h noct.</div>
+                        }
+                      </td>
+
+                      <td class="py-2 px-2.5 text-center whitespace-nowrap">
+                        <button type="button" (click)="host().openWeeklyEmployeeDetailModal(row.employee.id)"
+                          title="Ver y editar todo el horario semanal de este colaborador"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 hover:border-blue-200 rounded-lg text-[11px] font-medium transition cursor-pointer shadow-2xs">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span>Ver</span>
+                        </button>
+                      </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                      <td colspan="11" class="py-10 text-center text-slate-400 text-xs">
+                        @if (host().isLoadingWeeklySchedule()) {
+                        <span>Cargando programación semanal...</span>
+                        } @else {
+                        <span>No hay colaboradores activos para programar horarios. Registra personal en Colaboradores
+                          primero.</span>
+                        }
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+          }
+
+          <!-- SUB-TAB 3: CONFIGURACIÓN Y CATÁLOGO DE TURNOS -->
+          @if (host().attendanceSubTab() === 'shifts_config') {
+          <div class="space-y-6 animate-fade">
+
+            <!-- Encabezado de Configuración de Turnos -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div
+                  class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xs font-medium text-slate-800">Catálogo de Turnos y Políticas Horarias</h3>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap shrink-0">
+                      {{ host().officialShifts().length }} turnos configurados
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 max-w-2xl leading-relaxed">
+                    Configure y personalice los turnos de trabajo para la empresa. Defina horas de entrada, salida,
+                    tolerancias de marcación y sobretasas nocturnas conforme a la legislación laboral peruana (D.S.
+                    007-2002-TR).
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+                <button type="button" (click)="host().resetDefaultShifts()"
+                  class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 font-normal text-xs rounded-xl border border-slate-200 transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Restablecer Turnos</span>
+                </button>
+                <button type="button" (click)="host().openNewShiftModal()"
+                  class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-normal text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Nuevo Turno</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabla Detallada de Turnos Configurados -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-slate-800 text-xs">Turnos Disponibles para Asignación</h4>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Estos turnos están disponibles en el rol rotativo de
+                    descansos (DSO) y marcaciones biométricas</p>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px] border-collapse">
+                  <thead
+                    class="bg-slate-50 text-slate-400 uppercase tracking-wider font-medium text-[10px] border-b border-slate-200/80">
+                    <tr>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Código / Nombre</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Horario</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Jornada</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Duración</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Tolerancia</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Refrigerio</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">Sobretasa</th>
+                      <th class="py-2.5 px-3 text-right whitespace-nowrap">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @for (s of host().officialShifts(); track s.id) {
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-2.5 px-3">
+                        <div class="flex items-center gap-2">
+                          <span
+                            class="px-1.5 py-0.5 rounded font-mono font-medium text-[10px] bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
+                            {{ s.code }}
+                          </span>
+                          <div class="min-w-0">
+                            <div class="font-medium text-slate-800 text-[11px] truncate max-w-[160px]">{{ s.name }}</div>
+                            <div class="text-[10px] text-slate-400 truncate max-w-[160px]" [title]="s.description">{{ s.description }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        <span
+                          class="font-mono font-medium text-slate-700 text-[10px] bg-slate-50 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                          {{ s.hours }}
+                        </span>
+                      </td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        @if (s.type === 'DIURNO') {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap"
+                          title="Diurno (06:00 - 22:00)">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          Diurno
+                        </span>
+                        } @else if (s.type === 'MIXTO') {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                          Mixto
+                        </span>
+                        } @else {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+                          <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                          Nocturno (22:00 - 06:00)
+                        </span>
+                        }
+                      </td>
+                      <td class="py-3 px-3 font-normal text-slate-700">
+                        {{ s.durationHours }} hrs
+                      </td>
+                      <td class="py-3 px-3 text-slate-600 font-normal">
+                        {{ s.toleranceMinutes ?? 15 }} min
+                      </td>
+                      <td class="py-3 px-3 text-slate-600 font-normal">
+                        {{ s.breakMinutes ?? 45 }} min
+                      </td>
+                      <td class="py-3 px-3">
+                        @if (s.surchargePct > 0) {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200">
+                          +{{ s.surchargePct }}% Legal
+                        </span>
+                        } @else {
+                        <span class="text-slate-400 font-normal text-[10px]">Sin sobretasa</span>
+                        }
+                      </td>
+                      <td class="py-3 px-4 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button type="button" (click)="host().openEditShiftModal(s)"
+                            class="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 font-normal text-xs rounded-lg border border-slate-200 transition shadow-2xs flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                            <span>Editar</span>
+                          </button>
+                          <button type="button" (click)="host().deleteShift(s)" [disabled]="host().officialShifts().length <= 1"
+                            title="Eliminar turno"
+                            class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 rounded-lg transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Marco Legal Peruano (D.S. 007-2002-TR) -->
+            <div
+              class="p-4 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-start gap-3 text-xs text-slate-700 shadow-2xs">
+              <div class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <h5 class="font-medium text-slate-800 text-xs">Marco Legal de Jornada y Horarios de Trabajo en el Perú
+                </h5>
+                <p class="leading-relaxed text-slate-500 text-[11px]">
+                  &bull; <span class="font-medium text-slate-700">Jornada Ordinaria:</span> Máximo legal de 8 horas
+                  diarias o 48 horas semanales (D.S. N° 007-2002-TR).<br>
+                  &bull; <span class="font-medium text-slate-700">Jornada Nocturna:</span> Comprende el intervalo entre
+                  las 22:00 y las 06:00 horas del día siguiente. Ningún trabajador en turno nocturno puede percibir una
+                  remuneración mensual inferior a la RMV vigente incrementada con una sobretasa del 35%.<br>
+                  &bull; <span class="font-medium text-slate-700">Refrigerio:</span> El tiempo de refrigerio mínimo es
+                  de 45 minutos y no forma parte de la jornada ordinaria de trabajo (D. Leg. 854 / D.S. 007-2002-TR Art.
+                  14).
+                </p>
+              </div>
+            </div>
+
+          </div>
+          }
+        </div>
+        }
+        }
+

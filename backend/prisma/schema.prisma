@@ -1,0 +1,713 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================================
+// 1. USUARIOS, ROLES Y AUTENTICACIÓN (SaaS Multi-tenant RBAC)
+// ============================================================================
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  role         String    @default("EMPLOYEE")
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+
+  // Relación 1:N con Tenant (opcional solo para SUPER_ADMIN global)
+  tenantId     String?
+  tenant       Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Relación 1:1 con Employee (Portal del Colaborador / Autoservicio y Marcaciones)
+  employeeId   String?   @unique
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  // Auditoría
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs    AuditLog[]
+
+  @@index([email])
+  @@index([tenantId])
+  @@index([role])
+}
+
+// ============================================================================
+// 2. INQUILINOS / EMPRESAS (SaaS Multi-tenant)
+// ============================================================================
+model Tenant {
+  id           String    @id @default(uuid())
+  ruc          String    @unique // RUC de 11 dígitos
+  businessName String    // Razón Social
+  tradeName    String?   // Nombre Comercial
+  plan         String    @default("PRO") // STARTER | PRO | ENTERPRISE
+  status       String    @default("ACTIVE") // ACTIVE | TRIAL | SUSPENDED | CANCELLED
+  maxEmployees Int       @default(100)
+  contactEmail String?
+  contactPhone String?
+  address      String?
+  ubigeo       String?   // 6 dígitos INEI
+  subdomain    String?   @unique // ej. "piorico" -> piorico.payroll.pe
+  customDomain String?   @unique // ej. "rrhh.piorico.pe"
+  domainStatus String    @default("ACTIVE") // ACTIVE, PENDING_DNS, VERIFIED
+
+  // Integración Biométrica (Workera / ADMS)
+  workeraToken     String?
+  workeraCompanyId String?
+  workeraLastSync  DateTime?
+
+  // Relaciones 1:N con módulos del sistema
+  users              User[]
+  auditLogs          AuditLog[]
+  employees          Employee[]
+  payrollPeriods     PayrollPeriod[]
+  attendanceRecords  AttendanceRecord[]
+  shifts             Shift[]
+  salaryAdvances     SalaryAdvance[]
+  vales              Vale[]
+  warehouseItems     WarehouseItem[]
+  dailyShiftControls DailyShiftControl[]
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([ruc])
+  @@index([status])
+  @@index([subdomain])
+  @@index([customDomain])
+}
+
+// ============================================================================
+// 3. PARÁMETROS LEGALES SUNAT / SBS / MTPE (Vigencia Histórica)
+// ============================================================================
+model LegalParameter {
+  id                 String    @id @default(uuid())
+  parameterKey       String    // RMV, UIT, ESSALUD_REGULAR, ONP_PERCENTAGE, AFP_INTEGRA_COMISION, etc.
+  category           String    // TAX | PENSION | HEALTH | LABOR_BENEFIT
+  name               String
+  numericValue       Float
+  stringValue        String?
+  effectiveStartDate DateTime
+  effectiveEndDate   DateTime?
+  referenceLaw       String?   // D.S. 015-2026-TR, D.S. 122-94-EF, etc.
+  description        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([parameterKey])
+  @@index([effectiveStartDate, effectiveEndDate])
+}
+
+// ============================================================================
+// 4. REGISTRO DE AUDITORÍA INMUTABLE (SUNAFIL / Seguridad)
+// ============================================================================
+model AuditLog {
+  id         String   @id @default(uuid())
+  tenantId   String?
+  tenant     Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail  String
+  userRole   String
+  action     String   // LOGIN, TENANT_CREATE, TENANT_SUSPEND, LEGAL_PARAM_UPDATE, PAYROLL_CALCULATE
+  resource   String
+  ipAddress  String?
+  userAgent  String?
+  details    String?  // JSON stringificado con cambios
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([tenantId, createdAt])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// 5. CACHÉ PERSISTENTE DE CONSULTAS SUNAT
+// ============================================================================
+model SunatCompanyCache {
+  id            String   @id @default(uuid())
+  ruc           String   @unique // 11 dígitos
+  businessName  String   @map("business_name") // Razón Social oficial SUNAT
+  tradeName     String?  @map("trade_name")    // Nombre Comercial
+  status        String   @default("ACTIVO")    // ACTIVO, BAJA, etc.
+  condition     String   @default("HABIDO")    // HABIDO, NO HABIDO
+  address       String?                        // Dirección fiscal completa
+  ubigeo        String?                        // Código Ubigeo INEI (ej. 110101)
+  department    String?                        // Departamento (ej. ICA)
+  province      String?                        // Provincia (ej. ICA)
+  district      String?                        // Distrito (ej. ICA)
+  rawResponse   Json?    @map("raw_response")  // Respuesta JSON original completa
+  queryCount    Int      @default(1) @map("query_count")
+  lastQueriedAt DateTime @default(now()) @map("last_queried_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([ruc])
+  @@index([businessName])
+  @@map("sunat_company_cache")
+}
+
+// ============================================================================
+// 6. COLABORADORES Y LEGAJO DIGITAL 360° (T-Registro / SUNAT)
+// ============================================================================
+model Employee {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  tenant              Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  // Identidad T-Registro
+  documentType        String   @default("01") // 01=DNI, 04=CE, 07=PASAPORTE
+  documentNumber      String
+  firstName           String
+  paternalSurname     String
+  maternalSurname     String
+  fullName            String
+  birthDate           DateTime?
+  gender              String?  // M / F
+  address             String?
+  ubigeo              String?
+  email               String?
+  phone               String?
+  hasFamilyAllowance  Boolean  @default(false) // Asignación Familiar 10% RMV
+
+  // Vínculo Laboral y Régimen
+  regime                  String   @default("DL_728") // DL_728 (General), REMYPE_MICRO, REMYPE_PEQUENA, AGRARIO_LEY_31110
+  position                String   // Cargo / Ocupación
+  department              String?  // Área / Centro de Costos
+  contractType            String   @default("01") // 01=Indeterminado, 02=Modalidad
+  hireDate                DateTime @default(now())
+  terminationDate         DateTime? // Fecha de Cese / Baja (T-Registro)
+  terminationReason       String?   // Motivo de Cese / Baja (T-Registro SUNAT)
+  basicSalary             Float    @default(1230.0) // Sueldo Básico
+  fixedBonus              Float    @default(0.0) // Bonificación regular mensual afecta
+  fixedCommission         Float    @default(0.0) // Comisiones regulares mensuales afectas
+  mobilityAllowance       Float    @default(0.0) // Movilidad supeditada a asistencia (no remunerativa)
+  agrarianDailyBenefits   Boolean  @default(true) // En Régimen Agrario Ley 31110: prorratear CTS/Grati en remuneración diaria
+  status                  String   @default("ACTIVE") // ACTIVE, SUSPENDED, TERMINATED, ON_LEAVE
+
+  // Previsión y Salud (SUNAT / SBS)
+  pensionSystem           String   @default("ONP") // ONP, INTEGRA, PROFUTURO, PRIMA, HABITAT
+  cuspp                   String?  // Código Único AFP
+  afpCommissionType       String?  @default("MIXTA") // FLUJO, MIXTA
+  healthSystem            String   @default("ESSALUD") // ESSALUD (9%), EPS (6.75% + 2.25%)
+  hasLifeInsurance        Boolean  @default(true) // Seguro Vida Ley obligatorio desde el primer día
+  hasSctr                 Boolean  @default(false) // SCTR Salud/Pensión por actividad de riesgo
+
+  // Cuentas Bancarias para Telecrédito / Dispersión y Cuenta Intangible CTS
+  bankName                String?  // BCP, BBVA, INTERBANK, SCOTIABANK, NACION
+  bankAccountNumber       String?
+  bankCci                 String?
+  ctsBankName             String?  // Banco depositario de CTS (puede diferir del banco de haberes)
+  ctsAccountNumber        String?  // Número de Cuenta CTS (D. Leg. 650)
+  ctsCci                  String?  // CCI de Cuenta CTS (20 dígitos)
+
+  // Relaciones 1:1
+  user                User?
+  bankAccount         EmployeeBankAccount?
+  biometric           EmployeeBiometric?
+
+  // Relaciones 1:N
+  attendances         AttendanceRecord[]
+  payrollDetails      PayrollDetail[]
+  salaryAdvances      SalaryAdvance[]
+  vales               Vale[]
+
+  // Relación Many-to-Many con Horarios/Turnos
+  employeeShifts      EmployeeShift[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, documentNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([documentNumber])
+  @@index([status])
+}
+
+// Relación 1:1 con Datos Bancarios Formales
+model EmployeeBankAccount {
+  id            String    @id @default(uuid())
+  employeeId    String    @unique
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  bankName      String    // BCP, BBVA, INTERBANK, SCOTIABANK, BANCO_NACION
+  accountNumber String
+  cci           String?
+  accountType   String    @default("SUELDO") // SUELDO, AHORROS, CORRIENTE
+  currency      String    @default("PEN")    // PEN, USD
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([employeeId])
+}
+
+// Relación 1:1 con Credencial Biométrica (Reconocimiento Facial, Huella, RFID)
+model EmployeeBiometric {
+  id             String    @id @default(uuid())
+  employeeId     String    @unique
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  faceDescriptor String?   @db.Text // Embedding facial (vector descriptor 128D)
+  fingerprint    String?   @db.Text // Template biométrico de huella
+  rfidCardCode   String?   @unique  // Código de tarjeta de proximidad RFID/NFC
+  pinCode        String?            // PIN de marcación de respaldo
+  deviceSyncDate DateTime?
+  isActive       Boolean   @default(true)
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([employeeId])
+}
+
+// ============================================================================
+// 7. HORARIOS Y TURNOS (Relación N:M con Colaboradores)
+// ============================================================================
+model Shift {
+  id             String          @id @default(uuid())
+  tenantId       String
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name           String          // Turno Mañana, Turno Tarde, Turno Noche, Turno Partido
+  code           String          // TM-01, TT-01, TN-01
+  startTime      String          // "07:00"
+  endTime        String          // "15:00"
+  breakMinutes   Int             @default(30)
+  graceMinutes   Int             @default(15) // Tolerancia legal
+  color          String          @default("#3b82f6")
+  isActive       Boolean         @default(true)
+  
+  // Relación N:M con Colaboradores a través de tabla intermedia EmployeeShift
+  employeeShifts EmployeeShift[]
+  
+  // Relación 1:N con Marcaciones
+  attendances    AttendanceRecord[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+// Tabla Intermedia Many-to-Many: Colaboradores <-> Turnos
+model EmployeeShift {
+  id             String          @id @default(uuid())
+  tenantId       String
+  employeeId     String
+  employee       Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shiftId        String
+  shift          Shift           @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  
+  dayOfWeek      Int?            // 0=Dom, 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb
+  specificDate   DateTime?       @db.Date // Para programación por día específico en Matriz de Turnos
+  isRestDay      Boolean         @default(false) // Día de Descanso Semanal Obligatorio (DSO)
+  effectiveFrom  DateTime        @default(now()) @db.Date
+  effectiveTo    DateTime?       @db.Date
+
+  createdAt      DateTime        @default(now())
+
+  @@index([tenantId])
+  @@index([employeeId])
+  @@index([shiftId])
+  @@index([specificDate])
+}
+
+// ============================================================================
+// 8. ASISTENCIA Y MARCACIONES BIOMÉTRICAS (Cruza con Turnos y Planilla)
+// ============================================================================
+model AttendanceRecord {
+  id                   String    @id @default(uuid())
+  tenantId             String
+  tenant               Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId           String
+  employee             Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  // Relación 1:N opcional con el Turno programado para comparar puntualidad
+  shiftId              String?
+  shift                Shift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  date                 DateTime  @db.Date
+  checkIn              DateTime? // 1ra marcación: Ingreso laboral
+  lunchOut             DateTime? // 2da marcación: Salida a refrigerio
+  expectedLunchReturn  DateTime? // Hora calculada de retorno (lunchOut + 30 min)
+  lunchReturn          DateTime? // 3ra marcación: Vuelta de refrigerio
+  checkOut             DateTime? // 4ta marcación: Salida de la jornada
+  lunchDurationMinutes Int?      @default(0) // Minutos totales tomados de refrigerio
+  lunchExcessMinutes   Int?      @default(0) // Minutos de exceso sobre los 30 min de ley
+  lateMinutes          Int       @default(0) // Minutos de tardanza al ingreso + exceso refrigerio
+  earlyLeaveMinutes    Int       @default(0) // Minutos de salida temprana antes del fin de jornada
+  effectiveHours       Float     @default(0.0) // Horas laboradas efectivas
+  overtimeHours        Float     @default(0.0) // Horas extras en jornada ordinaria
+  holidayOvertimeHours Float     @default(0.0) // Horas extras en descansos / días festivos (DSO)
+  notes                String?   // Observaciones / justificaciones del biométrico
+  status               String    @default("PRESENT") // PRESENT, LATE, ABSENT, EXCUSED, HOLIDAY, VACATION
+  deviceSource         String?   @default("PUSH_ADMS") // PUSH_ADMS, WEB_KIOSK, MANUAL
+  
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([tenantId])
+  @@index([tenantId, date])
+  @@index([date])
+  @@index([shiftId])
+}
+
+// ============================================================================
+// 9. ADELANTOS DE SUELDO (Cruza con Colaboradores y Planilla)
+// ============================================================================
+model SalaryAdvance {
+  id                 String         @id @default(uuid())
+  code               String         // ej. ADE-001
+  tenantId           String
+  tenant             Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId         String
+  employee           Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  amount             Float
+  date               DateTime       @db.Date
+  reason             String
+  paymentMethod      String         @default("TRANSFERENCIA") // TRANSFERENCIA, EFECTIVO
+  bankName           String?        @default("BCP")
+  status             String         @default("PENDING") // PENDING, DEDUCTED, CANCELLED
+  notes              String?
+  
+  // Cruce de amortización con Planilla
+  deductedInPeriodId String?
+  deductedInPeriod   PayrollPeriod? @relation(fields: [deductedInPeriodId], references: [id], onDelete: SetNull)
+  payrollDetailId    String?
+  payrollDetail      PayrollDetail? @relation(fields: [payrollDetailId], references: [id], onDelete: SetNull)
+
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@index([status])
+  @@index([date])
+  @@index([deductedInPeriodId])
+  @@index([payrollDetailId])
+}
+
+// ============================================================================
+// 10. VALES Y CONSUMOS (Cruza con Colaboradores, Almacén y Planilla)
+// ============================================================================
+model Vale {
+  id                         String         @id @default(uuid())
+  code                       String         // ej. VAL-001
+  tenantId                   String
+  tenant                     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  type                       String         @default("CONSUMO_POLLERIA") // CONSUMO_POLLERIA, MERCADERIA, CAJA_CHICA, REFRIGERIO, OTRO
+  typeName                   String         @default("Consumo Pollería")
+  
+  hasEmployee                Boolean        @default(true)
+  employeeId                 String?
+  employee                   Employee?      @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  beneficiaryDescription     String?
+  
+  isDeductibleFromLiquidation Boolean       @default(true)
+  amount                     Float
+  date                       DateTime       @db.Date
+  reason                     String
+  authorizedBy               String
+  status                     String         @default("PENDING") // PENDING, DEDUCTED, CANCELLED
+  notes                      String?
+  
+  // Cruce de amortización con Planilla
+  deductedInPeriodId         String?
+  deductedInPeriod           PayrollPeriod? @relation(fields: [deductedInPeriodId], references: [id], onDelete: SetNull)
+  payrollDetailId            String?
+  payrollDetail              PayrollDetail? @relation(fields: [payrollDetailId], references: [id], onDelete: SetNull)
+
+  createdAt                  DateTime       @default(now())
+  updatedAt                  DateTime       @updatedAt
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@index([status])
+  @@index([date])
+  @@index([deductedInPeriodId])
+  @@index([payrollDetailId])
+}
+
+// ============================================================================
+// 11. PLANILLA MENSUAL Y QUINCENAL (PDT PLAME / Boletas)
+// ============================================================================
+model PayrollPeriod {
+  id                      String          @id @default(uuid())
+  tenantId                String
+  tenant                  Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  periodCode              String          // Formato "2026-11" o "2026-11-Q1"
+  year                    Int
+  month                   Int
+  status                  String          @default("DRAFT") // DRAFT, CALCULATED, APPROVED, CLOSED
+  
+  totalGrossSalary        Float           @default(0.0)
+  totalDeductions         Float           @default(0.0)
+  totalNetSalary          Float           @default(0.0)
+  totalEssaludEmployer    Float           @default(0.0)
+  totalEmployeesProcessed Int             @default(0)
+
+  // Relaciones 1:N
+  details                 PayrollDetail[]
+  deductedAdvances        SalaryAdvance[]
+  deductedVales           Vale[]
+
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  @@unique([tenantId, periodCode])
+  @@index([tenantId])
+  @@index([periodCode])
+}
+
+// Detalle Individual de Boleta Legal (Relación 1:1 con Employee por PayrollPeriod)
+model PayrollDetail {
+  id                     String          @id @default(uuid())
+  payrollPeriodId        String
+  payrollPeriod          PayrollPeriod   @relation(fields: [payrollPeriodId], references: [id], onDelete: Cascade)
+  employeeId             String
+  employee               Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  daysWorked             Int             @default(30)
+  daysSubsidized         Int             @default(0)
+  daysUnworked           Int             @default(0)
+  
+  basicSalary            Float
+  familyAllowance        Float           @default(0.0)
+  overtimeHours25        Float           @default(0.0)
+  overtimeAmount25       Float           @default(0.0)
+  overtimeHours35        Float           @default(0.0)
+  overtimeAmount35       Float           @default(0.0)
+  bonuses                Float           @default(0.0)
+  commissions            Float           @default(0.0) // Comisiones (PLAME 0103)
+  mobilityAllowance      Float           @default(0.0) // Movilidad supeditada a asistencia (PLAME 0909 - No remun.)
+  agrarianBeta           Float           @default(0.0) // BETA 30% RMV Régimen Agrario Ley 31110 (No remun.)
+  agrarianBenefits       Float           @default(0.0) // CTS 9.72% + Grati 16.66% prorrateados (Ley 31110)
+  nonRemunerativeTotal   Float           @default(0.0) // Total conceptos no afectos a aportes/pensiones/5ta
+  grossSalary            Float           // Total devengado (Ingresos)
+  
+  // Descuentos de Ley
+  onpDeduction           Float           @default(0.0) // 13%
+  afpFundDeduction       Float           @default(0.0) // 10%
+  afpInsuranceDeduction  Float           @default(0.0) // 1.37%
+  afpCommissionDeduction Float           @default(0.0) // Tasa AFP com.
+  totalPensionDeduction  Float           @default(0.0)
+  incomeTax5thCategory   Float           @default(0.0) // Retención Renta 5ta
+  absenceDeduction       Float           @default(0.0) // Faltas injustificadas (Cód PLAME 0705)
+  tardinessDeduction     Float           @default(0.0) // Tardanzas (Cód PLAME 0704)
+  tardinessMinutes       Int             @default(0)   // Minutos de tardanza
+  earlyLeaveMinutes      Int             @default(0)   // Minutos de salida anticipada
+  normalHours            String?         @default("153:00") // Horas normales programadas
+  realHours              String?         @default("0:00")   // Horas reales laboradas
+  holidayOvertimeStr     String?         @default("0:00")   // Horas sobretiempo festivo
+  
+  // Cruces de Deducciones Internas
+  advancesDeduction      Float           @default(0.0) // Cruce con Adelantos de Sueldo amortizados
+  valesDeduction         Float           @default(0.0) // Cruce con Vales de consumo amortizados
+  otherDeductions        Float           @default(0.0) // Otros descuentos
+  totalDeductions        Float
+  
+  netSalary              Float           // Sueldo líquido a pagar
+  
+  // Aportes Empleador
+  essaludContribution    Float           @default(0.0) // 9% EsSalud (o 6.75% con EPS / tasa Agraria)
+  epsContribution        Float           @default(0.0) // 2.25% crédito EPS
+  sctrContribution       Float           @default(0.0) // SCTR por actividad de riesgo
+  vidaLeyContribution    Float           @default(0.0) // Seguro Vida Ley D.U. 044-2019 desde 1er día
+  
+  // Relaciones con los comprobantes amortizados
+  deductedAdvances       SalaryAdvance[]
+  deductedVales          Vale[]
+
+  // Conformidad y Firma Digital SUNAFIL
+  signatureStatus        String?         @default("PENDING") // PENDING, SIGNED, OBSERVED
+  signedAt               DateTime?
+  signatureIp            String?
+  signatureHash          String?
+  signatureComment       String?
+
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@unique([payrollPeriodId, employeeId])
+  @@index([payrollPeriodId])
+  @@index([employeeId])
+}
+
+// ============================================================================
+// 12. ALMACÉN, KARDEX E INVENTARIOS (Insumos vs Platos N:M)
+// ============================================================================
+model WarehouseItem {
+  id              String              @id @default(uuid())
+  tenantId        String
+  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  code            String              // ej. INS-001, PLA-001
+  name            String              // ej. Molleja de Pollo, Pollo Eviscerado, Aceite
+  category        String              // PARRILLAS, COCINA, BAR, INSUMOS, LIMPIEZA
+  unit            String              @default("KILOGRAMO") // KILOGRAMO, UNIDAD, PORCION, LITRO
+  currentStock    Float               @default(0.0)
+  minimumStock    Float               @default(5.0)
+  costPrice       Float               @default(0.0)
+  salePrice       Float?              @default(0.0)
+  isDish          Boolean             @default(false) // true = plato final para venta, false = insumo base
+  isActive        Boolean             @default(true)
+  
+  movements       WarehouseMovement[]
+  
+  // Relación Many-to-Many: Recetas y Escandallo
+  dishRecipes     RecipeItem[]        @relation("DishRelation")
+  usedInRecipes   RecipeItem[]        @relation("IngredientRelation")
+  
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([category])
+}
+
+// Movimientos de Kardex (Valorizado / Físico)
+model WarehouseMovement {
+  id              String        @id @default(uuid())
+  tenantId        String
+  itemId          String
+  item            WarehouseItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  
+  movementType    String        // INGRESO_COMPRA, SALIDA_CONSUMO, SALIDA_MERMA, AJUSTE_INVENTARIO
+  quantity        Float
+  unitCost        Float         @default(0.0)
+  totalCost       Float         @default(0.0)
+  balanceStock    Float         // Stock resultante en el Kardex
+  
+  referenceDoc    String?       // Guía de remisión, orden de compra o cuadre operativo
+  responsible     String?       // Colaborador responsable
+  notes           String?
+  date            DateTime      @default(now())
+  
+  createdAt       DateTime      @default(now())
+
+  @@index([tenantId])
+  @@index([itemId])
+  @@index([movementType])
+  @@index([date])
+}
+
+// Tabla Intermedia Many-to-Many: Platos Terminados <-> Insumos Básicos (Recetas / Escandallo)
+model RecipeItem {
+  id             String        @id @default(uuid())
+  tenantId       String
+  
+  dishId         String        // Plato final (ej. 1 Pollo a la Brasa)
+  dish           WarehouseItem @relation("DishRelation", fields: [dishId], references: [id], onDelete: Cascade)
+  
+  ingredientId   String        // Insumo básico (ej. Pollo crudo eviscerado, Papas, Aderezo)
+  ingredient     WarehouseItem @relation("IngredientRelation", fields: [ingredientId], references: [id], onDelete: Cascade)
+  
+  quantityUsed   Float         // Cantidad requerida
+  unit           String        // KG, GR, UND, ML
+  costProportion Float         @default(0.0)
+  notes          String?
+
+  createdAt      DateTime      @default(now())
+
+  @@unique([dishId, ingredientId])
+  @@index([dishId])
+  @@index([ingredientId])
+}
+
+// ============================================================================
+// 13. CONTROL OPERATIVO DIARIO (Cuadre Parrillas, Cocina, Bar por Turno)
+// ============================================================================
+model DailyShiftControl {
+  id             String                  @id @default(uuid())
+  tenantId       String
+  tenant         Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  category       String                  // PARRILLAS, COCINA, BAR, CUADRE_GENERAL
+  date           DateTime                @db.Date
+  shiftType      String                  @default("AMBOS") // DIA, NOCHE, AMBOS
+  status         String                  @default("CLOSED") // OPEN, CLOSED, AUDITED
+  
+  supervisor     String?
+  notes          String?
+  
+  items          DailyShiftControlItem[]
+  
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@unique([tenantId, category, date, shiftType])
+  @@index([tenantId])
+  @@index([category, date])
+}
+
+// Detalle por Producto en el Cuadre Operativo Diario
+model DailyShiftControlItem {
+  id                  String            @id @default(uuid())
+  controlId           String
+  control             DailyShiftControl @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  
+  productName         String            // ej. MOLLEJA, FILETE, BROCHETA, ANTICUCHO
+  shift               String            // DIA, NOCHE
+  
+  initialStock        Float             @default(0.0) // Saldo Inicial
+  incomingQty         Float             @default(0.0) // Llegadas / Producción del día
+  totalAvailable      Float             @default(0.0) // Total Disponible = Inicial + Llegadas
+  salesShop           Float             @default(0.0) // Despacho Salón
+  salesDelivery       Float             @default(0.0) // Despacho Delivery
+  salesTotal          Float             @default(0.0) // Ventas Totales = Salón + Delivery
+  reportedLoss        Float             @default(0.0) // Merma Reportada
+  finalStock          Float             @default(0.0) // Saldo Final Físico al Cierre
+  calculatedStock     Float             @default(0.0) // Saldo Teórico = Disp - Ventas - Mermas
+  difference          Float             @default(0.0) // Diferencia / Descuadre
+  
+  responsible         String?
+  notes               String?
+  
+  createdAt           DateTime          @default(now())
+
+  @@index([controlId])
+  @@index([productName])
+}
+
+// ============================================================================
+// 14. MATRIZ DE PERMISOS Y PRIVILEGIOS RBAC (Roles <-> Permisos N:M)
+// ============================================================================
+model RolePermission {
+  id            String    @id @default(uuid())
+  role          String    // SUPER_ADMIN, TENANT_ADMIN, HR_MANAGER, PAYROLL_ANALYST, SUPERVISOR, EMPLOYEE
+  permissionKey String    // EMPLOYEES_VIEW, PAYROLL_CALCULATE, ADVANCES_APPROVE, CONTROL_OPERATE
+  module        String    // EMPLOYEES, PAYROLL, ATTENDANCE, ADVANCES, VALES, WAREHOUSE, CONTROL, USERS
+  canCreate     Boolean   @default(false)
+  canRead       Boolean   @default(true)
+  canUpdate     Boolean   @default(false)
+  canDelete     Boolean   @default(false)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([role, permissionKey])
+  @@index([role])
+  @@index([module])
+}

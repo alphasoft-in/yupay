@@ -1,0 +1,20 @@
+{
+  "name": "Pío Rico — Kiosko de Asistencia",
+  "short_name": "Pío Rico Kiosko",
+  "description": "Terminal biométrica exclusiva para marcación de asistencia de Pío Rico S.A.C.",
+  "start_url": "/kiosko",
+  "scope": "/kiosko",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

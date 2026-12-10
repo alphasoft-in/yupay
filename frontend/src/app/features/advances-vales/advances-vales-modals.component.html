@@ -1,0 +1,321 @@
+  <!-- ================= MODAL: REGISTRAR / EDITAR ADELANTO DE SUELDO ================= -->
+  @if (host().isAdvanceModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden animate-scale-in">
+
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-sm">
+              {{ host().isEditingAdvance() ? 'Modificar Adelanto de Sueldo' : 'Registrar Adelanto de Sueldo' }}
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Anticipo dinerario a cuenta de nómina o beneficios sociales</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeAdvanceModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <!-- Colaborador -->
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Colaborador Beneficiario *</label>
+          <div class="relative">
+            <select [ngModel]="host().advanceEmployeeId()" (ngModelChange)="host().advanceEmployeeId.set($event)"
+              class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+              <option value="" disabled>Seleccione un colaborador...</option>
+              @for (emp of host().tenantEmployees(); track emp.id) {
+              <option [value]="emp.id">{{ emp.fullName }} (DNI: {{ emp.documentNumber }})</option>
+              }
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila Fecha y Monto -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Fecha de Otorgamiento *</label>
+            <input type="date" [ngModel]="host().advanceDate()" (ngModelChange)="host().advanceDate.set($event)"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Monto del Adelanto (S/) *</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2 text-slate-400 font-semibold">S/</span>
+              <input type="number" step="10" min="1" [ngModel]="host().advanceAmount()"
+                (ngModelChange)="host().advanceAmount.set($event)" placeholder="0.00"
+                class="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 font-semibold outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila Medio de Pago y Banco -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Forma de Pago *</label>
+            <div class="relative">
+              <select [ngModel]="host().advancePaymentMethod()" (ngModelChange)="host().advancePaymentMethod.set($event)"
+                class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                <option value="TRANSFERENCIA">Transferencia Bancaria</option>
+                <option value="EFECTIVO">Efectivo (Caja Chica)</option>
+                <option value="CHEQUE">Cheque de Gerencia</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Entidad Bancaria</label>
+            <div class="relative">
+              <select [ngModel]="host().advanceBankName()" (ngModelChange)="host().advanceBankName.set($event)"
+                [disabled]="host().advancePaymentMethod() !== 'TRANSFERENCIA'"
+                class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                <option value="BCP">BCP (Banco de Crédito)</option>
+                <option value="BBVA">BBVA Continental</option>
+                <option value="Interbank">Interbank</option>
+                <option value="Scotiabank">Scotiabank</option>
+                <option value="Banco de la Nación">Banco de la Nación</option>
+                <option value="Otro">Otro Banco</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motivo / Justificación -->
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Motivo / Justificación *</label>
+          <input type="text" [ngModel]="host().advanceReason()" (ngModelChange)="host().advanceReason.set($event)"
+            placeholder="ej. Adelanto de quincena, gastos personales, salud..."
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+        </div>
+
+        <!-- Notas Opcionales -->
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Observaciones / Referencia (Opcional)</label>
+          <textarea [ngModel]="host().advanceNotes()" (ngModelChange)="host().advanceNotes.set($event)" rows="2"
+            placeholder="Detalles adicionales o número de operación bancaria..."
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button type="button" (click)="host().closeAdvanceModal()"
+          class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-xl text-xs border border-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().saveAdvance()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-xs transition cursor-pointer shadow-xs flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{{ host().isEditingAdvance() ? 'Guardar Cambios' : 'Registrar Adelanto' }}</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ================= MODAL: REGISTRAR / EDITAR VALE DE CONSUMO ================= -->
+  @if (host().isValeModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden animate-scale-in">
+
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-sm leading-tight">
+              {{ host().isEditingVale() ? 'Modificar Vale' : 'Registrar Vale de Consumo / Operativo' }}
+            </h3>
+            <p class="text-[11px] text-slate-400">Emisión con vinculación opcional a colaborador para descuento</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeValeModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto text-xs">
+        <!-- Fila 1: Tipo, Fecha y Monto -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Tipo de Vale *</label>
+            <div class="relative">
+              <select [ngModel]="host().valeType()" (ngModelChange)="host().valeType.set($event)"
+                class="w-full appearance-none pl-2.5 pr-7 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                <option value="CONSUMO_POLLERIA">Vale de Consumo / Pollería</option>
+                <option value="MERCADERIA">Vale de Mercadería / Tienda</option>
+                <option value="CAJA_CHICA">Vale de Caja Chica / Operativo</option>
+                <option value="REFRIGERIO">Vale de Refrigerio / Alimentos</option>
+                <option value="OTRO">Otro Tipo de Vale</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="sm:col-span-4">
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Fecha de Emisión *</label>
+            <input type="date" [ngModel]="host().valeDate()" (ngModelChange)="host().valeDate.set($event)"
+              class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+
+          <div class="sm:col-span-3">
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Monto (S/) *</label>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1.5 text-slate-400 font-semibold">S/</span>
+              <input type="number" step="5" min="1" [ngModel]="host().valeAmount()" (ngModelChange)="host().valeAmount.set($event)"
+                placeholder="0.00"
+                class="w-full pl-7 pr-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 font-semibold outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Casilla: ¿Vincular a Colaborador? -->
+        <div class="p-2.5 bg-slate-50/90 border border-slate-200 rounded-xl space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" [ngModel]="host().valeHasEmployee()" (ngModelChange)="host().valeHasEmployee.set($event)"
+              class="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer">
+            <span class="font-semibold text-slate-800 text-xs">¿Vincular este vale a un Colaborador?</span>
+          </label>
+
+          @if (host().valeHasEmployee()) {
+          <div class="space-y-2 pt-1.5 border-t border-slate-200/70">
+            <div>
+              <label class="block text-slate-700 font-medium mb-1 text-[11px]">Seleccionar Colaborador *</label>
+              <div class="relative">
+                <select [ngModel]="host().valeEmployeeId()" (ngModelChange)="host().valeEmployeeId.set($event)"
+                  class="w-full appearance-none pl-2.5 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                  <option value="" disabled>Seleccione colaborador...</option>
+                  @for (emp of host().tenantEmployees(); track emp.id) {
+                  <option [value]="emp.id">{{ emp.fullName }} (DNI: {{ emp.documentNumber }})</option>
+                  }
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Checkbox Descontar en Liquidación -->
+            <label
+              class="flex items-center gap-2 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+              <input type="checkbox" [ngModel]="host().valeIsDeductible()" (ngModelChange)="host().valeIsDeductible.set($event)"
+                class="w-3.5 h-3.5 text-rose-600 rounded border-slate-300 focus:ring-rose-500 cursor-pointer shrink-0">
+              <span class="text-[11px] text-slate-700">
+                <strong class="font-medium text-slate-800">Descontar en planilla / liquidación</strong>
+                <span class="text-slate-400"> — se restará automáticamente en boleta o liquidación</span>
+              </span>
+            </label>
+          </div>
+          } @else {
+          <div class="pt-1.5 border-t border-slate-200/70">
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Destinatario / Beneficiario *</label>
+            <input type="text" [ngModel]="host().valeBeneficiaryDescription()"
+              (ngModelChange)="host().valeBeneficiaryDescription.set($event)"
+              placeholder="ej. Proveedor San Fernando, Técnico de mantenimiento, Caja..."
+              class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+          }
+        </div>
+
+        <!-- Fila 3: Motivo y Autorizado Por -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Motivo / Concepto *</label>
+            <input type="text" [ngModel]="host().valeReason()" (ngModelChange)="host().valeReason.set($event)"
+              placeholder="ej. Consumo 1 pollo a la brasa salón..."
+              class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-medium mb-1 text-[11px]">Autorizado Por *</label>
+            <div class="relative">
+              <select [ngModel]="host().valeAuthorizedBy()" (ngModelChange)="host().valeAuthorizedBy.set($event)"
+                class="w-full appearance-none pl-2.5 pr-7 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                <option value="" disabled>Seleccione usuario...</option>
+                @for (name of host().valeAuthorizerOptions(); track name) {
+                <option [value]="name">{{ name }}</option>
+                }
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 4: Observaciones -->
+        <div>
+          <label class="block text-slate-700 font-medium mb-1 text-[11px]">Observaciones / Referencia (Opcional)</label>
+          <input type="text" [ngModel]="host().valeNotes()" (ngModelChange)="host().valeNotes.set($event)"
+            placeholder="Detalles sobre el consumo o comprobante adjunto..."
+            class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" (click)="host().closeValeModal()"
+          class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-lg text-xs border border-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().saveVale()"
+          class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg text-xs transition cursor-pointer shadow-xs flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{{ host().isEditingVale() ? 'Guardar Cambios' : 'Registrar Vale' }}</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+

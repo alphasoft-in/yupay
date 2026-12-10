@@ -1,0 +1,690 @@
+        <!-- ==================== TAB 5: ALMACÉN E INVENTARIO ==================== -->
+        @if (host().tenantTab() === 'warehouse') {
+        <div class="space-y-6 animate-fade">
+
+          <!-- Encabezado del Módulo de Almacén -->
+          <div
+            class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
+                  <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-base font-semibold text-slate-800 tracking-tight">Almacén e Inventario Central</h2>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Control de materias primas, stock de seguridad, entradas
+                    de proveedores y despachos a Parrillas, Cocina y Bar.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar: Acciones Principales en una sola línea -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              @if (host().hasModuleWrite('warehouse')) {
+              <!-- Registrar Entrada (Compra / Proveedor) -->
+              <button type="button" (click)="host().openNewMovementModal('ENTRADA')"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Registrar Entrada</span>
+              </button>
+
+              <!-- Despachar a Producción -->
+              <button type="button" (click)="host().openNewMovementModal('SALIDA_PARRILLAS')"
+                class="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100/80 border border-orange-200 text-orange-800 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs shrink-0">
+                <svg class="w-3.5 h-3.5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>Despacho a Producción</span>
+              </button>
+
+              <!-- Nuevo Insumo -->
+              <button type="button" (click)="host().openNewItemModal()"
+                class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs shrink-0">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Nuevo Insumo</span>
+              </button>
+              }
+
+              <!-- Exportar Kárdex Excel -->
+              <button type="button" (click)="host().exportWarehouseToExcel()"
+                class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs shrink-0">
+                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Kárdex (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas de Métricas KPI de Almacén -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- KPI 1: Valorización Total -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Valorización de
+                  Stock</span>
+                <svg class="w-7 h-7 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-1">
+                S/ {{ host().warehouseMetrics().totalValuation | number:'1.2-2' }}
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                Costo de adquisición de inventario actual
+              </span>
+            </div>
+
+            <!-- KPI 2: Total Ítems Activos -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Insumos Registrados</span>
+                <svg class="w-7 h-7 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                  <path d="M12 22V12" />
+                  <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+                  <path d="m7.5 4.27 9 5.15" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-1">
+                {{ host().warehouseMetrics().totalItems }} <span
+                  class="text-[11px] font-normal text-slate-400">productos</span>
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                En 6 categorías operativas de pollería
+              </span>
+            </div>
+
+            <!-- KPI 3: Stock Crítico / Reposición -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Alertas de Stock</span>
+                <svg class="w-7 h-7 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-1 flex items-center gap-1.5">
+                <span
+                  [class]="host().warehouseMetrics().criticalCount > 0 ? 'text-rose-600 font-medium' : 'text-slate-700 font-medium'">
+                  {{ host().warehouseMetrics().criticalCount }} Críticos
+                </span>
+                @if (host().warehouseMetrics().warningCount > 0) {
+                <span
+                  class="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200/60 font-normal">
+                  {{ host().warehouseMetrics().warningCount }} por agotar
+                </span>
+                }
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                {{ host().warehouseMetrics().criticalCount > 0 ? 'Requieren orden de compra inmediata' : 'Todos los niveles
+                sobre el mínimo' }}
+              </span>
+            </div>
+
+            <!-- KPI 4: Despachos Hoy -->
+            <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Despachos del Día</span>
+                <svg class="w-7 h-7 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                  <path d="M15 18H9" />
+                  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                  <circle cx="17" cy="18" r="2" />
+                  <circle cx="7" cy="18" r="2" />
+                </svg>
+              </div>
+              <div class="text-base font-medium text-slate-800 mt-1">
+                {{ host().warehouseMetrics().todayDispatches }} <span class="text-[11px] font-normal text-slate-400">salidas a
+                  producción</span>
+              </div>
+              <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                Entradas hoy: {{ host().warehouseMetrics().totalEntriesToday }} recepción(es)
+              </span>
+            </div>
+          </div>
+
+          <!-- Barra de Pestañas Internas (Sub-tabs de Almacén) -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <!-- Sub-tabs -->
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" (click)="host().warehouseSubTab.set('stock')"
+                [class]="host().warehouseSubTab() === 'stock'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span>Inventario & Stock Actual</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().warehouseSubTab() === 'stock' ? 'bg-blue-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().warehouseItems().length }}
+                </span>
+              </button>
+
+              <button type="button" (click)="host().warehouseSubTab.set('movements')"
+                [class]="host().warehouseSubTab() === 'movements'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                <span>Kárdex de Movimientos</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().warehouseSubTab() === 'movements' ? 'bg-blue-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().warehouseMovements().length }}
+                </span>
+              </button>
+
+              <button type="button" (click)="host().warehouseSubTab.set('suppliers')"
+                [class]="host().warehouseSubTab() === 'suppliers'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>Directorio de Proveedores</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().warehouseSubTab() === 'suppliers' ? 'bg-blue-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().warehouseSuppliers().length }}
+                </span>
+              </button>
+            </div>
+
+            <!-- Buscador -->
+            <div class="relative w-full sm:w-64">
+              <input type="text" [ngModel]="host().warehouseSearchTerm()"
+                (ngModelChange)="host().warehouseSearchTerm.set($event); host().warehousePage.set(1); host().warehouseMovementPage.set(1); host().warehouseSupplierPage.set(1)"
+                placeholder="Buscar insumo, código o proveedor..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white transition">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Filtros de Categoría de Insumos (solo en pestaña stock) -->
+          @if (host().warehouseSubTab() === 'stock') {
+          <div class="flex items-center justify-center gap-1.5 overflow-x-auto pb-1">
+            <button type="button" (click)="host().warehouseCategoryFilter.set('all'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'all'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Todas
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('carnes'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'carnes'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Carnes & Pollo
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('verduras'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'verduras'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Papas & Verduras
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('abarrotes'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'abarrotes'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Abarrotes & Carbón
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('bebidas'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'bebidas'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Bebidas
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('descartables'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'descartables'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Descartables
+            </button>
+            <button type="button" (click)="host().warehouseCategoryFilter.set('limpieza'); host().warehousePage.set(1)"
+              [class]="host().warehouseCategoryFilter() === 'limpieza'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600 text-white shadow-2xs'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-normal text-slate-600 bg-white hover:bg-slate-100 border border-slate-200'">
+              Limpieza
+            </button>
+          </div>
+          }
+
+          <!-- ================= VISTA 1: INVENTARIO & STOCK ACTUAL ================= -->
+          @if (host().warehouseSubTab() === 'stock') {
+          <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50/80 border-b border-slate-200 text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-2.5 px-4 w-24">Cód.</th>
+                    <th class="py-2.5 px-4">Insumo / Descripción</th>
+                    <th class="py-2.5 px-4 w-36">Categoría</th>
+                    <th class="py-2.5 px-4 w-36 text-right">Stock Actual</th>
+                    <th class="py-2.5 px-4 w-32 text-center">Estado</th>
+                    <th class="py-2.5 px-4 w-24 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  @for (item of host().paginatedWarehouseItems(); track item.id) {
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <!-- Código -->
+                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600 font-medium">
+                      {{ item.code }}
+                    </td>
+
+                    <!-- Nombre y Proveedor -->
+                    <td class="py-2.5 px-4">
+                      <span class="font-medium text-slate-800 block truncate">{{ item.name }}</span>
+                      <span class="text-[10px] text-slate-400 font-normal block">{{ item.lastSupplier }}</span>
+                    </td>
+
+                    <!-- Categoría -->
+                    <td class="py-2.5 px-4">
+                      <span class="text-[10px] px-2 py-0.5 rounded-md font-normal inline-block" [class]="item.category === 'carnes' ? 'bg-orange-50 text-orange-700 border border-orange-200/60' :
+                                      item.category === 'verduras' ? 'bg-amber-50 text-amber-700 border border-amber-200/60' :
+                                      item.category === 'abarrotes' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' :
+                                      item.category === 'bebidas' ? 'bg-blue-50 text-blue-700 border border-blue-200/60' :
+                                      item.category === 'descartables' ? 'bg-purple-50 text-purple-700 border border-purple-200/60' :
+                                      'bg-teal-50 text-teal-700 border border-teal-200/60'">
+                        {{ host().getCategoryLabel(item.category) }}
+                      </span>
+                    </td>
+
+                    <!-- Stock Actual con Unidad -->
+                    <td class="py-2.5 px-4 text-right">
+                      <span class="font-mono font-medium text-slate-800 text-xs">{{ item.currentStock }}</span>
+                      <span class="text-[11px] font-normal text-slate-500 ml-1">{{ item.unit }}</span>
+                    </td>
+
+                    <!-- Estado -->
+                    <td class="py-2.5 px-4 text-center">
+                      @if (item.status === 'OPTIMO') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>Óptimo</span>
+                      </span>
+                      } @else if (item.status === 'POR_AGOTAR') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-normal bg-amber-50 text-amber-700 border border-amber-200/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span>Por Agotar</span>
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-normal bg-rose-50 text-rose-700 border border-rose-200/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <span>Crítico</span>
+                      </span>
+                      }
+                    </td>
+
+                    <!-- Acción: Ver -->
+                    <td class="py-2.5 px-4 text-center">
+                      <button type="button" (click)="host().openItemDetailModal(item)"
+                        title="Ver ficha técnica completa del insumo"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-medium transition cursor-pointer shadow-2xs">
+                        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span>Ver</span>
+                      </button>
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="6" class="py-8 text-center text-slate-400 text-xs font-normal">
+                      No se encontraron insumos registrados en esta categoría o filtro.
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación de Insumos (10 por página) -->
+            <div
+              class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="font-normal text-slate-500">
+                Mostrando
+                <span class="font-medium text-slate-800">{{ host().warehousePaginationInfo().start }}</span>
+                al
+                <span class="font-medium text-slate-800">{{ host().warehousePaginationInfo().end }}</span>
+                de
+                <span class="font-medium text-slate-800">{{ host().warehousePaginationInfo().total }}</span>
+                insumos
+              </div>
+
+              <!-- Controles de Página -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().prevWarehousePage()" [disabled]="host().warehousePage() <= 1"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Anterior</span>
+                </button>
+
+                <div class="flex items-center gap-1">
+                  @for (p of host().warehousePageNumbers(); track p) {
+                  <button type="button" (click)="host().setWarehousePage(p)"
+                    class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                    [class]="host().warehousePage() === p
+                                ? 'bg-blue-600 text-white shadow-2xs'
+                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                    {{ p }}
+                  </button>
+                  }
+                </div>
+
+                <button type="button" (click)="host().nextWarehousePage()"
+                  [disabled]="host().warehousePage() >= host().warehouseTotalPages()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <span>Siguiente</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- ================= VISTA 2: KÁRDEX DE MOVIMIENTOS ================= -->
+          @if (host().warehouseSubTab() === 'movements') {
+          <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50/80 border-b border-slate-200 text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-2.5 px-4 w-28">Fecha</th>
+                    <th class="py-2.5 px-4 w-40">Operación</th>
+                    <th class="py-2.5 px-4">Insumo / Descripción</th>
+                    <th class="py-2.5 px-4 w-32 text-right">Cantidad</th>
+                    <th class="py-2.5 px-4 w-36">Doc. / Guía</th>
+                    <th class="py-2.5 px-4 w-24 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  @for (mov of host().paginatedWarehouseMovements(); track mov.id) {
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <!-- Fecha -->
+                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600 font-medium">
+                      {{ mov.date }}
+                    </td>
+
+                    <!-- Tipo de Operación -->
+                    <td class="py-2.5 px-4">
+                      @if (mov.type === 'ENTRADA') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-blue-50 text-blue-700 border border-blue-200/70">
+                        <span>Entrada Compra</span>
+                      </span>
+                      } @else if (mov.type === 'SALIDA_PARRILLAS') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-orange-50 text-orange-700 border border-orange-200/70">
+                        <span>Despacho Parrillas</span>
+                      </span>
+                      } @else if (mov.type === 'SALIDA_COCINA') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200/70">
+                        <span>Despacho Cocina</span>
+                      </span>
+                      } @else if (mov.type === 'SALIDA_BAR') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                        <span>Despacho Bar</span>
+                      </span>
+                      } @else if (mov.type === 'MERMA') {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-rose-50 text-rose-700 border border-rose-200/70">
+                        <span>Merma / Baja</span>
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-slate-100 text-slate-700 border border-slate-200">
+                        <span>Ajuste Físico</span>
+                      </span>
+                      }
+                    </td>
+
+                    <!-- Insumo y Código -->
+                    <td class="py-2.5 px-4">
+                      <span class="font-medium text-slate-800 block truncate">{{ mov.itemName }}</span>
+                      <span class="font-mono text-[10px] text-slate-400 block">{{ mov.itemCode }}</span>
+                    </td>
+
+                    <!-- Cantidad -->
+                    <td class="py-2.5 px-4 text-right">
+                      <span class="font-mono font-medium text-xs"
+                        [class]="mov.type === 'ENTRADA' ? 'text-blue-600' : 'text-orange-600'">
+                        {{ mov.type === 'ENTRADA' ? '+' : '-' }}{{ mov.quantity }}
+                      </span>
+                      <span class="text-[11px] font-normal text-slate-500 ml-1">{{ mov.unit }}</span>
+                    </td>
+
+                    <!-- Documento / Guía -->
+                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600">
+                      {{ mov.documentNumber || 'S/N' }}
+                    </td>
+
+                    <!-- Acción: Ver -->
+                    <td class="py-2.5 px-4 text-center">
+                      <button type="button" (click)="host().openMovementDetailModal(mov)"
+                        title="Ver detalle completo del movimiento"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-medium transition cursor-pointer shadow-2xs">
+                        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span>Ver</span>
+                      </button>
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="6" class="py-8 text-center text-slate-400 text-xs font-normal">
+                      No hay movimientos registrados en el kárdex de almacén.
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación de Movimientos (10 por página) -->
+            <div
+              class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="font-normal text-slate-500">
+                Mostrando
+                <span class="font-medium text-slate-800">{{ host().warehouseMovementPaginationInfo().start }}</span>
+                al
+                <span class="font-medium text-slate-800">{{ host().warehouseMovementPaginationInfo().end }}</span>
+                de
+                <span class="font-medium text-slate-800">{{ host().warehouseMovementPaginationInfo().total }}</span>
+                movimientos
+              </div>
+
+              <!-- Controles de Página -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().prevWarehouseMovementPage()" [disabled]="host().warehouseMovementPage() <= 1"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Anterior</span>
+                </button>
+
+                <div class="flex items-center gap-1">
+                  @for (p of host().warehouseMovementPageNumbers(); track p) {
+                  <button type="button" (click)="host().setWarehouseMovementPage(p)"
+                    class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                    [class]="host().warehouseMovementPage() === p
+                                ? 'bg-blue-600 text-white shadow-2xs'
+                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                    {{ p }}
+                  </button>
+                  }
+                </div>
+
+                <button type="button" (click)="host().nextWarehouseMovementPage()"
+                  [disabled]="host().warehouseMovementPage() >= host().warehouseMovementTotalPages()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <span>Siguiente</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- ================= VISTA 3: DIRECTORIO DE PROVEEDORES ================= -->
+          @if (host().warehouseSubTab() === 'suppliers') {
+          <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50/80 border-b border-slate-200 text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-2.5 px-3">RUC</th>
+                    <th class="py-2.5 px-3">Proveedor / Razón Social</th>
+                    <th class="py-2.5 px-3">Rubro de Insumos</th>
+                    <th class="py-2.5 px-3">Contacto & Teléfono</th>
+                    <th class="py-2.5 px-3">Correo de Pedidos</th>
+                    <th class="py-2.5 px-3 text-center">Tiempo Entrega</th>
+                    <th class="py-2.5 px-3">Dirección</th>
+                    <th class="py-2.5 px-3 text-center">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  @for (sup of host().paginatedWarehouseSuppliers(); track sup.id) {
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700 font-medium">
+                      {{ sup.ruc }}
+                    </td>
+                    <td class="py-2.5 px-3 font-normal text-slate-800">
+                      {{ sup.name }}
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-600 font-normal">
+                      <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10.5px]">
+                        {{ sup.category }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-700 font-normal">
+                      <div>{{ sup.contactName }}</div>
+                      <span class="font-mono text-[10px] text-slate-400">{{ sup.phone }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-600 font-normal text-[11px]">
+                      {{ sup.email }}
+                    </td>
+                    <td class="py-2.5 px-3 text-center font-normal text-slate-700">
+                      {{ sup.leadTimeDays }} día(s)
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-400 text-[10.5px] font-normal truncate max-w-[180px]">
+                      {{ sup.address }}
+                    </td>
+                    <td class="py-2.5 px-3 text-center">
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>Activo</span>
+                      </span>
+                    </td>
+                  </tr>
+                  } @empty {
+                  <tr>
+                    <td colspan="8" class="py-8 text-center text-slate-400 text-xs font-normal">
+                      No se encontraron proveedores registrados con ese filtro.
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginación de Proveedores (10 por página) -->
+            <div
+              class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="font-normal text-slate-500">
+                Mostrando
+                <span class="font-medium text-slate-800">{{ host().warehouseSupplierPaginationInfo().start }}</span>
+                al
+                <span class="font-medium text-slate-800">{{ host().warehouseSupplierPaginationInfo().end }}</span>
+                de
+                <span class="font-medium text-slate-800">{{ host().warehouseSupplierPaginationInfo().total }}</span>
+                {{ host().warehouseSupplierPaginationInfo().total === 1 ? 'proveedor' : 'proveedores' }}
+              </div>
+
+              <!-- Controles de Página -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" (click)="host().prevWarehouseSupplierPage()" [disabled]="host().warehouseSupplierPage() <= 1"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Anterior</span>
+                </button>
+
+                <div class="flex items-center gap-1">
+                  @for (p of host().warehouseSupplierPageNumbers(); track p) {
+                  <button type="button" (click)="host().setWarehouseSupplierPage(p)"
+                    class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                    [class]="host().warehouseSupplierPage() === p
+                                ? 'bg-blue-600 text-white shadow-2xs'
+                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                    {{ p }}
+                  </button>
+                  }
+                </div>
+
+                <button type="button" (click)="host().nextWarehouseSupplierPage()"
+                  [disabled]="host().warehouseSupplierPage() >= host().warehouseSupplierTotalPages()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                  <span>Siguiente</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          }
+
+        </div>
+        }
+

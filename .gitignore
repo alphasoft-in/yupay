@@ -1,0 +1,39 @@
+# Dependencias y temporales
+node_modules/
+.angular/
+dist/
+tmp/
+out-tsc/
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Prisma SQLite local
+*.db
+*.db-journal
+dev.db
+
+# Configuración Neon CLI y Vercel
+.neon
+.vercel
+
+# Datos JSON locales de desarrollo y scripts temporales (solo en raíz y backend)
+/data/
+/backend/data/
+/backend/backend/
+/scratch/
+/backend/scratch_*.ts
+
+# Logs del sistema
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editores y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2262 @@
+  <!-- ==================== MODAL: RESUMEN DE PLANILLA PROCESADA Y DESCARGAS OFICIALES ==================== -->
+  @if (host().isPayrollSummaryModalOpen()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      <!-- Encabezado del Modal -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between shrink-0 bg-white">
+        <div class="flex items-start gap-3">
+          <div
+            class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-xs shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div>
+            <!-- Línea 1: Título y Periodo -->
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-medium text-slate-800 tracking-tight leading-tight">Planilla Procesada con Éxito
+              </h3>
+              <span
+                class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-normal border border-emerald-200">
+                Periodo {{ host().selectedPayrollPeriod()?.periodCode || '2026-11' }}
+              </span>
+            </div>
+            <!-- Línea 2: Nombre de la Empresa con espaciado -->
+            <div class="text-[11px] text-slate-500 font-normal tracking-tight mt-1">
+              {{ host().currentTenant()?.businessName }}
+            </div>
+            <!-- Línea 3: Liquidación Legal más abajo -->
+            <p class="text-[11px] text-slate-400 mt-0.5 font-normal leading-none">
+              Liquidación conforme a D.S. N° 001-98-TR y PDT PLAME
+            </p>
+          </div>
+        </div>
+        <button (click)="host().closePayrollSummaryModal()"
+          class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Contenido Central del Modal -->
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- 4 Métricas Clave de la Planilla -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 bg-white border border-slate-200/80 rounded-xl shadow-2xs">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-normal">COLABORADORES</span>
+            <div class="text-sm font-medium text-slate-800 mt-1">
+              {{ host().selectedPayrollPeriod()?.totalEmployeesProcessed || host().payrollDetails().length }} <span
+                class="text-xs font-normal text-slate-500">activos</span>
+            </div>
+          </div>
+          <div class="p-3 bg-white border border-slate-200/80 rounded-xl shadow-2xs">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-normal">TOTAL BRUTO</span>
+            <div class="text-sm font-medium text-slate-800 mt-1">
+              {{ host().formatCurrency(host().selectedPayrollPeriod()?.totalGrossSalary || 0) }}
+            </div>
+          </div>
+          <div class="p-3 bg-red-50/40 border border-red-100/80 rounded-xl shadow-2xs">
+            <span class="text-[10px] text-red-500 uppercase tracking-wider block font-normal">RETENCIONES LEY</span>
+            <div class="text-sm font-medium text-red-600 mt-1">
+              - {{ host().formatCurrency(host().selectedPayrollPeriod()?.totalDeductions || 0) }}
+            </div>
+          </div>
+          <div class="p-3 bg-emerald-50/40 border border-emerald-100/80 rounded-xl shadow-2xs">
+            <span class="text-[10px] text-emerald-600 uppercase tracking-wider block font-normal">NETO A PAGAR</span>
+            <div class="text-sm font-medium text-emerald-700 mt-1">
+              {{ host().formatCurrency(host().selectedPayrollPeriod()?.totalNetSalary || 0) }}
+            </div>
+          </div>
+        </div>
+        <!-- Bloque de Descargas Oficiales en 2x2 -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[11px] font-normal text-slate-400 uppercase tracking-wider">
+              DESCARGA DE ARCHIVOS DE PLANILLA GENERADOS
+            </span>
+            <span class="text-[11px] text-slate-400 font-normal">Archivos listos para exportar</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Tarjeta 1: PDT PLAME Remuneraciones (.rem) -->
+            <div
+              class="p-3.5 bg-white border border-slate-200 hover:border-blue-300 rounded-xl transition flex flex-col justify-between gap-3 shadow-2xs">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    PDT PLAME Remuneraciones
+                  </span>
+                  <span
+                    class="text-[10px] bg-blue-50 text-blue-700 font-mono font-normal px-1.5 py-0.5 rounded border border-blue-200">.rem</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug font-normal">
+                  Conceptos remunerativos, descuentos AFP/ONP y 5ta categoría oficiales.
+                </p>
+              </div>
+              <button (click)="host().exportPlameRemFile()"
+                class="w-full py-1.5 px-3 bg-white hover:bg-blue-50 text-blue-600 hover:text-blue-700 border border-slate-200 hover:border-blue-300 rounded-lg text-xs font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Descargar .rem</span>
+              </button>
+            </div>
+            <!-- Tarjeta 2: PDT PLAME Jornadas (.jor) -->
+            <div
+              class="p-3.5 bg-white border border-slate-200 hover:border-blue-300 rounded-xl transition flex flex-col justify-between gap-3 shadow-2xs">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    PDT PLAME Jornadas
+                  </span>
+                  <span
+                    class="text-[10px] bg-slate-100 text-slate-700 font-mono font-normal px-1.5 py-0.5 rounded border border-slate-200">.jor</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug font-normal">
+                  Días computados, horas ordinarias y sobretiempo del periodo.
+                </p>
+              </div>
+              <button (click)="host().exportPlameJorFile()"
+                class="w-full py-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Descargar .jor</span>
+              </button>
+            </div>
+            <!-- Tarjeta 3: Archivo Oficial AFPnet (.txt) -->
+            <div
+              class="p-3.5 bg-white border border-slate-200 hover:border-blue-300 rounded-xl transition flex flex-col justify-between gap-3 shadow-2xs">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    Archivo Oficial AFPnet
+                  </span>
+                  <span
+                    class="text-[10px] bg-indigo-50 text-indigo-700 font-mono font-normal px-1.5 py-0.5 rounded border border-indigo-200">.txt</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug font-normal">
+                  Estructura SBS para cargar al portal www.afpnet.com.pe y pagar aportes.
+                </p>
+              </div>
+              <button (click)="host().exportAfpnetFile()"
+                class="w-full py-1.5 px-3 bg-white hover:bg-indigo-50 text-indigo-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Descargar AFPnet (.txt)</span>
+              </button>
+            </div>
+            <!-- Tarjeta 4: Planilla & Bancos (Excel / CSV) -->
+            <div
+              class="p-3.5 bg-white border border-slate-200 hover:border-emerald-300 rounded-xl transition flex flex-col justify-between gap-3 shadow-2xs">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Planilla & Pago Banco
+                  </span>
+                  <span
+                    class="text-[10px] bg-emerald-50 text-emerald-700 font-mono font-normal px-1.5 py-0.5 rounded border border-emerald-200">.xlsx</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug font-normal">
+                  Excel oficial estructurado con colores, fórmulas y cuentas bancarias para abono.
+                </p>
+              </div>
+              <button (click)="host().exportPayrollExcelFile()"
+                class="w-full py-1.5 px-3 bg-white hover:bg-emerald-50 text-emerald-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 rounded-lg text-xs font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Descargar Excel (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Pie del Modal con Acciones -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+        <div class="text-[11px] text-slate-400 flex items-center gap-1.5 font-normal">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Archivos generados con RMV vigente S/ 1,230.00 y tasas SBS 2026.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button (click)="host().goToPayrollTab()"
+            class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-normal transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Ver Boletas de Pago</span>
+          </button>
+          <button (click)="host().closePayrollSummaryModal()"
+            class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-xs font-normal transition cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ==================== MODAL: BOLETA DE PAGO ELECTRÓNICA OFICIAL (PERÚ D.S. 001-98-TR) ==================== -->
+  @if (host().isPayslipModalOpen() && host().selectedPayslip()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl flex flex-col overflow-hidden max-h-[96vh]">
+      <!-- 1. Encabezado Oficial -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-2xs shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold text-slate-800 tracking-tight leading-tight">{{ host().currentTenant()?.businessName }}</h3>
+              <span class="text-[10px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-medium border border-blue-200">
+                {{ host().selectedPeriodCode().endsWith('-Q1') ? '1ª Quincena (01-15 Nov)' :
+                (host().selectedPeriodCode().endsWith('-Q2') ? '2ª Quincena (16-30 Nov)' : 'Periodo ' +
+                (host().selectedPayrollPeriod()?.periodCode || '2026-11')) }}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 font-normal leading-none">
+              Boleta de Pago Electrónica
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().openEditConceptsModal(host().selectedPayslip()!)"
+            class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-medium transition inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Editar Conceptos</span>
+          </button>
+          <button (click)="host().closePayslipModal()"
+            class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- 2. Cuerpo del Documento (Ajustado con espacio visual óptimo) -->
+      <div class="px-6 py-4 space-y-3 text-xs overflow-y-auto">
+        <!-- Ficha de Datos del Colaborador -->
+        <div
+          class="p-3.5 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200/90 grid grid-cols-2 sm:grid-cols-4 gap-y-2.5 gap-x-4 text-xs">
+          <div>
+            <span
+              class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Colaborador</span>
+            <span class="font-medium text-slate-800 block truncate">{{ host().selectedPayslip()?.employee?.fullName }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">DNI /
+              Documento</span>
+            <span class="font-medium text-slate-800 font-mono block">{{ host().selectedPayslip()?.employee?.documentNumber }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Cargo /
+              Puesto</span>
+            <span class="font-normal text-slate-700 block truncate">{{ (!host().selectedPayslip()?.employee?.position ||
+              host().selectedPayslip()?.employee?.position === 'Empresa') ? 'Colaborador Operativo' :
+              host().selectedPayslip()?.employee?.position }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Categoría
+              Ocupacional</span>
+            <span class="font-normal text-slate-700 block">{{ (host().selectedPayslip()?.employee?.position ||
+              '').toLowerCase().includes('gerente') || (host().selectedPayslip()?.employee?.position ||
+              '').toLowerCase().includes('administrador') || (host().selectedPayslip()?.employee?.position ||
+              '').toLowerCase().includes('asistente') || (host().selectedPayslip()?.employee?.position ||
+              '').toLowerCase().includes('caj') ? 'Empleado' : 'Obrero' }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Fecha de
+              Ingreso</span>
+            <span class="font-normal text-slate-700 block">{{ host().formatHireDate(host().selectedPayslip()?.employee?.hireDate) }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Régimen
+              Laboral</span>
+            <span class="font-normal text-slate-700 block">{{ host().selectedPayslip()?.employee?.regime === 'DL_728' ? 'D.L.
+              728 General' : 'MYPE (D.L. 1086)' }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Sistema
+              Previsional</span>
+            <span class="font-medium text-slate-800 block">
+              {{ host().selectedPayslip()?.employee?.pensionSystem }}
+              @if (host().selectedPayslip()?.employee?.afpCommissionType) {
+              ({{ host().selectedPayslip()?.employee?.afpCommissionType === 'MIXTA' ? 'Mixta' : 'Flujo' }})
+              }
+            </span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">CUSPP</span>
+            <span class="font-mono text-slate-700 block text-[11px]">{{ host().selectedPayslip()?.employee?.pensionSystem ===
+              'ONP' ? 'No aplica (ONP)' : (host().selectedPayslip()?.employee?.cuspp || 'No registrado') }}</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Días
+              Laborados</span>
+            <span class="font-normal text-slate-700 block">{{ host().selectedPayslip()?.daysWorked ||
+              (host().selectedPeriodCode().includes('-Q') ? 15 : 30) }} Días (Faltas: {{ host().selectedPayslip()?.daysUnworked || 0 }})</span>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] uppercase font-medium tracking-wider block mb-0.5">Jornada y
+              Sobretiempo</span>
+            <span class="font-normal text-slate-700 block">{{ host().selectedPayslip()?.normalHours || '153:00' }} hrs &bull;
+              Extra: {{ host().selectedPayslip()?.holidayOvertimeStr || '00:00' }} hrs</span>
+          </div>
+        </div>
+        <!-- Cuadros Discriminados: Ingresos vs Aportes y Descuentos del Trabajador -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Columna 1: Ingresos y Remuneraciones -->
+          <div class="border border-slate-200/90 rounded-xl overflow-hidden bg-white flex flex-col justify-between">
+            <div>
+              <div
+                class="bg-slate-50/90 px-3.5 py-2 font-medium text-slate-500 text-[10px] uppercase tracking-wider flex justify-between border-b border-slate-100">
+                <span>01. Ingresos y Remuneraciones</span>
+                <span>Monto</span>
+              </div>
+              <div class="p-3 space-y-2.5 text-xs">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0121</span>
+                    <span class="text-slate-700 font-normal">Remuneración Básica</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.basicSalary ||
+                    0) }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0201</span>
+                    <span class="text-slate-700 font-normal">Asignación Familiar</span>
+                  </div>
+                  <span class="font-mono font-normal"
+                    [class.text-slate-800]="(host().selectedPayslip()?.familyAllowance || 0) > 0"
+                    [class.text-slate-400]="!(host().selectedPayslip()?.familyAllowance)">
+                    {{ (host().selectedPayslip()?.familyAllowance || 0) > 0 ? host().formatCurrency(host().selectedPayslip()?.familyAllowance
+                    || 0) : 'S/ 0.00' }}
+                  </span>
+                </div>
+                @if ((host().selectedPayslip()?.overtimeAmount25 || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 shrink-0">0107</span>
+                    <span class="text-slate-700 font-normal">H. Extras 25% ({{ host().selectedPayslip()?.overtimeHours25 || 0 }}h)</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.overtimeAmount25 || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.overtimeAmount35 || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 shrink-0">0108</span>
+                    <span class="text-slate-700 font-normal">H. Extras 35% / Festivo ({{ host().selectedPayslip()?.holidayOvertimeStr || host().selectedPayslip()?.overtimeHours35 || 0 }}h)</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.overtimeAmount35 || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.bonuses || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">0402</span>
+                    <span class="text-slate-700 font-normal">Bonificaciones / Incentivos</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.bonuses || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.commissions || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">0103</span>
+                    <span class="text-slate-700 font-normal">Comisiones o Destajo</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.commissions ||
+                    0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.mobilityAllowance || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200/60 shrink-0">0909</span>
+                    <span class="text-slate-700 font-normal">Movilidad Supeditada a Asistencia (No Rem.)</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.mobilityAllowance || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.agrarianBeta || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 shrink-0">0314</span>
+                    <span class="text-slate-700 font-normal">BETA Agrario 30% RMV (Ley 31110 - No Rem.)</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.agrarianBeta
+                    || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.agrarianBenefits || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 shrink-0">0408</span>
+                    <span class="text-slate-700 font-normal">CTS (9.72%) + Gratif. (16.66%) Ley 31110</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.agrarianBenefits || 0) }}</span>
+                </div>
+                }
+                @for (concept of host().getCustomConceptsForDetail(host().selectedPayslip()?.id); track concept.id) {
+                @if (concept.category === 'INGRESO') {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">{{ concept.code }}</span>
+                    <span class="text-slate-700 font-normal">{{ concept.name }}</span>
+                  </div>
+                  <span class="font-normal text-slate-800 font-mono">{{ host().formatCurrency(concept.amount) }}</span>
+                </div>
+                }
+                }
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center text-xs">
+              <span class="font-medium text-slate-600 uppercase tracking-wide text-[10px]">Total Ingresos Brutos</span>
+              <span class="font-semibold text-emerald-700 font-mono text-xs">{{ host().formatCurrency(host().selectedPayslip()?.grossSalary || 0) }}</span>
+            </div>
+          </div>
+          <!-- Columna 2: Aportes del Trabajador y Descuentos -->
+          <div class="border border-slate-200/90 rounded-xl overflow-hidden bg-white flex flex-col justify-between">
+            <div>
+              <div
+                class="bg-slate-50/90 px-3.5 py-2 font-medium text-slate-500 text-[10px] uppercase tracking-wider flex justify-between border-b border-slate-100">
+                <span>02. Aportes del Trabajador y Descuentos</span>
+                <span>Monto</span>
+              </div>
+              <div class="p-3 space-y-2.5 text-xs">
+                <!-- Aporte Previsional Trabajador (ONP / AFP) -->
+                @if (host().selectedPayslip()?.employee?.pensionSystem === 'ONP') {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-red-500 bg-red-50 px-1.5 py-0.5 rounded border border-red-200/60 shrink-0">0608</span>
+                    <span class="text-slate-700 font-normal">Aporte SNP (ONP 13.00%)</span>
+                  </div>
+                  <span class="font-normal text-red-600 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.onpDeduction
+                    || host().selectedPayslip()?.totalPensionDeduction || 0) }}</span>
+                </div>
+                } @else {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0601</span>
+                    <span class="text-slate-700 font-normal">Aporte AFP Fondo (10.00%)</span>
+                  </div>
+                  <span class="font-normal text-red-600 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.afpFundDeduction || 0) }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0606</span>
+                    <span class="text-slate-700 font-normal">AFP Prima de Seguro</span>
+                  </div>
+                  <span class="font-normal text-red-600 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.afpInsuranceDeduction || 0) }}</span>
+                </div>
+                @if ((host().selectedPayslip()?.afpCommissionDeduction || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0605</span>
+                    <span class="text-slate-700 font-normal">AFP Comisión Porcentual</span>
+                  </div>
+                  <span class="font-normal text-red-600 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.afpCommissionDeduction || 0) }}</span>
+                </div>
+                }
+                }
+                <!-- Tributos -->
+                @if ((host().selectedPayslip()?.incomeTax5thCategory || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0605</span>
+                    <span class="text-slate-700 font-normal">Renta 5ta Categoría</span>
+                  </div>
+                  <span class="font-mono font-normal text-red-600">- {{ host().formatCurrency(host().selectedPayslip()?.incomeTax5thCategory || 0) }}</span>
+                </div>
+                }
+                <!-- Descuentos Laborales -->
+                @if ((host().selectedPayslip()?.absenceDeduction || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60 shrink-0">0705</span>
+                    <span class="text-slate-700 font-normal">Faltas Injustificadas ({{ host().selectedPayslip()?.daysUnworked }} d)</span>
+                  </div>
+                  <span class="font-normal text-rose-600 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.absenceDeduction || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.tardinessDeduction || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 shrink-0">0704</span>
+                    <span class="text-slate-700 font-normal">Tardanzas y Salidas Temp. ({{ host().selectedPayslip()?.tardinessMinutes || 0 }} min)</span>
+                  </div>
+                  <span class="font-normal text-amber-700 font-mono">- {{ host().formatCurrency(host().selectedPayslip()?.tardinessDeduction || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.advancesDeduction || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60 shrink-0">0701</span>
+                    <span class="text-slate-700 font-normal">Adelanto de Sueldo</span>
+                  </div>
+                  <span class="font-mono font-normal text-rose-600">- {{ host().formatCurrency(host().selectedPayslip()?.advancesDeduction || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.valesDeduction || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60 shrink-0">0703</span>
+                    <span class="text-slate-700 font-normal">Vales de Consumo / Tienda</span>
+                  </div>
+                  <span class="font-mono font-normal text-rose-600">- {{ host().formatCurrency(host().selectedPayslip()?.valesDeduction || 0) }}</span>
+                </div>
+                }
+                @if ((host().selectedPayslip()?.otherDeductions || 0) > 0) {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60 shrink-0">0706</span>
+                    <span class="text-slate-700 font-normal">Otros Descuentos Autorizados</span>
+                  </div>
+                  <span class="font-mono font-normal text-red-600">- {{ host().formatCurrency(host().selectedPayslip()?.otherDeductions || 0) }}</span>
+                </div>
+                }
+                @for (concept of host().getCustomConceptsForDetail(host().selectedPayslip()?.id); track concept.id) {
+                @if (concept.category === 'DESCUENTO' || concept.category === 'APORTE_TRABAJADOR') {
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="font-mono text-[10px] text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60 shrink-0">{{ concept.code }}</span>
+                    <span class="text-slate-700 font-normal">{{ concept.name }}</span>
+                  </div>
+                  <span class="font-normal text-red-600 font-mono">- {{ host().formatCurrency(concept.amount) }}</span>
+                </div>
+                }
+                }
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center text-xs">
+              <span class="font-medium text-slate-600 uppercase tracking-wide text-[10px]">Total Retenciones y
+                Descuentos</span>
+              <span class="font-semibold text-red-700 font-mono text-xs">- {{ host().formatCurrency(host().selectedPayslip()?.totalDeductions || 0) }}</span>
+            </div>
+          </div>
+        </div>
+        <!-- 03. Aportaciones del Empleador (Aporte Patronal) -->
+        <div class="py-2.5 px-3.5 bg-blue-50/50 border border-blue-200/80 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="font-mono text-[9px] text-blue-700 bg-blue-100/90 px-1.5 py-0.5 rounded border border-blue-200/80 shrink-0">0804</span>
+              <div>
+                <span class="font-medium text-blue-950 text-xs">03. Aportaciones del Empleador &bull; {{ host().selectedPayslip()?.employee?.healthSystem === 'EPS' ? 'EsSalud Crédito EPS (6.75%)' :
+                  (host().selectedPayslip()?.employee?.regime === 'AGRARIO_LEY_31110' ? 'EsSalud Agrario (Ley 31110)' :
+                  'EsSalud Regular (9.00%)') }}</span>
+                <span class="text-[10px] text-blue-700/80 block font-normal leading-tight">Aporte patronal de salud
+                  asumido al 100% por la empresa (No afecta el sueldo del trabajador).</span>
+              </div>
+            </div>
+            <span class="font-semibold text-blue-950 font-mono text-xs">{{ host().formatCurrency(host().selectedPayslip()?.essaludContribution || 0) }}</span>
+          </div>
+          @if ((host().selectedPayslip()?.epsContribution || 0) > 0) {
+          <div class="flex items-center justify-between pt-1 border-t border-blue-200/50 text-xs">
+            <div class="flex items-center gap-2">
+              <span
+                class="font-mono text-[9px] text-blue-700 bg-blue-100/90 px-1.5 py-0.5 rounded border border-blue-200/80">0806</span>
+              <span class="text-blue-900">EPS — Entidad Prestadora de Salud (2.25%)</span>
+            </div>
+            <span class="font-semibold text-blue-950 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.epsContribution ||
+              0) }}</span>
+          </div>
+          }
+          @if ((host().selectedPayslip()?.sctrContribution || 0) > 0) {
+          <div class="flex items-center justify-between pt-1 border-t border-blue-200/50 text-xs">
+            <div class="flex items-center gap-2">
+              <span
+                class="font-mono text-[9px] text-blue-700 bg-blue-100/90 px-1.5 py-0.5 rounded border border-blue-200/80">0805</span>
+              <span class="text-blue-900">SCTR Salud / Pensión (Actividad de Riesgo)</span>
+            </div>
+            <span class="font-semibold text-blue-950 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.sctrContribution ||
+              0) }}</span>
+          </div>
+          }
+          @if ((host().selectedPayslip()?.vidaLeyContribution || 0) > 0) {
+          <div class="flex items-center justify-between pt-1 border-t border-blue-200/50 text-xs">
+            <div class="flex items-center gap-2">
+              <span
+                class="font-mono text-[9px] text-blue-700 bg-blue-100/90 px-1.5 py-0.5 rounded border border-blue-200/80">0810</span>
+              <span class="text-blue-900">Seguro Vida Ley (D.U. 044-2019 — Desde 1er día)</span>
+            </div>
+            <span class="font-semibold text-blue-950 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.vidaLeyContribution
+              || 0) }}</span>
+          </div>
+          }
+        </div>
+        <!-- 04. Neto Líquido a Pagar -->
+        <div
+          class="py-2.5 px-4 bg-emerald-50/70 border border-emerald-300/80 rounded-xl flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-emerald-950 text-xs tracking-wider uppercase">Neto Líquido a Pagar</div>
+            <div class="text-[10px] text-emerald-700 font-normal">Abono en {{ host().selectedPayslip()?.employee?.bankName ||
+              'SCOTIABANK' }} N° {{ host().selectedPayslip()?.employee?.bankAccountNumber || '000-7412589-65' }}</div>
+          </div>
+          <span class="text-base font-bold text-emerald-800 font-mono">{{ host().formatCurrency(host().selectedPayslip()?.netSalary ||
+            0) }}</span>
+        </div>
+        <!-- 05. Certificación Digital Oficial y Acuse de Conformidad SUNAFIL (D.S. N° 009-2011-TR) -->
+        @if (host().selectedPayslip()?.signatureStatus === 'SIGNED') {
+        <div class="p-3 bg-emerald-50 border border-emerald-200/90 rounded-xl flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-emerald-900 text-xs">Acuse de Recibo y Conformidad Digital
+                  Registrada</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-200/60 text-emerald-800">D.S.
+                  009-2011-TR</span>
+              </div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">
+                Firmado electrónicamente el {{ host().selectedPayslip()?.signedAt | date:'dd/MM/yyyy HH:mm:ss' }} desde IP {{ host().selectedPayslip()?.signatureIp || '127.0.0.1' }}
+              </div>
+              <div class="text-[9px] font-mono text-emerald-600/80 mt-0.5 truncate max-w-md">
+                HASH: {{ host().selectedPayslip()?.signatureHash }}
+              </div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-medium shrink-0">
+            ✓ Conforme
+          </span>
+        </div>
+        } @else if (host().selectedPayslip()?.signatureStatus === 'OBSERVED') {
+        <div class="p-3 bg-amber-50 border border-amber-200/90 rounded-xl flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-semibold text-amber-900 text-xs">Boleta con Observaciones del Colaborador</div>
+              <div class="text-[11px] text-amber-700 mt-0.5">{{ host().selectedPayslip()?.signatureComment || 'Observación
+                registrada' }}</div>
+            </div>
+          </div>
+          <button type="button" (click)="host().registerPayslipSignature(host().selectedPayslip()!, 'SIGNED')"
+            class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition cursor-pointer shrink-0">
+            Subsanar y Firmar
+          </button>
+        </div>
+        }
+      </div>
+      <!-- 3. Footer Sticky de Acciones -->
+      <div class="px-6 py-3 border-t border-slate-100 bg-white flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-slate-400 font-normal">
+          Cálculo verificado con RMV vigente S/ 1,230.00
+        </span>
+        <div class="flex items-center gap-2">
+          <!-- Correo Individual -->
+          <button type="button" (click)="host().sendSinglePayslipEmail(host().selectedPayslip()!)"
+            [disabled]="host().sendingSingleEmailId() === host().selectedPayslip()?.id || !host().selectedPayslip()?.employee?.email"
+            [title]="host().selectedPayslip()?.employee?.email ? ('Enviar boleta al correo: ' + host().selectedPayslip()?.employee?.email) : 'Sin correo registrado'"
+            class="px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 disabled:opacity-40 border border-slate-200 rounded-lg text-xs font-normal transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+          </button>
+          <!-- WhatsApp Individual -->
+          <button type="button" (click)="host().openSinglePayslipWhatsApp(host().selectedPayslip()!)"
+            [disabled]="host().generatingWhatsAppId() === host().selectedPayslip()?.id || !host().selectedPayslip()?.employee?.phone"
+            [title]="host().selectedPayslip()?.employee?.phone ? ('Enviar vía WhatsApp al: ' + host().selectedPayslip()?.employee?.phone) : 'Sin celular registrado'"
+            class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 disabled:opacity-40 border border-slate-200 rounded-lg text-xs font-normal transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+          </button>
+          <button type="button" (click)="host().printPayslip()"
+            class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition shadow-2xs flex items-center gap-2 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Imprimir</span>
+          </button>
+          <button type="button" (click)="host().closePayslipModal()"
+            class="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition shadow-2xs cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ==================== MODAL: GESTIÓN Y EDICIÓN DE CONCEPTOS DE PLANILLA ==================== -->
+  @if (host().isEditConceptsModalOpen() && host().editingPayrollDetail()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl flex flex-col overflow-hidden max-h-[94vh]">
+
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-medium text-slate-800 leading-tight">Agregar / Modificar Conceptos de Planilla</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              {{ host().editingPayrollDetail()?.employee?.fullName }} &bull; DNI: {{ host().editingPayrollDetail()?.employee?.documentNumber }}
+            </p>
+          </div>
+        </div>
+        <button (click)="host().closeEditConceptsModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body Form -->
+      <div class="p-6 space-y-4 overflow-y-auto text-xs">
+
+        <!-- Bloque 1: Ingresos y Remuneraciones Básicas (Contrato) -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div class="bg-emerald-50/70 px-4 py-2 border-b border-emerald-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span class="font-medium text-emerald-900 text-xs">01. REMUNERACIÓN BÁSICA Y ASIGNACIÓN FAMILIAR
+                (CONTRATO)</span>
+            </div>
+            <span class="text-xs font-normal text-emerald-700 font-mono">Básico: {{ host().formatCurrency((host().conceptBasicSalary()
+              || 0) + (host().conceptFamilyAllowance() || 0)) }}</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+            <!-- Remuneración Básica -->
+            <div>
+              <label class="block text-[11px] font-normal text-slate-600 mb-1">
+                Remuneración Básica (0121)
+              </label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1.5 text-xs text-slate-400 font-mono">S/</span>
+                <input type="number" step="0.01" min="0" [ngModel]="host().conceptBasicSalary()"
+                  (ngModelChange)="host().conceptBasicSalary.set($event)"
+                  class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs font-mono focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Asignación Familiar -->
+            <div>
+              <label class="block text-[11px] font-normal text-slate-600 mb-1">
+                Asignación Familiar (0201)
+              </label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1.5 text-xs text-slate-400 font-mono">S/</span>
+                <input type="number" step="0.01" min="0" [ngModel]="host().conceptFamilyAllowance()"
+                  (ngModelChange)="host().conceptFamilyAllowance.set($event)"
+                  class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs font-mono focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Bloque 2: Conceptos Oficiales SUNAT (Tabla 22 PDT PLAME) -->
+        <div class="border border-amber-200/90 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div class="bg-amber-50/80 px-4 py-2.5 border-b border-amber-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+              <span class="font-medium text-amber-900 text-xs">02. CONCEPTOS OFICIALES ADICIONALES SUNAT (TABLA 22 PDT
+                PLAME)</span>
+            </div>
+            <button type="button" (click)="host().openSunatCatalogueModal()"
+              class="text-[11px] text-amber-800 hover:text-amber-950 underline font-normal cursor-pointer">
+              Ver Catálogo Completo
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <!-- Selector y Monto para agregar nuevo concepto -->
+            <div
+              class="bg-slate-50/90 p-3 rounded-lg border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+              <div class="flex-1">
+                <label class="block text-[11px] font-normal text-slate-600 mb-1">
+                  Seleccionar Concepto SUNAT (Tabla 22)
+                </label>
+                <div class="relative">
+                  <select [ngModel]="host().selectedSunatConceptCode()" (ngModelChange)="host().selectedSunatConceptCode.set($event)"
+                    class="w-full appearance-none pl-3 pr-10 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none cursor-pointer">
+                    <optgroup label="─── INGRESOS Y REMUNERACIONES ───">
+                      @for (item of host().sunatTabla22; track item.code) {
+                      @if (item.category === 'INGRESO' && item.code !== '0121' && item.code !== '0201') {
+                      <option [value]="item.code">{{ item.code }} - {{ item.name }}</option>
+                      }
+                      }
+                    </optgroup>
+                    <optgroup label="─── DESCUENTOS AL TRABAJADOR ───">
+                      @for (item of host().sunatTabla22; track item.code) {
+                      @if (item.category === 'DESCUENTO') {
+                      <option [value]="item.code">{{ item.code }} - {{ item.name }}</option>
+                      }
+                      }
+                    </optgroup>
+                    <optgroup label="─── RETENCIONES Y APORTES DE LEY ───">
+                      @for (item of host().sunatTabla22; track item.code) {
+                      @if (item.category === 'APORTE_TRABAJADOR' && item.code !== '0607' && item.code !== '0608' &&
+                      item.code !== '0601' && item.code !== '0606') {
+                      <option [value]="item.code">{{ item.code }} - {{ item.name }}</option>
+                      }
+                      }
+                    </optgroup>
+                  </select>
+                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-full sm:w-36">
+                <label class="block text-[11px] font-normal text-slate-600 mb-1">
+                  Monto (S/)
+                </label>
+                <div class="relative">
+                  <span class="absolute left-2.5 top-1.5 text-xs text-slate-400 font-mono">S/</span>
+                  <input type="number" step="0.01" min="0" placeholder="0.00" [ngModel]="host().customConceptAmount()"
+                    (ngModelChange)="host().customConceptAmount.set($event)" (keydown.enter)="host().addCustomConcept()"
+                    class="w-full pl-8 pr-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-mono bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none" />
+                </div>
+              </div>
+
+              <button type="button" (click)="host().addCustomConcept()"
+                class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-normal transition shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Agregar</span>
+              </button>
+            </div>
+
+            <!-- Listado de conceptos agregados -->
+            @if (host().customConceptsList().length > 0) {
+            <div class="border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-500 uppercase tracking-wider font-normal">
+                    <th class="py-1.5 px-3 w-16 text-center">CÓD.</th>
+                    <th class="py-1.5 px-3">CONCEPTO SUNAT</th>
+                    <th class="py-1.5 px-3 w-28 text-center">TIPO</th>
+                    <th class="py-1.5 px-3 w-28 text-right">MONTO S/</th>
+                    <th class="py-1.5 px-2 w-10 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (concept of host().customConceptsList(); track concept.id) {
+                  <tr class="hover:bg-slate-50/60 transition">
+                    <td class="py-2 px-3 text-center">
+                      <span
+                        class="font-mono text-[10px] font-normal text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/80">
+                        {{ concept.code }}
+                      </span>
+                    </td>
+                    <td class="py-2 px-3 font-normal text-slate-700">
+                      {{ concept.name }}
+                    </td>
+                    <td class="py-2 px-3 text-center">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-normal"
+                        [class.bg-emerald-50]="concept.category === 'INGRESO'"
+                        [class.text-emerald-700]="concept.category === 'INGRESO'" [class.border]="true"
+                        [class.border-emerald-200]="concept.category === 'INGRESO'"
+                        [class.bg-rose-50]="concept.category !== 'INGRESO'"
+                        [class.text-rose-700]="concept.category !== 'INGRESO'"
+                        [class.border-rose-200]="concept.category !== 'INGRESO'">
+                        {{ concept.category === 'INGRESO' ? 'Ingreso' : 'Descuento' }}
+                      </span>
+                    </td>
+                    <td class="py-2 px-3 text-right font-mono font-normal"
+                      [class.text-emerald-700]="concept.category === 'INGRESO'"
+                      [class.text-rose-700]="concept.category !== 'INGRESO'">
+                      {{ concept.category === 'INGRESO' ? '+' : '-' }} {{ host().formatCurrency(concept.amount) }}
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                      <button type="button" (click)="host().removeCustomConcept(concept.id)" title="Eliminar concepto"
+                        class="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            } @else {
+            <div
+              class="text-center py-1.5 px-3 text-slate-400 text-[9px] italic bg-slate-50/30 rounded border border-dashed border-slate-200/60 leading-tight">
+              No hay conceptos oficiales SUNAT adicionales agregados a esta boleta. Puede seleccionar cualquiera arriba
+              (p.ej. Horas Extras 0105/0107, Movilidad 0909, Adelantos 0701, Bono nocturno 0309, etc.).
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Bloque 3: Retención Previsional de Ley (ONP / AFP) -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div class="bg-rose-50/70 px-4 py-2 border-b border-rose-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+              <span class="font-medium text-rose-900 text-xs">03. RETENCIÓN PREVISIONAL DE LEY (ONP / AFP)</span>
+            </div>
+            <span class="text-xs font-normal text-rose-700 font-mono">Aporte: - {{ host().formatCurrency(host().previewPensionDeduction()) }}</span>
+          </div>
+          <div class="p-3.5">
+            <!-- Aportes Previsionales (Informativo en vivo) -->
+            <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-lg flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-medium text-slate-700">
+                  Aporte Previsional del Trabajador ({{ host().editingPayrollDetail()?.employee?.pensionSystem }})
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5 font-normal">
+                  Recalculado automáticamente según tasa legal sobre la base imponible afecta.
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-medium text-rose-700 font-mono">- {{ host().formatCurrency(host().previewPensionDeduction()) }}</div>
+                <div class="text-[9px] text-slate-400">{{ host().editingPayrollDetail()?.employee?.pensionSystem === 'ONP' ?
+                  '13.00% Ley 19990' : 'Fondo 10% + Seguro + Comisión' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 4: Aportaciones del Empleador (Costo Patronal) -->
+        <div class="border border-blue-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div class="bg-blue-50/70 px-4 py-2 border-b border-blue-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              <span class="font-medium text-blue-900 text-xs">04. APORTACIONES DEL EMPLEADOR (COSTO PATRONAL)</span>
+            </div>
+            <span class="text-xs font-normal text-blue-700 font-mono">Aporte: {{ host().formatCurrency(host().previewEssalud()) }}</span>
+          </div>
+          <div class="p-3.5 px-4 bg-blue-50/30 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="font-mono text-[9px] text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded border border-blue-200 shrink-0">0804</span>
+              <div>
+                <div class="font-normal text-slate-700 text-xs">EsSalud Regular (9.00%) &bull; Aporte Patronal de Salud
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Asumido íntegramente por el empleador (No se descuenta
+                  del sueldo del trabajador).</div>
+              </div>
+            </div>
+            <span class="font-medium text-slate-700 font-mono text-xs">{{ host().formatCurrency(host().previewEssalud()) }}</span>
+          </div>
+        </div>
+
+        <!-- Resumen Final -->
+        <div
+          class="p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl flex items-center justify-between shadow-2xs">
+          <div class="flex items-center gap-6 sm:gap-8">
+            <div>
+              <span class="text-[10px] uppercase text-slate-400 block font-normal tracking-wide">Ingresos Brutos</span>
+              <span class="font-mono font-medium text-slate-800 text-sm">{{ host().formatCurrency(host().previewGrossSalary()) }}</span>
+            </div>
+            <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+            <div>
+              <span class="text-[10px] uppercase text-slate-400 block font-normal tracking-wide">Total Descuentos</span>
+              <span class="font-mono font-medium text-rose-600 text-sm">- {{ host().formatCurrency(host().previewTotalDeductions()) }}</span>
+            </div>
+          </div>
+          <div class="text-right pl-4 sm:pl-6 border-l border-slate-200">
+            <span class="text-[10px] uppercase text-emerald-700 block font-medium tracking-wide">Neto Líquido a
+              Pagar</span>
+            <span class="font-mono font-semibold text-emerald-600 text-base sm:text-lg">{{ host().formatCurrency(host().previewNetSalary()) }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="px-6 py-3 border-t border-slate-100 bg-white flex items-center justify-end gap-2 shrink-0">
+        <button type="button" (click)="host().closeEditConceptsModal()"
+          class="px-4 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-normal transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().saveConcepts()" [disabled]="host().isSavingConcepts()"
+          class="px-5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+          @if (host().isSavingConcepts()) {
+          <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span>Guardando...</span>
+          } @else {
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Guardar Conceptos</span>
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }<!-- ==================== MODAL: DESPACHO MASIVO DE BOLETAS (EMAIL Y WHATSAPP) ==================== -->
+  @if (host().isBulkDispatchModalOpen()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden max-h-[92vh]">
+
+      <!-- Encabezado del Modal -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-semibold text-slate-800">Despacho Masivo de Boletas Oficiales</h3>
+              <span
+                class="px-2 py-0.5 rounded-full text-[11px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200/60 font-mono">
+                Periodo {{ host().selectedPayrollPeriod()?.periodCode || host().selectedPeriodCode() }}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5 font-normal">
+              Envío oficial de boletas electrónicas conforme a la Ley N° 27269 y D.S. N° 009-2011-TR
+            </p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeBulkDispatchModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido del Modal -->
+      <div class="p-6 overflow-y-auto space-y-5 text-xs text-slate-600">
+
+        @if (!host().dispatchResult()) {
+        <!-- Selector de Canal -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-2">1. Seleccione el Canal de Despacho</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+
+            <button type="button" (click)="host().bulkDispatchChannel.set('BOTH')"
+              [class.border-indigo-600]="host().bulkDispatchChannel() === 'BOTH'"
+              [class.bg-indigo-50/50]="host().bulkDispatchChannel() === 'BOTH'"
+              class="p-3.5 rounded-xl border border-slate-200 text-left transition flex flex-col justify-between gap-2 cursor-pointer hover:border-indigo-300">
+              <div class="flex items-center justify-between">
+                <span class="text-base">🚀</span>
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-100 text-indigo-700">Recomendado</span>
+              </div>
+              <div>
+                <div class="font-medium text-slate-800 text-xs">Ambos Canales</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Correo y WhatsApp</div>
+              </div>
+            </button>
+
+            <button type="button" (click)="host().bulkDispatchChannel.set('EMAIL')"
+              [class.border-blue-600]="host().bulkDispatchChannel() === 'EMAIL'"
+              [class.bg-blue-50/50]="host().bulkDispatchChannel() === 'EMAIL'"
+              class="p-3.5 rounded-xl border border-slate-200 text-left transition flex flex-col justify-between gap-2 cursor-pointer hover:border-blue-300">
+              <div class="flex items-center justify-between">
+                <span class="text-base">📧</span>
+              </div>
+              <div>
+                <div class="font-medium text-slate-800 text-xs">Solo Correo</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">HTML corporativo formal</div>
+              </div>
+            </button>
+
+            <button type="button" (click)="host().bulkDispatchChannel.set('WHATSAPP')"
+              [class.border-emerald-600]="host().bulkDispatchChannel() === 'WHATSAPP'"
+              [class.bg-emerald-50/50]="host().bulkDispatchChannel() === 'WHATSAPP'"
+              class="p-3.5 rounded-xl border border-slate-200 text-left transition flex flex-col justify-between gap-2 cursor-pointer hover:border-emerald-300">
+              <div class="flex items-center justify-between">
+                <span class="text-base">💬</span>
+              </div>
+              <div>
+                <div class="font-medium text-slate-800 text-xs">Solo WhatsApp</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Enlaces directos móviles</div>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Resumen de Destinatarios -->
+        <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-500 font-normal">Boletas a despachar en el periodo:</span>
+            <span class="font-semibold text-slate-800">{{ host().filteredPayrollDetails().length }} colaboradores</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-500 font-normal">Con correo electrónico registrado:</span>
+            <span class="font-medium text-blue-700">
+              {{ host().filteredPayrollDetails().length }} de {{ host().filteredPayrollDetails().length }}
+            </span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-500 font-normal">Con número celular registrado:</span>
+            <span class="font-medium text-emerald-700">
+              {{ host().filteredPayrollDetails().length }} de {{ host().filteredPayrollDetails().length }}
+            </span>
+          </div>
+        </div>
+
+        @if (host().isDispatching()) {
+        <div class="p-6 bg-indigo-50/50 border border-indigo-200/80 rounded-xl text-center space-y-3">
+          <div class="w-8 h-8 mx-auto border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <div class="font-medium text-indigo-900 text-xs">Procesando despacho masivo...</div>
+          <p class="text-[11px] text-indigo-600 max-w-sm mx-auto">
+            Generando mensajes oficiales y enviando notificaciones a los colaboradores. Por favor espere.
+          </p>
+        </div>
+        }
+
+        } @else {
+        <!-- Resultados del Despacho -->
+        <div class="space-y-4">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 bg-emerald-50 border border-emerald-200/80 rounded-xl text-center">
+              <div class="text-lg font-bold text-emerald-700 font-mono">{{ host().dispatchResult()?.sentEmailCount || 0 }}
+              </div>
+              <div class="text-[10px] text-emerald-800 font-medium mt-0.5">Correos Enviados</div>
+            </div>
+            <div class="p-3 bg-blue-50 border border-blue-200/80 rounded-xl text-center">
+              <div class="text-lg font-bold text-blue-700 font-mono">{{ host().dispatchResult()?.readyWhatsAppCount || 0 }}
+              </div>
+              <div class="text-[10px] text-blue-800 font-medium mt-0.5">WhatsApp Listos</div>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-center">
+              <div class="text-lg font-bold text-slate-700 font-mono">{{ host().dispatchResult()?.totalEmployees || 0 }}</div>
+              <div class="text-[10px] text-slate-600 font-medium mt-0.5">Total Procesados</div>
+            </div>
+          </div>
+
+          <!-- Detalle por Trabajador -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="max-h-64 overflow-y-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead
+                  class="bg-slate-50 text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3">Colaborador</th>
+                    <th class="py-2 px-2 text-center">Correo</th>
+                    <th class="py-2 px-2 text-right">WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (item of host().dispatchResult()?.results; track item.detailId) {
+                  <tr class="hover:bg-slate-50/60">
+                    <td class="py-2 px-3">
+                      <div class="font-normal text-slate-800 text-xs">{{ item.fullName }}</div>
+                      <div class="text-[10px] text-slate-400 font-mono">DNI: {{ item.documentNumber }}</div>
+                    </td>
+                    <td class="py-2 px-2 text-center whitespace-nowrap">
+                      @if (item.emailStatus === 'SENT' || item.emailStatus === 'SIMULATED') {
+                      <span
+                        class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                        ✓ Enviado
+                      </span>
+                      } @else if (item.emailStatus === 'FAILED') {
+                      <span
+                        class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200/80">
+                        Falló
+                      </span>
+                      } @else {
+                      <span
+                        class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-normal bg-slate-100 text-slate-500">
+                        Sin correo
+                      </span>
+                      }
+                    </td>
+                    <td class="py-2 px-2 text-right whitespace-nowrap">
+                      @if (item.whatsappUrl) {
+                      <a [href]="item.whatsappUrl" target="_blank"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-medium transition cursor-pointer">
+                        <span>Abrir</span>
+                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                      </a>
+                      } @else {
+                      <span class="text-[10px] text-slate-400">Sin celular</span>
+                      }
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        }
+
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="px-6 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-slate-400 font-normal">
+          {{ host().filteredPayrollDetails().length }} colaboradores en este periodo
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closeBulkDispatchModal()"
+            class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-normal transition cursor-pointer">
+            Cerrar
+          </button>
+          @if (!host().dispatchResult()) {
+          <button type="button" (click)="host().executeBulkDispatch()"
+            [disabled]="host().isDispatching() || host().filteredPayrollDetails().length === 0"
+            class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+            @if (host().isDispatching()) {
+            <span>Enviando...</span>
+            } @else {
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+            <span>Iniciar Despacho</span>
+            }
+          </button>
+          }
+        </div>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ==================== MODAL: CENTRO DE EXPORTACIONES OFICIALES ==================== -->
+  @if (host().isExportHubModalOpen()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl flex flex-col overflow-hidden max-h-[96vh]">
+
+      <!-- Encabezado del Modal -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+              d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Centro de Exportaciones Oficiales de Planilla</h3>
+            <div class="mt-1 flex items-center">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-normal bg-blue-50 text-blue-700 border border-blue-200/60 font-mono">
+                Periodo {{ host().selectedPayrollPeriod()?.periodCode || host().selectedPeriodCode() }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeExportHubModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido: Grid de Exportaciones (Optimizado sin scroll) -->
+      <div class="p-3.5 space-y-2.5 text-xs text-slate-600">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+
+          <!-- 1. PDT PLAME Remuneraciones -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-blue-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-blue-50 text-blue-700 border border-blue-200/70">SUNAT
+                  PDT 0601</span>
+                <span class="text-[9px] font-mono text-slate-400">Extensión .rem</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">Remuneraciones (PLAME)</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Estructura mensual consolidada (1ª y 2ª Q.): devengados y pagados (Básico, H. Extras, ONP, AFP, 5ta y
+                EsSalud 0804).
+              </p>
+            </div>
+            <button type="button" (click)="host().exportPlameRemFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar Archivo .rem</span>
+            </button>
+          </div>
+
+          <!-- 2. PDT PLAME Jornada Laboral -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-blue-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-blue-50 text-blue-700 border border-blue-200/70">SUNAT
+                  PDT 0601</span>
+                <span class="text-[9px] font-mono text-slate-400">Extensión .jor</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">Jornada Laboral (PLAME)</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Jornada mensual consolidada (1ª y 2ª Q.): días trabajados (30 días), horas ordinarias (240 hrs) y
+                sobretiempo.
+              </p>
+            </div>
+            <button type="button" (click)="host().exportPlameJorFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar Archivo .jor</span>
+            </button>
+          </div>
+
+          <!-- 3. AFPnet SBS -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-indigo-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200/70">Asociación
+                  de AFP</span>
+                <span class="text-[9px] font-mono text-slate-400">Extensión .txt</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">Aportes Previsionales AFPnet</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Carga masiva para portal AFPnet (Integra, Prima, Profuturo, Habitat) con CUSPP y remuneraciones.
+              </p>
+            </div>
+            <button type="button" (click)="host().exportAfpnetFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar Archivo AFPnet</span>
+            </button>
+          </div>
+
+          <!-- 4. Telecrédito BCP -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-amber-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-amber-50 text-amber-800 border border-amber-200/70">Banco
+                  BCP</span>
+                <span class="text-[9px] font-mono text-slate-400">Telecrédito Web</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">Telecrédito BCP Haberes</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Archivo estructurado de abono masivo de haberes BCP y transferencias interbancarias CCI.
+              </p>
+            </div>
+            <button type="button" (click)="host().exportTelecreditoBcpFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-amber-50 text-amber-800 border border-slate-200 hover:border-amber-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar Telecrédito BCP</span>
+            </button>
+          </div>
+
+          <!-- 5. BBVA Net Cash -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-cyan-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-cyan-50 text-cyan-800 border border-cyan-200/70">Banco
+                  BBVA</span>
+                <span class="text-[9px] font-mono text-slate-400">Net Cash</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">BBVA Net Cash Nómina</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Dispersión de sueldos y liquidaciones a cuentas corrientes, de ahorros y CCI del BBVA.
+              </p>
+            </div>
+            <button type="button" (click)="host().exportBbvaNetCashFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-cyan-50 text-cyan-800 border border-slate-200 hover:border-cyan-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar BBVA Net Cash</span>
+            </button>
+          </div>
+
+          <!-- 6. Excel Oficial D.S. 001-98-TR -->
+          <div
+            class="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-300 transition flex flex-col justify-between gap-2 shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/70">Libro
+                  Oficial</span>
+                <span class="text-[9px] font-mono text-slate-400">Excel .xlsx</span>
+              </div>
+              <h4 class="font-medium text-slate-800 text-xs">Planilla Consolidada Legal</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Libro de planillas con cuentas de haberes, CCI, desglose de aportes patronales y netos.
+              </p>
+            </div>
+            <button type="button" (click)="host().exportPayrollExcelFile()"
+              class="w-full py-1 px-2.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-300 rounded-lg text-[11px] font-normal transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Descargar Excel Oficial</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="px-5 py-2.5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between shrink-0">
+        <span class="text-[10px] text-slate-400 font-normal">
+          {{ host().filteredPayrollDetails().length }} colaboradores procesados en este periodo
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closeExportHubModal()"
+            class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-normal transition cursor-pointer">
+            Cerrar
+          </button>
+          <button type="button" (click)="host().exportAllPayrollFiles()"
+            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Descargar Paquete Completo (6 Archivos)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  }
+
+
+  <!-- ================= MODAL: REGISTRAR / CALCULAR VACACIONES (D. LEG. 713) ================= -->
+  @if (host().isVacationModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800">Registrar y Calcular Vacaciones</h3>
+            <p class="text-[11px] text-slate-400">Goce físico remunerado o compra de vacaciones (D. Leg. 713)</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeVacationModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Colaborador *</label>
+          <div class="relative">
+            <select [ngModel]="host().vacEmployeeId()" (ngModelChange)="host().vacEmployeeId.set($event)"
+              class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+              @for (k of host().vacationKardex(); track k.employeeId) {
+              <option [value]="k.employeeId">{{ k.fullName }} (Saldo: {{ k.availableDays }}d • Truncas: {{ k.truncatedAccruedDays }}d)</option>
+              }
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Modalidad *</label>
+            <div class="relative">
+              <select [ngModel]="host().vacGrantType()" (ngModelChange)="host().vacGrantType.set($event)"
+                class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+                <option value="GOCE_FISICO">Goce Físico (Descanso)</option>
+                <option value="VENTA_VACACIONES">Compra de Vacaciones</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Días a Computar *</label>
+            <input type="number" min="1" max="30" [ngModel]="host().vacDaysCount()" (ngModelChange)="host().vacDaysCount.set(+$event)"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Fecha Inicio *</label>
+            <input type="date" [ngModel]="host().vacStartDate()"
+              (ngModelChange)="host().vacStartDate.set($event); host().onVacationDateRangeChange()"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Fecha Término *</label>
+            <input type="date" [ngModel]="host().vacEndDate()"
+              (ngModelChange)="host().vacEndDate.set($event); host().onVacationDateRangeChange()"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        @if (host().getSelectedVacationKardex(); as selK) {
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-600">Remuneración vacacional bruta ({{ host().vacDaysCount() }}d × S/ {{ selK.dailyRate |
+              number:'1.2-2' }})</span>
+            <span class="font-mono font-semibold text-slate-800">S/ {{ (selK.dailyRate * (host().vacDaysCount() || 0)) |
+              number:'1.2-2' }}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-600">Retención {{ selK.pensionSystem }} ({{ (selK.pensionRate * 100) |
+              number:'1.2-2' }}%)</span>
+            <span class="font-mono text-rose-600">-S/ {{ (selK.dailyRate * (host().vacDaysCount() || 0) * selK.pensionRate) |
+              number:'1.2-2' }}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-indigo-200/60 font-semibold">
+            <span class="text-indigo-800">Neto a Pagar al Colaborador</span>
+            <span class="font-mono text-emerald-700">S/ {{ (selK.dailyRate * (host().vacDaysCount() || 0) * (1 -
+              selK.pensionRate)) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+        }
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Observaciones (Opcional)</label>
+          <input type="text" [ngModel]="host().vacNotes()" (ngModelChange)="host().vacNotes.set($event)"
+            placeholder="Ej. Periodo vacacional 2025-2026"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" (click)="host().closeVacationModal()"
+          class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 text-xs font-medium transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().submitVacationGrant()" [disabled]="host().isSavingVacation()"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-medium transition shadow-xs cursor-pointer">
+          {{ host().isSavingVacation() ? 'Guardando...' : 'Guardar y Recalcular Saldo' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+
+  <!-- ========================================== -->
+  @if (host().isSettlementModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade">
+    <div
+      class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden animate-scale-in">
+
+      <!-- Encabezado del Modal -->
+      <div class="px-5 py-2.5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/70">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-normal text-slate-700 text-xs tracking-tight">Hoja de Liquidación de Beneficios Sociales
+              </h3>
+              <span
+                class="px-1.5 py-0.2 rounded text-[9px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Finiquito Oficial D. Leg. 728 / 1086
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5 font-normal">
+              {{ host().currentSettlement()?.employee?.fullName }} &bull; {{ host().currentSettlement()?.employee?.documentType ===
+              '01' ? 'DNI' : 'C.E.' }}: {{ host().currentSettlement()?.employee?.documentNumber }} &bull; Cese: {{ host().formatDateDMY(host().currentSettlement()?.terminationDate) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closeSettlementModal()"
+            class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo Desplazable -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-2.5 text-[11px]">
+
+        @if (host().isLoadingSettlement()) {
+        <div class="py-12 flex flex-col items-center justify-center gap-2.5 text-slate-400 font-normal">
+          <svg class="animate-spin w-7 h-7 text-blue-600" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span class="text-xs">Calculando y estructurando liquidación legal conforme a ley...</span>
+        </div>
+        } @else if (host().currentSettlement()) {
+
+        <!-- Tarjetas de Resumen Principal -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="p-2 bg-slate-50/80 rounded-lg border border-slate-200/80">
+            <span class="text-[9px] uppercase font-normal text-slate-400 block tracking-wider">Tiempo de
+              Servicios</span>
+            <span class="text-[11px] font-normal text-slate-700 block mt-0.5">{{ host().currentSettlement()?.servicePeriod?.formatted }}</span>
+            <span class="text-[9px] text-slate-400 block mt-0.5 font-mono">{{ host().formatDateDMY(host().currentSettlement()?.servicePeriod?.hireDate) }} al {{ host().formatDateDMY(host().currentSettlement()?.servicePeriod?.terminationDate) }}</span>
+          </div>
+
+          <div class="p-2 bg-slate-50/80 rounded-lg border border-slate-200/80">
+            <span class="text-[9px] uppercase font-normal text-slate-400 block tracking-wider">Base Computable
+              CTS</span>
+            <span class="text-[11px] font-normal text-slate-700 block mt-0.5">S/ {{ host().currentSettlement()?.remuneration?.computableForCts | number:'1.2-2' }}</span>
+            <span class="text-[9px] text-slate-400 block mt-0.5">Básico S/ {{ host().currentSettlement()?.remuneration?.basicSalary | number:'1.2-2' }} + 1/6 Grat.</span>
+          </div>
+
+          <div class="p-2 bg-rose-50/60 rounded-lg border border-rose-200/80">
+            <span class="text-[9px] uppercase font-normal text-rose-500 block tracking-wider">Total Retenciones /
+              Descuentos</span>
+            <span class="text-[11px] font-normal text-rose-600 block mt-0.5">- S/ {{ host().currentSettlement()?.summary?.totalDeductions | number:'1.2-2' }}</span>
+            <span class="text-[9px] text-rose-400 block mt-0.5">Pensión {{ host().currentSettlement()?.employee?.pensionSystem }}</span>
+          </div>
+
+          <div class="p-2 bg-emerald-50/70 rounded-lg border border-emerald-200/80">
+            <span class="text-[9px] uppercase font-normal text-emerald-700 block tracking-wider">Importe Neto a
+              Liquidar</span>
+            <span class="text-xs font-medium text-emerald-700 block mt-0.5">S/ {{ host().currentSettlement()?.summary?.netToPay
+              | number:'1.2-2' }}</span>
+            <span class="text-[9px] text-emerald-600/80 font-normal block mt-0.5">Monto Líquido a Pagar</span>
+          </div>
+        </div>
+
+        <!-- Tabla Detallada de Conceptos Legales -->
+        <div class="border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs">
+          <div
+            class="px-3.5 py-1.5 bg-slate-50 border-b border-slate-200 font-normal text-slate-600 text-[11px] flex items-center justify-between">
+            <span>Desglose Legal de Beneficios Sociales Truncos</span>
+            <span class="text-[10px] font-normal text-slate-400">Motivo: {{ host().currentSettlement()?.terminationReason }}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-slate-50 text-slate-500 font-normal text-[10px] uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-1.5 font-normal">Concepto</th>
+                  <th class="px-3 py-1.5 text-center font-normal whitespace-nowrap">Periodo Computado</th>
+                  <th class="px-3 py-1.5 text-center font-normal whitespace-nowrap">Tiempo Computable</th>
+                  <th class="px-3 py-1.5 text-right font-normal whitespace-nowrap">Bruto (S/)</th>
+                  <th class="px-3 py-1.5 text-right font-normal whitespace-nowrap">Descuentos (S/)</th>
+                  <th class="px-3.5 py-1.5 text-right font-normal whitespace-nowrap">Neto a Pagar (S/)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+
+                <!-- 1. CTS TRUNCA -->
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5 font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    Compensación por Tiempo de Servicios (CTS Trunca)
+                  </td>
+                  <td class="px-3 py-1.5 text-center text-slate-500 font-mono text-[10px] whitespace-nowrap">
+                    {{ host().formatDateDMY(host().currentSettlement()?.cts?.periodStart) }} al {{ host().formatDateDMY(host().currentSettlement()?.cts?.periodEnd) }}
+                  </td>
+                  <td class="px-3 py-1.5 text-center font-normal text-slate-600 text-[10px] whitespace-nowrap">
+                    {{ host().currentSettlement()?.cts?.months }} m. y {{ host().currentSettlement()?.cts?.days }} d.
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-600 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.cts?.grossAmount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-400 text-[11px] whitespace-nowrap">
+                    S/ 0.00
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.cts?.netAmount | number:'1.2-2' }}
+                  </td>
+                </tr>
+
+                <!-- 2. GRATIFICACIÓN TRUNCA -->
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5 font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    Gratificación Legal Trunca
+                  </td>
+                  <td class="px-3 py-1.5 text-center text-slate-500 font-mono text-[10px] whitespace-nowrap">
+                    {{ host().formatDateDMY(host().currentSettlement()?.gratification?.periodStart) }} al {{ host().formatDateDMY(host().currentSettlement()?.gratification?.periodEnd) }}
+                  </td>
+                  <td class="px-3 py-1.5 text-center font-normal text-slate-600 text-[10px] whitespace-nowrap">
+                    {{ host().currentSettlement()?.gratification?.months }} mes(es)
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-600 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.gratification?.grossAmount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-400 text-[11px] whitespace-nowrap">
+                    S/ 0.00
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.gratification?.netAmount | number:'1.2-2' }}
+                  </td>
+                </tr>
+
+                <!-- 3. BONO EXTRAORDINARIO -->
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5 font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    Bonificación Extraordinaria (Ley Nº 30334)
+                  </td>
+                  <td class="px-3 py-1.5 text-center text-slate-500 font-mono text-[10px] whitespace-nowrap">
+                    Semestre Activo
+                  </td>
+                  <td class="px-3 py-1.5 text-center font-normal text-slate-600 text-[10px] whitespace-nowrap">
+                    {{ host().currentSettlement()?.gratification?.months }} mes(es)
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-600 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.gratification?.extraordinaryBonusAmount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-400 text-[11px] whitespace-nowrap">
+                    S/ 0.00
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.gratification?.extraordinaryBonusAmount | number:'1.2-2' }}
+                  </td>
+                </tr>
+
+                <!-- 4. VACACIONES TRUNCAS -->
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5 font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    Vacaciones Truncas
+                  </td>
+                  <td class="px-3 py-1.5 text-center text-slate-500 font-mono text-[10px] whitespace-nowrap">
+                    {{ host().formatDateDMY(host().currentSettlement()?.vacations?.periodStart) }} al {{ host().formatDateDMY(host().currentSettlement()?.vacations?.periodEnd) }}
+                  </td>
+                  <td class="px-3 py-1.5 text-center font-normal text-slate-600 text-[10px] whitespace-nowrap">
+                    {{ host().currentSettlement()?.vacations?.months }} m. y {{ host().currentSettlement()?.vacations?.days }} d.
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-600 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.vacations?.grossAmount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-rose-600 text-[11px] whitespace-nowrap">
+                    - S/ {{ host().currentSettlement()?.vacations?.pensionDeduction | number:'1.2-2' }} ({{ ((host().currentSettlement()?.vacations?.pensionRate || 0.13) < 1 ?
+                      (host().currentSettlement()?.vacations?.pensionRate || 0.13) * 100 :
+                      host().currentSettlement()?.vacations?.pensionRate) | number:'1.0-2' }}%) </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.vacations?.netAmount | number:'1.2-2' }}
+                  </td>
+                </tr>
+
+                <!-- 5. DIAS LABORADOS PENDIENTES (SI APLICA) -->
+                @if ((host().currentSettlement()?.pendingSalary?.daysWorked || 0) > 0) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5 font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    Remuneración Pendiente de Días Laborados
+                  </td>
+                  <td class="px-3 py-1.5 text-center text-slate-500 text-[10px] whitespace-nowrap">
+                    Mes de Cese
+                  </td>
+                  <td class="px-3 py-1.5 text-center font-normal text-slate-600 text-[10px] whitespace-nowrap">
+                    {{ host().currentSettlement()?.pendingSalary?.daysWorked }} día(s)
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-slate-600 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.pendingSalary?.grossAmount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-rose-600 text-[11px] whitespace-nowrap">
+                    - S/ {{ host().currentSettlement()?.pendingSalary?.pensionDeduction | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-slate-700 text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.pendingSalary?.netAmount | number:'1.2-2' }}
+                  </td>
+                </tr>
+                }
+
+                <!-- 6. OTROS DESCUENTOS (SI APLICA) -->
+                @if ((host().currentSettlement()?.otherDeductions?.[0]?.amount || 0) > 0) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3.5 py-1.5" colspan="4">
+                    <span class="font-normal text-slate-700 block text-[11px]">{{ host().currentSettlement()?.otherDeductions?.[0]?.concept || 'Otros Descuentos / Retenciones Autorizadas' }}</span>
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-normal text-rose-600 text-[11px] whitespace-nowrap">
+                    - S/ {{ host().currentSettlement()?.otherDeductions?.[0]?.amount | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right font-normal text-rose-600 text-[11px] whitespace-nowrap">
+                    - S/ {{ host().currentSettlement()?.otherDeductions?.[0]?.amount | number:'1.2-2' }}
+                  </td>
+                </tr>
+                }
+
+              </tbody>
+              <tfoot class="bg-slate-50 border-t border-slate-200 font-normal">
+                <tr>
+                  <td colspan="3" class="px-3.5 py-1.5 text-right text-slate-500 uppercase text-[10px] font-normal">
+                    TOTALES FINALES DE LIQUIDACIÓN:
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-slate-600 font-normal text-[11px] whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.summary?.totalGross | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3 py-1.5 text-right text-rose-600 font-normal text-[11px] whitespace-nowrap">
+                    - S/ {{ host().currentSettlement()?.summary?.totalDeductions | number:'1.2-2' }}
+                  </td>
+                  <td class="px-3.5 py-1.5 text-right text-emerald-700 text-xs font-medium whitespace-nowrap">
+                    S/ {{ host().currentSettlement()?.summary?.netToPay | number:'1.2-2' }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ajustes Rápidos de Liquidación -->
+        <div class="p-2.5 bg-slate-50/90 rounded-lg border border-slate-200">
+          <div class="font-normal text-slate-600 text-[11px] mb-1.5">Ajustes Adicionales de Finiquito</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div>
+              <label class="block text-slate-500 text-[10px] font-normal mb-1">Días Laborados Pendientes Mes
+                Cese</label>
+              <input type="number" min="0" max="30" [ngModel]="host().settlementPendingDays()" (ngModelChange)="host().settlementPendingDays.set($event)"
+                class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-md text-[11px] font-normal text-slate-700 outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[10px] font-normal mb-1">Otros Descuentos / Retenciones
+                (S/)</label>
+              <input type="number" min="0" step="0.5" [ngModel]="host().settlementOtherDeductions()" (ngModelChange)="host().settlementOtherDeductions.set($event)"
+                class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-md text-[11px] font-normal text-slate-700 outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <button type="button" (click)="host().recalculateCurrentSettlement()" [disabled]="host().isLoadingSettlement()"
+                class="w-full py-1 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white rounded-md text-[11px] font-normal transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Recalcular y Guardar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cuadro de Monto en Letras -->
+        <div
+          class="p-1.5 px-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-600 text-[10px] italic font-normal">
+          <span class="font-normal text-slate-500 not-italic">SON:</span> {{ host().currentSettlement()?.summary?.netToPayWords }}
+        </div>
+
+        }
+
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+        <span class="text-[10px] text-slate-400 font-normal">
+          Documento emitido con validez legal según D. Leg. 650, Ley 27735 y D. Leg. 713.
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closeSettlementModal()"
+            class="px-3.5 py-1 bg-white hover:bg-slate-100 text-slate-600 font-normal rounded-lg text-[11px] border border-slate-200 transition cursor-pointer">
+            Cerrar
+          </button>
+          <button type="button" (click)="host().printSettlement()" [disabled]="host().isLoadingSettlement() || !host().currentSettlement()"
+            class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-normal rounded-lg text-[11px] transition cursor-pointer shadow-xs flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Imprimir Hoja de Liquidación (PDF)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  }
+
+
+  <!-- ==================== MODAL: CATÁLOGO OFICIAL SUNAT TABLA 22 (PDT PLAME) ==================== -->
+  @if (host().isSunatCatalogueModalOpen()) {
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl flex flex-col overflow-hidden max-h-[92vh]">
+
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 shadow-2xs">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="mb-1">
+              <span
+                class="inline-block px-2 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-800 border border-amber-200">
+                R.S. N° 019-2011/SUNAT
+              </span>
+            </div>
+            <h3 class="text-sm font-medium text-slate-800 leading-tight">Catálogo Oficial de Conceptos SUNAT (Tabla
+              22 - PDT PLAME)</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              Nomenclatura oficial de Ingresos, Descuentos y Aportaciones para la Planilla Electrónica y boletas de pago
+            </p>
+          </div>
+        </div>
+        <button (click)="host().closeSunatCatalogueModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="p-4 border-b border-slate-100 bg-slate-50/70 space-y-2.5 shrink-0">
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <div class="relative flex-1 w-full">
+            <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" placeholder="Buscar por código (ej. 0105, 0909, 0701) o descripción oficial..."
+              [ngModel]="host().sunatCatalogueSearch()" (ngModelChange)="host().sunatCatalogueSearch.set($event)"
+              class="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none" />
+          </div>
+
+          <!-- Category Pills -->
+          <div class="flex items-center gap-1 overflow-x-auto w-full sm:w-auto shrink-0">
+            <button type="button" (click)="host().sunatCatalogueCategoryFilter.set('TODOS')"
+              class="px-2.5 py-1 text-xs rounded-lg font-normal transition cursor-pointer"
+              [class.bg-amber-600]="host().sunatCatalogueCategoryFilter() === 'TODOS'"
+              [class.text-white]="host().sunatCatalogueCategoryFilter() === 'TODOS'"
+              [class.bg-white]="host().sunatCatalogueCategoryFilter() !== 'TODOS'"
+              [class.text-slate-600]="host().sunatCatalogueCategoryFilter() !== 'TODOS'"
+              [class.border]="host().sunatCatalogueCategoryFilter() !== 'TODOS'"
+              [class.border-slate-200]="host().sunatCatalogueCategoryFilter() !== 'TODOS'">
+              Todos ({{ host().sunatTabla22.length }})
+            </button>
+            <button type="button" (click)="host().sunatCatalogueCategoryFilter.set('INGRESO')"
+              class="px-2.5 py-1 text-xs rounded-lg font-normal transition cursor-pointer"
+              [class.bg-emerald-600]="host().sunatCatalogueCategoryFilter() === 'INGRESO'"
+              [class.text-white]="host().sunatCatalogueCategoryFilter() === 'INGRESO'"
+              [class.bg-white]="host().sunatCatalogueCategoryFilter() !== 'INGRESO'"
+              [class.text-slate-600]="host().sunatCatalogueCategoryFilter() !== 'INGRESO'"
+              [class.border]="host().sunatCatalogueCategoryFilter() !== 'INGRESO'"
+              [class.border-slate-200]="host().sunatCatalogueCategoryFilter() !== 'INGRESO'">
+              Ingresos
+            </button>
+            <button type="button" (click)="host().sunatCatalogueCategoryFilter.set('DESCUENTO')"
+              class="px-2.5 py-1 text-xs rounded-lg font-normal transition cursor-pointer"
+              [class.bg-rose-600]="host().sunatCatalogueCategoryFilter() === 'DESCUENTO'"
+              [class.text-white]="host().sunatCatalogueCategoryFilter() === 'DESCUENTO'"
+              [class.bg-white]="host().sunatCatalogueCategoryFilter() !== 'DESCUENTO'"
+              [class.text-slate-600]="host().sunatCatalogueCategoryFilter() !== 'DESCUENTO'"
+              [class.border]="host().sunatCatalogueCategoryFilter() !== 'DESCUENTO'"
+              [class.border-slate-200]="host().sunatCatalogueCategoryFilter() !== 'DESCUENTO'">
+              Descuentos
+            </button>
+            <button type="button" (click)="host().sunatCatalogueCategoryFilter.set('APORTE_TRABAJADOR')"
+              class="px-2.5 py-1 text-xs rounded-lg font-normal transition cursor-pointer"
+              [class.bg-blue-600]="host().sunatCatalogueCategoryFilter() === 'APORTE_TRABAJADOR'"
+              [class.text-white]="host().sunatCatalogueCategoryFilter() === 'APORTE_TRABAJADOR'"
+              [class.bg-white]="host().sunatCatalogueCategoryFilter() !== 'APORTE_TRABAJADOR'"
+              [class.text-slate-600]="host().sunatCatalogueCategoryFilter() !== 'APORTE_TRABAJADOR'"
+              [class.border]="host().sunatCatalogueCategoryFilter() !== 'APORTE_TRABAJADOR'"
+              [class.border-slate-200]="host().sunatCatalogueCategoryFilter() !== 'APORTE_TRABAJADOR'">
+              Aportes Trab.
+            </button>
+            <button type="button" (click)="host().sunatCatalogueCategoryFilter.set('APORTE_EMPLEADOR')"
+              class="px-2.5 py-1 text-xs rounded-lg font-normal transition cursor-pointer"
+              [class.bg-indigo-600]="host().sunatCatalogueCategoryFilter() === 'APORTE_EMPLEADOR'"
+              [class.text-white]="host().sunatCatalogueCategoryFilter() === 'APORTE_EMPLEADOR'"
+              [class.bg-white]="host().sunatCatalogueCategoryFilter() !== 'APORTE_EMPLEADOR'"
+              [class.text-slate-600]="host().sunatCatalogueCategoryFilter() !== 'APORTE_EMPLEADOR'"
+              [class.border]="host().sunatCatalogueCategoryFilter() !== 'APORTE_EMPLEADOR'"
+              [class.border-slate-200]="host().sunatCatalogueCategoryFilter() !== 'APORTE_EMPLEADOR'">
+              Patronal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table List -->
+      <div class="overflow-y-auto p-4 max-h-[60vh]">
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-500 uppercase tracking-wider font-medium">
+                <th class="py-2 px-3 w-16 text-center">CÓDIGO</th>
+                <th class="py-2 px-3">DESCRIPCIÓN OFICIAL SUNAT</th>
+                <th class="py-2 px-3 w-32 text-center">CATEGORÍA</th>
+                <th class="py-2 px-3 w-44 text-center">AFECTACIÓN LEGAL</th>
+                <th class="py-2 px-3 w-24 text-center">ACCIÓN</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (item of host().filteredSunatCatalogue(); track item.code) {
+              <tr class="hover:bg-amber-50/30 transition">
+                <td class="py-2 px-3 text-center align-middle">
+                  <span
+                    class="font-mono text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                    {{ item.code }}
+                  </span>
+                </td>
+                <td class="py-2 px-3 align-middle max-w-[380px]">
+                  <div class="font-medium text-slate-800 text-[11px] truncate" [title]="item.name">{{ item.name }}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5 truncate font-normal" [title]="item.description">{{ item.description }}</div>
+                </td>
+                <td class="py-2 px-3 text-center align-middle">
+                  @if (item.category === 'INGRESO') {
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Ingreso
+                  </span>
+                  } @else if (item.category === 'DESCUENTO') {
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-full text-[10px] font-normal bg-rose-50 text-rose-700 border border-rose-200">
+                    Descuento
+                  </span>
+                  } @else if (item.category === 'APORTE_TRABAJADOR') {
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-full text-[10px] font-normal bg-blue-50 text-blue-700 border border-blue-200">
+                    Aporte Trab.
+                  </span>
+                  } @else {
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-full text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Patronal
+                  </span>
+                  }
+                </td>
+                <td class="py-2.5 px-3 text-center align-top">
+                  <div class="flex items-center justify-center gap-1 flex-wrap">
+                    <span class="text-[9px] px-1.5 py-0.5 rounded border font-mono font-normal"
+                      [class.bg-emerald-50]="item.affectsEssalud" [class.text-emerald-700]="item.affectsEssalud"
+                      [class.border-emerald-200]="item.affectsEssalud" [class.bg-slate-100]="!item.affectsEssalud"
+                      [class.text-slate-400]="!item.affectsEssalud" [class.border-slate-200]="!item.affectsEssalud">
+                      EsSalud
+                    </span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded border font-mono font-normal"
+                      [class.bg-blue-50]="item.affectsPension" [class.text-blue-700]="item.affectsPension"
+                      [class.border-blue-200]="item.affectsPension" [class.bg-slate-100]="!item.affectsPension"
+                      [class.text-slate-400]="!item.affectsPension" [class.border-slate-200]="!item.affectsPension">
+                      Pensión
+                    </span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded border font-mono font-normal"
+                      [class.bg-amber-50]="item.affectsRenta5ta" [class.text-amber-700]="item.affectsRenta5ta"
+                      [class.border-amber-200]="item.affectsRenta5ta" [class.bg-slate-100]="!item.affectsRenta5ta"
+                      [class.text-slate-400]="!item.affectsRenta5ta" [class.border-slate-200]="!item.affectsRenta5ta">
+                      5ta Cat.
+                    </span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-center align-top">
+                  <button type="button" (click)="host().copySunatCode(item.code)"
+                    class="px-2 py-1 text-[11px] font-normal rounded-lg border transition cursor-pointer"
+                    [class.bg-emerald-50]="host().copiedSunatCode() === item.code"
+                    [class.text-emerald-700]="host().copiedSunatCode() === item.code"
+                    [class.border-emerald-200]="host().copiedSunatCode() === item.code"
+                    [class.bg-white]="host().copiedSunatCode() !== item.code"
+                    [class.text-slate-700]="host().copiedSunatCode() !== item.code"
+                    [class.border-slate-200]="host().copiedSunatCode() !== item.code"
+                    [class.hover:bg-slate-50]="host().copiedSunatCode() !== item.code">
+                    {{ host().copiedSunatCode() === item.code ? '✓ Copiado' : 'Copiar' }}
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="px-6 py-3 border-t border-slate-100 bg-white flex items-center justify-between shrink-0 text-xs text-slate-500">
+        <span>Mostrando {{ host().filteredSunatCatalogue().length }} de {{ host().sunatTabla22.length }} conceptos oficiales</span>
+        <button type="button" (click)="host().closeSunatCatalogueModal()"
+          class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-normal transition cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ==================== MODAL: VALIDACIÓN DE CUENTAS BANCARIAS PENDIENTES ==================== -->
+  @if (host().blockingBankModal(); as modal) {
+  <div (click)="host().closeBlockingBankModal()"
+    class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div (click)="$event.stopPropagation()"
+      class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
+        <div class="flex items-start gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01M10.29 3.86l-7.1 12.26A2 2 0 004.92 19h14.16a2 2 0 001.73-2.88l-7.1-12.26a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">{{ modal.title }}</h3>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">{{ modal.subtitle }}</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeBlockingBankModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabla Limpia -->
+      <div class="flex-1 overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead
+            class="sticky top-0 bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500 z-10">
+            <tr>
+              <th class="py-2.5 px-5 w-28">Documento</th>
+              <th class="py-2.5 px-3">Colaborador</th>
+              <th class="py-2.5 px-4 text-right whitespace-nowrap">{{ modal.amountHeader }}</th>
+              <th class="py-2.5 px-5 text-right w-28">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (item of modal.items; track item.dni + item.fullName) {
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-2.5 px-5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{{ item.dni }}</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">{{ item.fullName }}</td>
+              <td class="py-2.5 px-4 text-right font-mono font-medium text-rose-600 whitespace-nowrap">
+                S/ {{ item.amount | number:'1.2-2' }}
+              </td>
+              <td class="py-2.5 px-5 text-right whitespace-nowrap">
+                @if (item.employeeId) {
+                <button type="button" (click)="host().completeMissingAccountFromModal(item.employeeId)"
+                  class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 font-medium text-[11px] rounded-lg border border-slate-200 shadow-2xs transition cursor-pointer">
+                  Completar
+                </button>
+                } @else {
+                <span class="text-[11px] text-slate-400">Pendiente</span>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div class="text-xs text-slate-500">
+          <span class="font-medium text-slate-700">{{ modal.items.length }}</span> colaborador(es) pendiente(s) &bull;
+          <span class="font-mono font-medium text-slate-800">S/ {{ modal.totalAmount | number:'1.2-2' }}</span>
+        </div>
+        <button type="button" (click)="host().closeBlockingBankModal()"
+          class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs rounded-xl shadow-xs transition cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+  }

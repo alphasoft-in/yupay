@@ -1,0 +1,150 @@
+@import 'sweetalert2/dist/sweetalert2.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Regla Universal de Tipografía: Idéntica a 'Empresas Inquilinas (Tenants)' para todo texto y número */
+*, *::before, *::after {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  font-variant-numeric: normal !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  background-color: #f8fafc;
+  color: #334155;
+  font-weight: 400;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.kiosk-viewport-lock,
+body.kiosk-viewport-lock {
+  overscroll-behavior: none !important;
+  overscroll-behavior-y: none !important;
+  overflow: hidden !important;
+  height: 100% !important;
+  width: 100% !important;
+  position: fixed !important;
+  inset: 0 !important;
+  background-color: #020617 !important;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+.safe-pt {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Garantizar que inputs, botones, tablas y números hereden la misma fuente sin excepciones */
+code, pre, kbd, samp, var, input, button, select, textarea, table, th, td, span, div, p, h1, h2, h3, h4, h5, h6 {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+/* Eliminar flechas/spinners en todos los inputs numéricos (Chrome, Safari, Edge, Opera, Firefox) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+/* SweetAlert2 Theme Integration */
+.swal2-container {
+  z-index: 99999 !important;
+}
+
+.swal2-popup {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  border-radius: 1rem !important;
+  padding: 1.5rem !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.06) !important;
+  text-align: center !important;
+}
+
+.swal2-icon {
+  transform: scale(0.8) !important;
+  margin: 0.25rem auto 0.5rem !important;
+}
+
+.swal2-title {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  text-align: center !important;
+  justify-content: center !important;
+}
+
+.swal2-html-container {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 0.8125rem !important;
+  color: #475569 !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+  margin: 0.75rem 0.75rem 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.swal2-actions {
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+.swal2-actions button {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.75rem !important;
+  border-radius: 0.5rem !important;
+  padding: 0.5rem 1.25rem !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Scrollbar sutil y moderno */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Reglas de Impresión: Evitar capturas del sistema y forzar hoja limpia */
+@media print {
+  body {
+    background: #fff !important;
+  }
+  /* Ocultar botones y elementos flotantes del sistema en caso de Ctrl+P directo */
+  button, .cursor-pointer {
+    display: none !important;
+  }
+}

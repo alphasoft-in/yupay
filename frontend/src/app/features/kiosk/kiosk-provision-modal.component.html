@@ -1,0 +1,275 @@
+  <!-- Modal de Aprovisionamiento y Seguridad de Kiosko Exclusivo (Solo Tablet / Móvil Autorizado) -->
+  @if (host().isKioskProvisionModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 flex flex-col">
+      <!-- Header limpio coherente con el sistema -->
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 mb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Vincular Tablet / Móvil Kiosko</h3>
+            <p class="text-[11px] text-slate-400">Enlace único de vinculación o reconexión directa por dispositivo</p>
+          </div>
+        </div>
+        <button type="button" (click)="host().closeKioskProvisionModal()"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        @if (host().isLoadingKioskProvision()) {
+        <div class="py-6 text-center text-xs text-slate-400">Cargando dispositivos...</div>
+        } @else {
+        <!-- Nuevo dispositivo -->
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre del Dispositivo <span class="text-rose-500">*</span></label>
+              <input type="text" [ngModel]="host().kioskDeviceNameInput()" (ngModelChange)="host().kioskDeviceNameInput.set($event)"
+                placeholder="Ej. Tablet Caja 1"
+                class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Modelo del Equipo <span class="text-rose-500">*</span></label>
+              <input type="text" [ngModel]="host().kioskDeviceModelInput()" (ngModelChange)="host().kioskDeviceModelInput.set($event)"
+                placeholder="Ej. Samsung Tab A9"
+                class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">N° de Serie <span class="text-rose-500">*</span></label>
+              <input type="text" [ngModel]="host().kioskHardwareSerialInput()"
+                (ngModelChange)="host().kioskHardwareSerialInput.set($event)" placeholder="Ej. SN-R52X8042K"
+                class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" (click)="host().generateSingleUseKioskLink()" [disabled]="host().isGeneratingKioskLink()"
+              class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+              {{ host().isGeneratingKioskLink() ? 'Generando...' : 'Generar Enlace Único' }}
+            </button>
+            @if (host().kioskPendingEnrollments().length > 0) {
+            <button type="button" (click)="host().deletePendingKioskEnrollment('ALL')"
+              class="text-[11px] text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+              Limpiar pendientes ({{ host().kioskPendingEnrollments().length }})
+            </button>
+            }
+          </div>
+
+          @if (host().kioskPendingEnrollments().length > 0) {
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200/80 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-medium text-amber-900">
+              Solicitudes pendientes de vinculación ({{ host().kioskPendingEnrollments().length }})
+            </div>
+            <div class="space-y-1 max-h-28 overflow-y-auto pr-0.5">
+              @for (p of host().kioskPendingEnrollments(); track p.nonce) {
+              <div
+                class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-amber-200/70 text-[11px]">
+                <div class="min-w-0">
+                  <span class="font-medium text-slate-800 truncate">{{ p.name }}</span>
+                  @if (p.deviceModel) {
+                  <span class="ml-1.5 text-slate-600">· {{ p.deviceModel }}</span>
+                  }
+                  @if (p.hardwareSerial) {
+                  <span class="ml-1.5 font-mono text-slate-600">· S/N: {{ p.hardwareSerial }}</span>
+                  }
+                  @if (p.shortCode) {
+                  <span class="ml-1.5 font-mono text-blue-600">· {{ p.shortCode }}</span>
+                  }
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  @if (p.shortCode) {
+                  <button type="button" (click)="host().openPendingKioskQr(p)"
+                    class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-medium cursor-pointer transition">
+                    Ver QR
+                  </button>
+                  }
+                  <button type="button" (click)="host().deletePendingKioskEnrollment(p.nonce)"
+                    class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-medium cursor-pointer transition">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+              }
+            </div>
+          </div>
+          }
+
+          @if (host().kioskProvisionUrl()) {
+          <div
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-center gap-3">
+            @if (host().kioskProvisionQrDataUrl()) {
+            <img [src]="host().kioskProvisionQrDataUrl()" alt="Código QR Kiosko"
+              class="w-28 h-28 rounded-lg border border-slate-200 bg-white p-1 shrink-0 shadow-2xs">
+            }
+            <div class="flex-1 min-w-0 w-full space-y-2">
+              @if (host().kioskProvisionLabel()) {
+              <div class="text-[11px] font-medium text-blue-700 truncate">
+                {{ host().kioskProvisionLabel() }}
+              </div>
+              }
+              <input type="text" readonly [value]="host().kioskProvisionUrl()"
+                class="w-full text-[11px] font-mono bg-white border border-blue-200 rounded-lg px-2.5 py-1.5 text-slate-700 select-all outline-none">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a [href]="host().kioskProvisionUrl()"
+                  class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition inline-flex items-center">
+                  Abrir Kiosko en Este Equipo
+                </a>
+                <button type="button" (click)="host().copyKioskProvisionUrl()"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-medium cursor-pointer transition">
+                  Copiar
+                </button>
+                @if (host().kioskProvisionQrDataUrl()) {
+                <a [href]="host().kioskProvisionQrDataUrl()" download="kiosko-piorico-qr.png"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-medium transition">
+                  <span>Descargar QR</span>
+                </a>
+                }
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- Lista de equipos vinculados -->
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-medium text-slate-700">
+              Equipos Vinculados ({{ host().kioskAuthorizedDevices().length }})
+            </div>
+            @if (host().kioskProvisionLastSyncLabel()) {
+            <span class="text-[10px] text-slate-400">Estado en vivo · {{ host().kioskProvisionLastSyncLabel() }}</span>
+            }
+          </div>
+
+          @if (host().kioskAuthorizedDevices().length === 0) {
+          <div
+            class="py-3 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Sin equipos vinculados todavía.
+          </div>
+          } @else {
+          <div class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+            @for (dev of host().kioskAuthorizedDevices(); track dev.deviceId) {
+            <div class="px-3 py-2 rounded-xl border border-slate-200/90 bg-slate-50/70 space-y-2">
+              @if (host().editingKioskDeviceId() === dev.deviceId) {
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" [ngModel]="host().editingKioskDeviceName()"
+                  (ngModelChange)="host().editingKioskDeviceName.set($event)" placeholder="Nombre del dispositivo"
+                  class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:border-blue-500">
+                <input type="text" [ngModel]="host().editingKioskDeviceModel()"
+                  (ngModelChange)="host().editingKioskDeviceModel.set($event)" placeholder="Modelo (ej. Samsung Tab A9)"
+                  class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:border-blue-500">
+                <input type="text" [ngModel]="host().editingKioskDeviceSerial()"
+                  (ngModelChange)="host().editingKioskDeviceSerial.set($event)" placeholder="N° Serie físico"
+                  class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono text-slate-800 outline-none focus:border-blue-500">
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" (click)="host().saveEditKioskDevice(dev)"
+                  class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-medium cursor-pointer">
+                  Guardar
+                </button>
+                <button type="button" (click)="host().cancelEditKioskDevice()"
+                  class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] cursor-pointer">
+                  Cancelar
+                </button>
+              </div>
+              } @else {
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70">
+                      {{ dev.hardwareSerial || dev.id }}
+                    </span>
+                    <span class="text-xs font-medium text-slate-800 truncate">{{ dev.name }}</span>
+                    @if (dev.deviceModel || dev.detectedModel) {
+                    <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80">
+                      {{ dev.deviceModel || dev.detectedModel }}
+                    </span>
+                    }
+                    <button type="button" (click)="host().startEditKioskDevice(dev)" title="Editar nombre, modelo o N° de Serie real"
+                      class="p-0.5 text-slate-400 hover:text-blue-600 cursor-pointer transition">
+                      <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                    {{ dev.platformLabel }} · Últ. señal: {{ host().formatKioskLastSeenLabel(dev) }}@if (!dev.hardwareSerial) { · <span class="text-amber-600 font-medium">Sin N° Serie</span>}@if (!dev.deviceModel && !dev.detectedModel) { · <span class="text-amber-600 font-medium">Sin modelo</span>}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  @if (dev.status === 'ACTIVE') {
+                  @if (dev.isConnected !== false) {
+                  @if (host().isKioskDeviceOnlineNow(dev)) {
+                  <span
+                    [title]="'Terminal activa (' + host().formatKioskLastSeenLabel(dev) + ')'"
+                    class="h-7 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium leading-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>En línea</span>
+                  </span>
+                  } @else {
+                  <button type="button" (click)="host().reconnectKioskDevice(dev)" [disabled]="host().isGeneratingKioskLink()"
+                    [title]="'Buscando dispositivo (' + host().formatKioskLastSeenLabel(dev) + ') · Clic para reintentar búsqueda'"
+                    class="h-7 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>{{ dev.disconnectedAt ? 'Buscando...' : 'Sin señal' }}</span>
+                  </button>
+                  }
+                  <button type="button" (click)="host().disconnectKioskDevice(dev)"
+                    title="Desconectar sesión activa de este equipo sin bloquearlo"
+                    class="h-7 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center whitespace-nowrap">
+                    Desconectar
+                  </button>
+                  } @else {
+                  <button type="button" (click)="host().reconnectKioskDevice(dev)" [disabled]="host().isGeneratingKioskLink()"
+                    title="Buscar y reconectar este dispositivo ya registrado"
+                    class="h-7 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center whitespace-nowrap disabled:opacity-50">
+                    Conectar
+                  </button>
+                  }
+                  <button type="button" (click)="host().toggleKioskDeviceStatus(dev)"
+                    title="Bloquear permanentemente el acceso de este dispositivo al sistema"
+                    class="h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center whitespace-nowrap">
+                    Bloquear
+                  </button>
+                  } @else {
+                  <span
+                    class="h-7 px-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium leading-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Bloqueado</span>
+                  </span>
+                  <button type="button" (click)="host().toggleKioskDeviceStatus(dev)"
+                    class="h-7 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center whitespace-nowrap">
+                    Desbloquear
+                  </button>
+                  <button type="button" (click)="host().removeKioskDevice(dev)"
+                    class="h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-[11px] font-medium leading-none cursor-pointer transition inline-flex items-center justify-center whitespace-nowrap">
+                    Eliminar
+                  </button>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            }
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+  }
+

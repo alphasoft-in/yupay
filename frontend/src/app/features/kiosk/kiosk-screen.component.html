@@ -1,0 +1,429 @@
+  <!-- ==================== PANTALLA DE BLOQUEO / VERIFICACIÓN KIOSKO EXCLUSIVO (/kiosko) ==================== -->
+  @if (host().isKioskStandaloneRoute() && !host().isAttendanceKioskOpen()) {
+  <div class="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex items-center justify-center p-4 safe-pt safe-pb">
+    <div class="max-w-md w-full bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+      @if (host().isKioskVerifying()) {
+      <div
+        class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+        <svg class="w-7 h-7 animate-spin text-amber-400" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-white">Verificando Terminal Kiosko...</h2>
+      <p class="text-xs text-slate-400 mt-1.5">Validando autorización con el servidor de RRHH.</p>
+      } @else {
+      <div
+        class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h2 class="text-lg sm:text-xl font-bold text-white">Terminal Kiosko No Autorizada</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+        {{ host().kioskLockReason() || 'Por host().seguridad, host().el host().Kiosko host().solo host().puede host().abrirse host().e host().instalarse host().desde host().un host().enlace host().oficial
+        host().generado host().por host().RRHH host().o Administracióhost().n.' }}
+      </p>
+      <div
+        class="mt-5 p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-left text-[11px] text-slate-400 space-y-1.5">
+        <div class="font-semibold text-amber-300">¿Cómo habilitar esta tablet de forma segura?</div>
+        <p>1. Pulsa <span class="text-slate-200 font-medium">Ir al Portal Web (Personal / RRHH)</span> e inicia sesión con tu cuenta de administrador.</p>
+        <p>2. Entra a <span class="text-blue-300 font-medium">Asistencia → Vincular Tablet / Móvil → Generar Enlace Único</span> y pulsa <span class="text-emerald-300 font-medium">Abrir Kiosko</span> (la sesión admin se cerrará automáticamente al terminar).</p>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" (click)="host().retryKioskTerminalConnection()"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition cursor-pointer">
+          Reintentar Conexión
+        </button>
+        <a href="/"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+          Ir al Portal Web (Personal / RRHH)
+        </a>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ========================================================================= -->
+  @if (host().isAttendanceKioskOpen()) {
+  <div id="kioskRootContainer" class="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col overflow-y-auto overscroll-none select-none animate-fade">
+
+    <!-- Barra Superior Compacta de Kiosko -->
+    <header
+      class="safe-pt px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 border-b border-slate-800/80 bg-slate-900/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20 shrink-0">
+      <!-- Marca y Título -->
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 flex items-center justify-center text-slate-950 font-black shadow-md shadow-amber-500/20 text-xs sm:text-base shrink-0">
+          PR
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-amber-400 font-bold tracking-wider text-xs sm:text-base truncate uppercase">
+              {{ host().kioskVerifiedTenant()?.tradeName || host().kioskVerifiedTenant()?.businessName || host().currentTenant()?.tradeName
+              || 'PÍO RICO' }}
+            </span>
+            <span
+              class="hidden sm:inline-block text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+              {{ host().kioskVerifiedTenant()?.hardwareSerial || host().kioskVerifiedTenant()?.deviceSerialCode || 'Kiosko' }}
+            </span>
+            @if (host().kioskLiveSummary()) {
+            <span
+              class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full">
+              {{ host().kioskLiveSummary()?.markedTodayCount }}/{{ host().kioskLiveSummary()?.totalActiveEmployees }} hoy
+            </span>
+            }
+          </div>
+          <p class="hidden md:block text-[10px] text-slate-400 tracking-wider uppercase font-medium">
+            {{ host().kioskVerifiedTenant()?.deviceName ? host().kioskVerifiedTenant()?.deviceName +
+            (host().kioskVerifiedTenant()?.hardwareSerial ? ' • S/N: ' + host().kioskVerifiedTenant()?.hardwareSerial : '') :
+            'Marcador Biométrico de Asistencia' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Reloj Digital Central -->
+      <div class="flex items-center gap-3">
+        <div class="flex flex-col items-center">
+          <div
+            class="text-xl sm:text-2xl lg:text-3xl font-mono font-bold text-white tracking-widest leading-none">
+            {{ host().kioskClockTime() }}
+          </div>
+          <div class="text-[10px] text-slate-400 font-medium capitalize mt-0.5 hidden sm:block">
+            {{ host().kioskClockDate() }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles de Estado (Reposo / PWA / Offline / Salir PC) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        @if (!host().kioskWifiOnline()) {
+        <div
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          <span>Offline</span>
+        </div>
+        }
+
+        @if (host().kioskOfflinePendingCount() > 0) {
+        <button type="button" (click)="host().syncOfflineKioskPunches()"
+          class="px-2.5 py-1 rounded-full text-[11px] bg-amber-400 text-slate-950 font-semibold flex items-center gap-1 cursor-pointer shadow-xs">
+          <span>{{ host().kioskOfflinePendingCount() }} pend.</span>
+        </button>
+        }
+
+        @if (host().isKioskStandaloneRoute() && host().kioskInstallPromptEvent()) {
+        <button type="button" (click)="host().installKioskPwa()"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition">
+          <span>Instalar App</span>
+        </button>
+        }
+
+        <button type="button" (click)="host().suspendKioskToStandby()"
+          title="Suspender pantalla sin cerrar la sesión del Kiosko"
+          class="px-2.5 sm:px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 rounded-xl border border-slate-700/80 transition cursor-pointer flex items-center gap-1.5 text-xs font-medium shrink-0">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span>Reposo</span>
+        </button>
+
+        @if (!host().isKioskStandaloneRoute()) {
+        <button type="button" (click)="host().requestKioskExitOrMenu()"
+          class="px-2.5 sm:px-3 py-1.5 bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 rounded-xl border border-slate-700/80 hover:border-rose-500/40 transition cursor-pointer flex items-center gap-1.5 text-xs font-medium shadow-xs">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Salir</span>
+        </button>
+        }
+      </div>
+    </header>
+
+    <!-- Overlay Modo Suspendido / Reposo por Inactividad (Reactiva con 1 toque sin pedir contraseña ni nuevo token) -->
+    @if (host().kioskSuspended()) {
+    <div (click)="host().wakeKioskFromStandby()"
+      class="fixed inset-0 z-40 bg-slate-950/98 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none animate-fade">
+      <div
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Sesión Activa · {{ host().kioskVerifiedTenant()?.deviceSerialCode || 'Kiosko' }} {{ host().kioskVerifiedTenant()?.deviceName ? '· ' + host().kioskVerifiedTenant()?.deviceName : '' }}</span>
+      </div>
+
+      <div class="text-5xl sm:text-7xl font-mono font-bold text-white tracking-widest leading-none">
+        {{ host().kioskClockTime() }}
+      </div>
+      <div class="text-sm sm:text-base text-slate-400 capitalize mt-2">
+        {{ host().kioskClockDate() }}
+      </div>
+
+      <div class="mt-8 px-6 py-4 rounded-2xl bg-slate-900/90 border border-amber-500/30 shadow-xl max-w-sm w-full">
+        <div class="text-amber-400 font-semibold text-sm">Kiosko en Reposo por Inactividad</div>
+        <p class="text-xs text-slate-300 mt-1">Toca cualquier parte de la pantalla para activar la cámara y marcar tu
+          asistencia (sin contraseña).</p>
+      </div>
+
+      @if (host().upcomingEmployeeBirthdays().length > 0) {
+      <div
+        class="mt-5 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-amber-500/15 border border-amber-400/35 shadow-lg max-w-md w-full backdrop-blur-sm">
+        <div class="flex items-center justify-center gap-2 text-xs font-semibold text-amber-300 mb-2">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 12 20 22 4 22 4 12" />
+            <rect width="20" height="5" x="2" y="7" />
+            <line x1="12" x2="12" y1="22" y2="7" />
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+          </svg>
+          <span>Cumpleaños en Pío Rico</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          @for (b of host().upcomingEmployeeBirthdays(); track b.employee.id) {
+          <div
+            [class]="b.timing === 'TODAY'
+              ? 'inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900/90 border border-rose-400/40 text-xs text-white'
+              : 'inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900/75 border border-amber-400/30 text-xs text-slate-200'">
+            <span
+              [class]="b.timing === 'TODAY'
+                ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-rose-500/25 text-rose-200'
+                : 'px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-amber-500/20 text-amber-200'">
+              {{ b.timing === 'TODAY' ? 'Hoy' : 'Mañana' }} · {{ b.dateLabel }}
+            </span>
+            <span class="font-medium">{{ b.displayName }}</span>
+          </div>
+          }
+        </div>
+      </div>
+      }
+
+      @if (host().kioskLiveSummary()) {
+      <div class="mt-5 text-[11px] text-slate-500 font-mono">
+        {{ host().kioskLiveSummary()?.markedTodayCount }} de {{ host().kioskLiveSummary()?.totalActiveEmployees }} colaboradores
+        marcados hoy
+      </div>
+      }
+    </div>
+    }
+
+    @if (host().isKioskStandaloneRoute() && host().kioskSupervisorUnlocked()) {
+    <div
+      class="bg-slate-900 border-b border-amber-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-amber-300 font-medium">
+        <span>Modo Supervisor Activo ({{ host().kioskOfflinePendingCount() }} pendientes offline)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" (click)="host().syncOfflineKioskPunches()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer transition">
+          Sincronizar Cola
+        </button>
+        <button type="button" (click)="host().unlinkKioskTerminal()"
+          class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium cursor-pointer transition">
+          Desvincular Este Equipo
+        </button>
+        <button type="button" (click)="host().kioskSupervisorUnlocked.set(false)"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
+          Ocultar
+        </button>
+      </div>
+    </div>
+    }
+
+    <!-- Cuerpo Principal del Kiosko (Diseño Ergonómico de 1 sola vista sin scroll) -->
+    <main
+      class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5 safe-pb flex flex-col justify-center">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-center">
+
+        <!-- Columna Izquierda: Visor Biométrico Facial Obligatorio (5 cols en tablet/desktop) -->
+        <div class="md:col-span-5 flex flex-col items-center justify-center">
+          <div
+            class="w-full bg-slate-900/90 rounded-2xl sm:rounded-3xl border border-slate-800/90 p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-3 shadow-xl">
+            @if (host().isKioskCameraActive()) {
+            <div class="relative shrink-0 mx-auto">
+              <video id="kioskCameraVideo" autoplay playsinline muted
+                class="w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-52 lg:h-52 object-cover rounded-full border-3 sm:border-4 border-emerald-400/60 shadow-inner -scale-x-100 mx-auto"></video>
+              <div class="absolute inset-0 rounded-full border border-dashed border-amber-300/60 pointer-events-none">
+              </div>
+            </div>
+            <div class="flex flex-col items-center text-center min-w-0">
+              <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span>Verificación Facial Activa</span>
+              </div>
+              <span class="text-[11px] text-slate-400 mt-1">
+                Enfoque su rostro al centro del círculo e ingrese su documento
+              </span>
+            </div>
+            } @else {
+            <div
+              class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-rose-950/40 border-2 border-dashed border-rose-500/50 flex flex-col items-center justify-center text-rose-400 shrink-0 mx-auto">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="text-center space-y-2">
+              <div class="text-xs sm:text-sm font-semibold text-rose-300">Cámara Obligatoria</div>
+              <p class="text-[11px] text-slate-400">Active los permisos de cámara para validar su identidad facial</p>
+              <button type="button" (click)="host().startKioskCamera()"
+                class="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer">
+                Activar Cámara
+              </button>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Columna Derecha: DNI + Teclado Compacto + Botón de Marcación (7 cols) -->
+        <div class="md:col-span-7 flex flex-col justify-center max-w-md mx-auto w-full">
+
+          <!-- Pantalla Display de DNI / C.E. / Pasaporte -->
+          <div class="mb-2.5 sm:mb-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label
+                class="text-[10px] sm:text-xs uppercase tracking-widest text-slate-400 font-semibold">
+                DNI / C.E. / PASAPORTE
+              </label>
+              <button type="button" (click)="host().toggleKioskAlphaMode()"
+                [class]="host().isKioskAlphaMode()
+                  ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/50 transition cursor-pointer'
+                  : 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800/80 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer'">
+                {{ host().isKioskAlphaMode() ? 'Teclado Numérico' : 'Letras / Pasaporte (A-Z)' }}
+              </button>
+            </div>
+            <div
+              class="relative bg-slate-950 border-2 border-slate-700/80 focus-within:border-amber-400 rounded-2xl p-2.5 sm:p-3 transition shadow-xl flex items-center justify-center min-h-[50px] sm:min-h-[60px]">
+              @if (host().isKioskAlphaMode()) {
+              <input id="kioskAlphaInput" type="text" [value]="host().kioskDocumentInput()" (input)="host().onKioskAlphaInput($event)"
+                maxlength="20" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                placeholder="Ej. PA1234567"
+                class="w-full bg-transparent text-amber-400 placeholder:text-slate-600 font-mono font-bold text-xl sm:text-3xl tracking-widest text-center uppercase outline-none pr-8" />
+              } @else if (host().kioskDocumentInput().length === 0) {
+              <span class="text-slate-600 font-mono text-xl sm:text-3xl tracking-widest text-center">_ _ _ _ _ _ _ _</span>
+              } @else {
+              <span class="text-amber-400 font-mono font-bold text-xl sm:text-3xl tracking-widest text-center">{{ host().kioskDocumentInput() }}</span>
+              }
+              @if (host().kioskDocumentInput().length > 0) {
+              <button type="button" (click)="host().kioskKeypadClear()" aria-label="Borrar Documento"
+                class="absolute right-2.5 p-1.5 text-slate-500 hover:text-white rounded-full hover:bg-slate-800 transition cursor-pointer">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              }
+            </div>
+            <div class="mt-1 text-center text-[11px] font-medium h-4">
+              @if (host().kioskDocumentInput().length > 0 && !host().isKioskDocumentValidFormat()) {
+              <span class="text-amber-400">DNI: 8 dígitos ({{ host().kioskDocumentInput().length }}/8) · C.E./Pasaporte: mínimo 6 caracteres</span>
+              } @else if (host().kioskDocumentInput().length === 8 && !host().isKioskAlphaMode()) {
+              <span class="text-emerald-400">✓ Documento completo (8 dígitos)</span>
+              } @else if (host().isKioskDocumentValidFormat()) {
+              <span class="text-sky-400">✓ C.E. / Pasaporte ({{ host().kioskDocumentInput().length }} caracteres)</span>
+              }
+            </div>
+          </div>
+
+          <!-- Teclado Numérico Táctil 3x4 Compacto para Pantalla Única -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
+            @for (d of ['1','2','3','4','5','6','7','8','9']; track d) {
+            <button type="button" (click)="host().kioskKeypadPress(d)"
+              class="min-h-[48px] sm:min-h-[56px] lg:min-h-[60px] bg-slate-800/85 hover:bg-slate-700 active:bg-amber-500/20 active:border-amber-400/50 active:scale-95 text-white font-mono font-semibold text-xl sm:text-2xl rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md transition flex items-center justify-center cursor-pointer select-none">
+              {{ d }}
+            </button>
+            }
+            <!-- Fila 4: Borrar, 0, Limpiar -->
+            <button type="button" (click)="host().kioskKeypadBackspace()"
+              class="min-h-[48px] sm:min-h-[56px] lg:min-h-[60px] bg-slate-800/50 hover:bg-slate-700/80 active:scale-95 text-slate-300 font-medium text-[11px] sm:text-xs rounded-xl sm:rounded-2xl border border-slate-700/70 shadow-md transition flex flex-col items-center justify-center cursor-pointer gap-0.5 select-none">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+              </svg>
+              <span>Borrar</span>
+            </button>
+            <button type="button" (click)="host().kioskKeypadPress('0')"
+              class="min-h-[48px] sm:min-h-[56px] lg:min-h-[60px] bg-slate-800/85 hover:bg-slate-700 active:bg-amber-500/20 active:border-amber-400/50 active:scale-95 text-white font-mono font-semibold text-xl sm:text-2xl rounded-xl sm:rounded-2xl border border-slate-700/80 shadow-md transition flex items-center justify-center cursor-pointer select-none">
+              0
+            </button>
+            <button type="button" (click)="host().kioskKeypadClear()"
+              class="min-h-[48px] sm:min-h-[56px] lg:min-h-[60px] bg-slate-800/50 hover:bg-rose-950/40 hover:text-rose-300 active:scale-95 text-slate-400 font-medium text-[11px] sm:text-xs rounded-xl sm:rounded-2xl border border-slate-700/70 shadow-md transition flex flex-col items-center justify-center cursor-pointer gap-0.5 select-none">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Limpiar</span>
+            </button>
+          </div>
+
+          <!-- Botón de Marcar Asistencia -->
+          <button type="button" (click)="host().submitKioskPunch()"
+            [disabled]="!host().canSubmitKioskPunch()"
+            [class]="host().canSubmitKioskPunch()
+                ? 'mt-2.5 sm:mt-3 w-full py-3 sm:py-4 min-h-[50px] bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-98 text-slate-950 font-bold text-sm sm:text-lg rounded-xl sm:rounded-2xl shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2.5 cursor-pointer'
+                : 'mt-2.5 sm:mt-3 w-full py-3 sm:py-4 min-h-[50px] bg-slate-800/60 text-slate-500 font-semibold text-sm sm:text-base rounded-xl sm:rounded-2xl border border-slate-800 cursor-not-allowed flex items-center justify-center gap-2'">
+            @if (host().isKioskPunching()) {
+            <svg class="w-5 h-5 animate-spin text-slate-950" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span>VERIFICANDO ROSTRO Y MARCANDO...</span>
+            } @else {
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>REGISTRAR MARCACIÓN</span>
+            }
+          </button>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+  }
+
+  <!-- Modal de PIN para Salir de Modo Kiosko -->
+  @if (host().kioskExitPinModalOpen()) {
+  <div style="z-index: 70;"
+    class="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl text-slate-100">
+      <div class="flex items-center gap-3 pb-3 border-b border-slate-800 mb-4">
+        <div
+          class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white">Desbloqueo de Kiosko</h3>
+          <p class="text-xs text-slate-400">Acceso exclusivo para supervisores</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">PIN de Seguridad del Supervisor</label>
+          <input type="password" inputmode="numeric" maxlength="12" [ngModel]="host().kioskExitPinInput()"
+            (ngModelChange)="host().kioskExitPinInput.set($event)" placeholder="••••"
+            class="w-full text-center tracking-widest text-xl px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-400 transition font-mono">
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" (click)="host().kioskExitPinModalOpen.set(false)"
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-medium transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" (click)="host().confirmKioskExit()"
+            class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition shadow-xs cursor-pointer">
+            Confirmar PIN
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+

@@ -1,0 +1,438 @@
+  <!-- Modal de Registro y Cuadre de Control Operativo -->
+  @if (host().isControlModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/50 backdrop-blur-xs animate-fade">
+    <div
+      class="w-full max-w-2xl bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+
+      <!-- Encabezado del Modal -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6 shrink-0"
+            [class]="host().controlTab() === 'parrillas' ? 'text-orange-600' : host().controlTab() === 'cocina' ? 'text-amber-600' : 'text-blue-600'"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="m9 14 2 2 4-4" />
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-semibold text-slate-800 text-sm tracking-tight">
+                {{ host().editingRecordId() ? 'Editar Cuadre Operativo' : 'Nuevo Registro de Cuadre' }}
+              </h3>
+              <span class="text-[10px] uppercase font-medium px-2 py-0.5 rounded-md"
+                [class]="host().controlTab() === 'parrillas' ? 'bg-orange-100/80 text-orange-800' : host().controlTab() === 'cocina' ? 'bg-amber-100/80 text-amber-800' : 'bg-blue-100/80 text-blue-800'">
+                {{ host().controlTab() }}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Fecha: {{ host().formatControlDateDisplay() }} • Registro de inventario y cuadre físico de ventas
+            </p>
+          </div>
+        </div>
+
+        <button type="button" (click)="host().closeControlModal()"
+          class="w-7 h-7 rounded-lg hover:bg-slate-200/70 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer text-base">
+          &times;
+        </button>
+      </div>
+
+      <!-- Formulario compacto -->
+      <div class="px-5 py-3.5 overflow-y-auto space-y-2.5 flex-1">
+
+        <!-- 1. Selección de Producto y Turno -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <!-- Producto -->
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Producto / Insumo *</label>
+            <div class="relative">
+              <select [ngModel]="host().modalProductName()" (ngModelChange)="host().onModalProductChange($event)"
+                class="w-full appearance-none pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-normal text-slate-700 focus:bg-white focus:border-blue-600 outline-none transition cursor-pointer">
+                @for (p of host().currentModalCatalog(); track p) {
+                <option [value]="p">{{ p }}</option>
+                }
+                <option value="OTRO">+ Otro producto (Personalizado)</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            @if (host().modalProductName() === 'OTRO') {
+            <div class="mt-1.5">
+              <input type="text" [ngModel]="host().modalCustomProductName()"
+                (ngModelChange)="host().modalCustomProductName.set($event); host().onModalProductChange('OTRO')"
+                placeholder="Nombre del producto personalizado..."
+                class="w-full px-3 py-1 bg-white border border-blue-400 rounded-xl text-xs font-normal text-slate-700 outline-none">
+            </div>
+            }
+          </div>
+
+          <!-- Turno -->
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Turno Operativo *</label>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-0.5 rounded-xl">
+              <button type="button" (click)="host().setModalShift('DAY')"
+                [disabled]="!host().editingRecordId() && host().isDayShiftAlreadyRegistered()"
+                [class]="host().modalShift() === 'DAY'
+                            ? 'flex-1 py-1.5 px-2.5 rounded-lg font-medium text-xs bg-amber-500 text-white shadow-2xs transition flex items-center justify-center gap-1.5'
+                            : (!host().editingRecordId() && host().isDayShiftAlreadyRegistered()
+                              ? 'flex-1 py-1.5 px-2.5 rounded-lg font-normal text-xs text-slate-400 bg-slate-200/50 cursor-not-allowed transition flex items-center justify-center gap-1.5'
+                              : 'flex-1 py-1.5 px-2.5 rounded-lg font-normal text-xs text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5')">
+                <svg class="w-3.5 h-3.5" [class]="host().modalShift() === 'DAY' ? 'text-white' : 'text-slate-400'" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span>Turno Día</span>
+              </button>
+              <button type="button" (click)="host().setModalShift('NIGHT')"
+                [class]="host().modalShift() === 'NIGHT'
+                            ? 'flex-1 py-1.5 px-2.5 rounded-lg font-medium text-xs bg-indigo-600 text-white shadow-2xs transition flex items-center justify-center gap-1.5'
+                            : 'flex-1 py-1.5 px-2.5 rounded-lg font-normal text-xs text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5'">
+                <svg class="w-3.5 h-3.5" [class]="host().modalShift() === 'NIGHT' ? 'text-white' : 'text-slate-400'"
+                  fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <span>Turno Noche</span>
+              </button>
+            </div>
+
+            @if (host().areBothShiftsRegistered()) {
+            <div
+              class="mt-1.5 px-2.5 py-1 bg-amber-50 border border-amber-300 rounded-lg text-amber-900 text-[10px] flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Ambos turnos registrados hoy. Edite desde la tabla si requiere ajustes.</span>
+            </div>
+            }
+          </div>
+
+        </div>
+
+        <!-- 2. Disponibilidad de Stock (Paso 1) -->
+        <div class="px-3 py-2 rounded-xl border bg-slate-50/70 border-slate-200/90 space-y-1.5">
+          <div class="flex items-center justify-between pb-1 border-b border-slate-200/70">
+            <span class="text-[11px] font-medium text-slate-700 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              1. Disponibilidad de Inventario ({{ host().modalShift() === 'DAY' ? 'Turno Día' : 'Turno Noche' }})
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <div class="flex items-center justify-center gap-1 mb-0.5">
+                <label class="block text-[10px] font-normal text-slate-500 text-center"
+                  title="Saldo inicial del turno">Saldo Inicial</label>
+                @if (host().previousShiftInfo() && host().modalShift() === 'NIGHT') {
+                <span class="text-[9px] text-indigo-600 bg-indigo-50 border border-indigo-100 px-1 rounded font-medium"
+                  title="Arrastrado automáticamente del cierre de Turno Día">Cierre Día</span>
+                }
+              </div>
+              <input type="number" step="any" [ngModel]="host().modalInitialStock()"
+                (ngModelChange)="host().modalInitialStock.set($event); host().onSalesOrStockChanged()" (wheel)="host().blurOnWheel($event)"
+                [disabled]="host().previousShiftInfo() !== null && host().modalShift() === 'NIGHT' && !host().editingRecordId()"
+                [class]="host().previousShiftInfo() !== null && host().modalShift() === 'NIGHT' && !host().editingRecordId()
+                            ? 'w-full px-2 py-1 bg-slate-100 border border-slate-200 rounded-lg text-xs font-mono font-normal text-slate-500 text-center outline-none cursor-not-allowed'
+                            : 'w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono font-normal text-slate-700 text-center outline-none focus:border-blue-600'">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center"
+                title="Llegadas o producción en el turno">Llegadas / Producción</label>
+              <input type="number" step="any" [ngModel]="host().modalProduction()"
+                (ngModelChange)="host().modalProduction.set($event); host().onSalesOrStockChanged()" (wheel)="host().blurOnWheel($event)"
+                class="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono font-normal text-slate-700 text-center outline-none focus:border-blue-600">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center"
+                title="Total disponible = Saldo Inicial + Llegadas">Total Disponible</label>
+              <div
+                class="px-2 py-1 bg-blue-50/60 border border-blue-200/70 rounded-lg text-xs font-mono font-medium text-blue-800 text-center">
+                {{ host().modalTotalStock() }} {{ host().modalProductUnit() }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Ventas Registradas y Total Ventas (Paso 2) -->
+        <div class="px-3 py-2 bg-white rounded-xl border border-slate-200/90 space-y-1.5">
+          <div class="flex items-center justify-between pb-1 border-b border-slate-100">
+            <span class="text-[11px] font-medium text-slate-700 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              @if (host().isChickenChicharronModal()) {
+              2. Ventas de POLLO/CHICHARRON (Entero, Oferta, 1/2 y 1/4)
+              } @else {
+              2. Ventas Registradas (Tienda y Delivery)
+              }
+            </span>
+            @if (host().isChickenChicharronModal()) {
+            <span class="text-[10px] font-mono font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+              Equiv. {{ host().modalTotalSales() }} {{ host().modalProductUnit() }}
+            </span>
+            }
+          </div>
+
+          @if (host().isChickenChicharronModal()) {
+          <div class="space-y-1.5">
+            <div class="grid grid-cols-12 gap-1.5 text-[10px] font-medium text-slate-500 px-1">
+              <div class="col-span-5">Presentación</div>
+              <div class="col-span-2 text-center">Tienda</div>
+              <div class="col-span-2 text-center">Deliv.</div>
+              <div class="col-span-3 text-right">Consumo Pollos</div>
+            </div>
+
+            <!-- Entero x1 -->
+            <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50/80 px-2 py-1 rounded-lg border border-slate-200/70">
+              <div class="col-span-5 text-[11px] font-medium text-slate-700">POLLO/CHICHARRON <span class="text-[10px] text-slate-400 font-mono">×1</span></div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().wholeStore"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('wholeStore', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().wholeDelivery"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('wholeDelivery', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-3 text-right font-mono text-xs font-semibold text-slate-800">
+                {{ host().roundControlQty((host().chickenBreakdown().wholeStore || 0) + (host().chickenBreakdown().wholeDelivery || 0)) }}
+              </div>
+            </div>
+
+            <!-- Oferta x1 -->
+            <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50/80 px-2 py-1 rounded-lg border border-slate-200/70">
+              <div class="col-span-5 text-[11px] font-medium text-slate-700">POLLO/CHICHARRON OF <span class="text-[10px] text-slate-400 font-mono">×1</span></div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().offerStore"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('offerStore', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().offerDelivery"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('offerDelivery', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-3 text-right font-mono text-xs font-semibold text-slate-800">
+                {{ host().roundControlQty((host().chickenBreakdown().offerStore || 0) + (host().chickenBreakdown().offerDelivery || 0)) }}
+              </div>
+            </div>
+
+            <!-- 1/2 Chicharrón x0.5 -->
+            <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50/80 px-2 py-1 rounded-lg border border-slate-200/70">
+              <div class="col-span-5 text-[11px] font-medium text-slate-700">1/2 CHICHARRON <span class="text-[10px] text-blue-600 font-mono">×0.5</span></div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().halfStore"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('halfStore', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().halfDelivery"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('halfDelivery', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-3 text-right font-mono text-xs font-semibold text-slate-800">
+                {{ host().roundControlQty(((host().chickenBreakdown().halfStore || 0) + (host().chickenBreakdown().halfDelivery || 0)) * 0.5) }}
+              </div>
+            </div>
+
+            <!-- 1/4 Chicharrón x0.25 -->
+            <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50/80 px-2 py-1 rounded-lg border border-slate-200/70">
+              <div class="col-span-5 text-[11px] font-medium text-slate-700">1/4 CHICHARRON <span class="text-[10px] text-blue-600 font-mono">×0.25</span></div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().quarterStore"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('quarterStore', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="1" min="0" [ngModel]="host().chickenBreakdown().quarterDelivery"
+                  (ngModelChange)="host().onChickenBreakdownFieldChange('quarterDelivery', $event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-center outline-none focus:border-blue-600">
+              </div>
+              <div class="col-span-3 text-right font-mono text-xs font-semibold text-slate-800">
+                {{ host().roundControlQty(((host().chickenBreakdown().quarterStore || 0) + (host().chickenBreakdown().quarterDelivery || 0)) * 0.25) }}
+              </div>
+            </div>
+          </div>
+          } @else {
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center">Venta Tienda (Salón)</label>
+              <input type="number" step="any" [ngModel]="host().modalSalesStore()"
+                (ngModelChange)="host().modalSalesStore.set($event); host().onSalesOrStockChanged()" (wheel)="host().blurOnWheel($event)"
+                class="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono font-normal text-slate-700 text-center outline-none focus:border-blue-600">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center">Venta Delivery</label>
+              <input type="number" step="any" [ngModel]="host().modalSalesDelivery()"
+                (ngModelChange)="host().modalSalesDelivery.set($event); host().onSalesOrStockChanged()" (wheel)="host().blurOnWheel($event)"
+                class="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono font-normal text-slate-700 text-center outline-none focus:border-blue-600">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center"
+                title="Total ventas = Salón + Delivery">Total Ventas</label>
+              <div
+                class="px-2 py-1 bg-indigo-50/60 border border-indigo-200/70 rounded-lg text-xs font-mono font-medium text-indigo-800 text-center">
+                {{ host().modalTotalSales() }} {{ host().modalProductUnit() }}
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- 4. Cierre de Turno: Saldo Final Físico (S/ FIN) y Consumo Real (C/ REAL) -->
+        <div
+          class="px-3 py-2 bg-emerald-50/35 rounded-xl border border-emerald-200/80 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
+            <div>
+              <label class="block text-[10px] font-medium text-emerald-900 mb-0.5 text-center"
+                title="Stock físico contado al cerrar el turno (pasa al siguiente turno)">Saldo Final Físico (S/ FIN)</label>
+              <div class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-emerald-300">
+                <input type="number" step="any" min="0" [ngModel]="host().modalFinalStock()"
+                  (ngModelChange)="host().onFinalStockManualInput($event)" (wheel)="host().blurOnWheel($event)"
+                  class="w-full py-0.5 bg-transparent text-xs font-mono font-semibold text-emerald-800 text-center outline-none">
+                <span class="text-[10px] text-slate-400 shrink-0">{{ host().modalProductUnit() }}</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5 text-center"
+                title="Consumo Real = Total Disponible - Saldo Final Físico">Consumo Real (C/ REAL)</label>
+              <div
+                class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-mono font-semibold text-slate-800 text-center">
+                {{ host().modalRealConsumption() }} {{ host().modalProductUnit() }}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-normal text-slate-500 mb-0.5 text-center"
+                title="Se descuenta del saldo que pasa al siguiente turno">Merma Física (Opc.)</label>
+              <div class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-slate-200">
+                <input type="number" step="any" min="0" [ngModel]="host().modalPhysicalLoss()"
+                  (ngModelChange)="host().onPhysicalLossChange($event)" (wheel)="host().blurOnWheel($event)" placeholder="0"
+                  class="w-full py-0.5 bg-transparent text-xs font-mono text-slate-700 text-center outline-none">
+                <span class="text-[10px] text-slate-400 shrink-0">{{ host().modalProductUnit() }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+            <span>
+              Disp. ({{ host().modalTotalStock() }}) - S/ FIN ({{ host().modalFinalStock() }}) = C/ Real ({{ host().modalRealConsumption() }})
+            </span>
+            @if (host().modalDifference() !== 0) {
+            <span class="font-mono font-medium text-amber-700">
+              Dif. (C/Real - Ventas): {{ host().modalDifference() > 0 ? '+' + host().modalDifference() : host().modalDifference() }} {{ host().modalProductUnit() }}
+            </span>
+            }
+          </div>
+        </div>
+
+        <!-- 5. Responsable del Turno y Observaciones (compactos en 2 columnas) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-medium text-slate-500 mb-1">Supervisor o Responsable *</label>
+            <div class="space-y-1.5">
+              <div class="relative">
+                <select [ngModel]="host().modalSupervisorSelection()" (ngModelChange)="host().onSupervisorSelectionChange($event)"
+                  class="w-full appearance-none pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-normal text-slate-700 focus:bg-white focus:border-blue-600 outline-none transition cursor-pointer">
+                  <optgroup label="Cargos Operativos">
+                    <option value="Responsable de Turno">Responsable de Turno</option>
+                    <option value="Administrador de Tienda">Administrador de Tienda</option>
+                    <option value="Jefe de Cocina / Parrillas">Jefe de Cocina / Parrillas</option>
+                  </optgroup>
+                  <optgroup label="Personal / Colaboradores Registrados">
+                    @for (sup of host().availableSupervisors(); track sup) {
+                    <option [value]="sup">{{ sup }}</option>
+                    }
+                  </optgroup>
+                  <option value="OTRO">+ Otro responsable (Personalizado)</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              @if (host().modalSupervisorSelection() === 'OTRO') {
+              <input type="text" [ngModel]="host().modalCustomSupervisor()"
+                (input)="host().onCustomSupervisorInput($any($event.target).value)" placeholder="Nombre del responsable..."
+                class="w-full px-3 py-1.5 bg-white border border-blue-400 rounded-xl text-xs font-normal text-slate-700 outline-none focus:border-blue-600 shadow-2xs">
+              }
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-medium text-slate-500 mb-1">Observaciones / Justificación (Opcional)</label>
+            <input type="text" [ngModel]="host().modalNotes()" (ngModelChange)="host().modalNotes.set($event)"
+              placeholder="ej. Degustación, merma de cocción..."
+              class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-normal text-slate-700 outline-none focus:bg-white focus:border-blue-600">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-5 py-2.5 border-t border-slate-200/80 flex items-center justify-between bg-slate-50/90">
+        <div>
+          @if (host().editingRecordId()) {
+          <button type="button" (click)="host().deleteControlRecord(host().editingRecordId()!); host().closeControlModal()"
+            class="px-3 py-1.5 text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 hover:border-rose-300 rounded-xl text-xs font-normal transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Eliminar</span>
+          </button>
+          }
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closeControlModal()"
+            class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-normal transition cursor-pointer shadow-2xs">
+            Cancelar
+          </button>
+
+          @if (!host().editingRecordId()) {
+          <button type="button" (click)="host().saveControlRecord(true)" [disabled]="host().areBothShiftsRegistered()"
+            [class]="host().areBothShiftsRegistered()
+                          ? 'px-3.5 py-1.5 bg-slate-100 text-slate-400 border border-slate-200 rounded-xl text-xs font-normal cursor-not-allowed flex items-center gap-1.5'
+                          : 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200/90 text-slate-800 border border-slate-300 rounded-xl text-xs font-normal transition cursor-pointer flex items-center gap-1.5 shadow-2xs'">
+            <span>Guardar y siguiente</span>
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          }
+
+          <button type="button" (click)="host().saveControlRecord(false)" [disabled]="host().areBothShiftsRegistered()"
+            [class]="host().areBothShiftsRegistered()
+                        ? 'px-4 py-1.5 bg-slate-200 text-slate-400 rounded-xl text-xs font-normal cursor-not-allowed flex items-center gap-1.5'
+                        : 'px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition cursor-pointer shadow-xs hover:shadow-md flex items-center gap-1.5'">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ host().editingRecordId() ? 'Guardar Cambios' : 'Guardar Registro' }}</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  }
+

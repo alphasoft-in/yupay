@@ -1,0 +1,959 @@
+        <!-- ==================== TAB 6: CONTROL OPERATIVO (PARRILLAS, COCINA, BAR) ==================== -->
+        @if (host().tenantTab() === 'control') {
+        <div class="space-y-6 animate-fade">
+
+          <!-- Encabezado del Módulo de Control -->
+          <div
+            class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-xs">
+                  <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-base font-semibold text-slate-800 tracking-tight">Control Operativo Diario</h2>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Control de inventario diario, producción, consumo real,
+                    ventas y mermas por turno.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar: Filtro de Fecha y Acciones Globales -->
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Selector de Fecha -->
+              <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 border border-slate-200 rounded-xl shadow-2xs">
+                <span class="text-slate-400 text-xs font-normal flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>Fecha:</span>
+                </span>
+                <input type="date" [ngModel]="host().controlDate()"
+                  (ngModelChange)="host().controlDate.set($event); host().controlPage.set(1); host().loadControlData()"
+                  class="text-xs font-medium text-slate-700 bg-transparent outline-none cursor-pointer">
+              </div>
+
+              @if (host().controlTab() !== 'resumen') {
+              <!-- Trasladar Saldo Final Día a Inicial Noche -->
+              <button type="button" (click)="host().copyDayFinalToNightInitial()"
+                title="Copia el saldo final del turno día como saldo inicial del turno noche"
+                class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                <span>Pasar Cierre Día a Noche</span>
+              </button>
+
+              <!-- Registrar Cuadre (Modal) -->
+              <button type="button" (click)="host().openCreateRecordModal()"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-xs">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Registrar Cuadre</span>
+              </button>
+              }
+
+              <!-- Exportar Excel (siempre visible, incluye Cuadre General consolidado) -->
+              <button type="button" (click)="host().exportControlToExcel()"
+                class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Excel (.xlsx)</span>
+              </button>
+              @if (host().controlTab() === 'resumen') {
+              <button type="button" (click)="host().loadControlData()"
+                class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-normal rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Sincronizar BD</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          <!-- Barra de Pestañas Internas (Sub-tabs de Control) -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+
+            <!-- Pestañas: Parrillas, Cocina, Bar, Resumen -->
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" (click)="host().controlTab.set('parrillas'); host().controlPage.set(1); host().loadControlData()"
+                [class]="host().controlTab() === 'parrillas'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                </svg>
+                <span>Parrillas</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().controlTab() === 'parrillas' ? 'bg-orange-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().categoryRecordCount('parrillas') }}
+                </span>
+              </button>
+
+              <button type="button" (click)="host().controlTab.set('cocina'); host().controlPage.set(1); host().loadControlData()"
+                [class]="host().controlTab() === 'cocina'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span>Cocina</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().controlTab() === 'cocina' ? 'bg-amber-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().categoryRecordCount('cocina') }}
+                </span>
+              </button>
+
+              <button type="button" (click)="host().controlTab.set('bar'); host().controlPage.set(1); host().loadControlData()"
+                [class]="host().controlTab() === 'bar'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>Bar & Bebidas</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium"
+                  [class]="host().controlTab() === 'bar' ? 'bg-blue-700/60 text-white' : 'bg-slate-200 text-slate-700'">
+                  {{ host().categoryRecordCount('bar') }}
+                </span>
+              </button>
+
+              <button type="button" (click)="host().controlTab.set('resumen'); host().controlPage.set(1); host().loadControlData()"
+                [class]="host().controlTab() === 'resumen'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-xs inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0'">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Cuadre General</span>
+              </button>
+            </div>
+
+            <!-- Filtro de Turno Activo (Ambos, Día o Noche) -->
+            @if (host().controlTab() !== 'resumen') {
+            <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0">
+              <button type="button" (click)="host().controlShiftView.set('ALL'); host().controlPage.set(1)"
+                [class]="host().controlShiftView() === 'ALL'
+                      ? 'px-2.5 py-1 rounded-md text-[10px] font-medium bg-white text-slate-800 shadow-2xs transition'
+                      : 'px-2.5 py-1 rounded-md text-[10px] font-normal text-slate-500 hover:text-slate-800 transition'">
+                Ambos Turnos
+              </button>
+              <button type="button" (click)="host().controlShiftView.set('DAY'); host().controlPage.set(1)"
+                [class]="host().controlShiftView() === 'DAY'
+                      ? 'px-2.5 py-1 rounded-md text-[10px] font-medium bg-white text-amber-700 shadow-2xs transition'
+                      : 'px-2.5 py-1 rounded-md text-[10px] font-normal text-slate-500 hover:text-slate-800 transition'">
+                Turno Día
+              </button>
+              <button type="button" (click)="host().controlShiftView.set('NIGHT'); host().controlPage.set(1)"
+                [class]="host().controlShiftView() === 'NIGHT'
+                      ? 'px-2.5 py-1 rounded-md text-[10px] font-medium bg-white text-indigo-700 shadow-2xs transition'
+                      : 'px-2.5 py-1 rounded-md text-[10px] font-normal text-slate-500 hover:text-slate-800 transition'">
+                Turno Noche
+              </button>
+            </div>
+            }
+          </div>
+
+          <!-- CONTENIDO DE CONTROL DIARIO: PARRILLAS, COCINA O BAR -->
+          @if (host().controlTab() !== 'resumen') {
+          <div class="space-y-3">
+
+            <!-- 4 Tarjetas de Métricas de Cuadre del Día (Estilo Resumen Empresa) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Métrica 1: Ventas Totales (Consumo Real) -->
+              <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider">Ventas Totales
+                    (Consumo)</span>
+                  <svg class="w-7 h-7 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                  </svg>
+                </div>
+                <div class="text-base font-medium text-slate-800 mt-0.5">
+                  {{ host().controlTotals().fullDaySales }} <span class="text-[10px] font-normal text-slate-400">unid.</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                  Día: {{ host().controlTotals().dayTotalReal }} | Noche: {{ host().controlTotals().nightTotalReal }}
+                </span>
+              </div>
+
+              <!-- Métrica 2: Llegadas / Producción del Día -->
+              <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Llegadas /
+                    Producción</span>
+                  <svg class="w-7 h-7 text-orange-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                    <path d="M12 22V12" />
+                    <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+                    <path d="m7.5 4.27 9 5.15" />
+                  </svg>
+                </div>
+                <div class="text-base font-medium text-slate-800 mt-0.5">
+                  {{ host().controlTotals().totalProduction }} <span
+                    class="text-[10px] font-normal text-slate-400">unid.</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                  Ingresos de mercadería en el día
+                </span>
+              </div>
+
+              <!-- Métrica 3: Canal de Despacho (Salón vs Delivery) -->
+              <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Despachos por
+                    Canal</span>
+                  <svg class="w-7 h-7 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1" />
+                    <circle cx="19" cy="21" r="1" />
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                  </svg>
+                </div>
+                <div class="text-base font-medium text-slate-800 mt-0.5">
+                  {{ host().controlTotals().fullDaySalesStore }} <span
+                    class="text-[10px] font-normal text-slate-400">sal</span> · {{ host().controlTotals().fullDaySalesDelivery }} <span class="text-[10px] font-normal text-slate-400">del</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">
+                  Salón Tienda vs Despacho Delivery
+                </span>
+              </div>
+
+              <!-- Métrica 4: Merma Reportada -->
+              <div class="p-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 text-[10px] font-normal uppercase tracking-wider">Merma Reportada</span>
+                  <svg class="w-7 h-7 shrink-0"
+                    [class]="host().controlTotals().fullDayDifference === 0 ? 'text-slate-400' : 'text-amber-500'" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </div>
+                <div class="text-base font-medium mt-0.5"
+                  [class]="host().controlTotals().fullDayDifference === 0 ? 'text-slate-700' : 'text-amber-800'">
+                  {{ host().controlTotals().fullDayDifference > 0 ? '-' + host().controlTotals().fullDayDifference : '0' }} <span
+                    class="text-[10px] font-normal text-slate-400">unid.</span>
+                </div>
+                <span class="text-[10px] font-normal mt-0.5 block truncate"
+                  [class]="host().controlTotals().fullDayDifference === 0 ? 'text-slate-400' : 'text-amber-700'">
+                  {{ host().controlTotals().fullDayDifference === 0 ? 'Sin pérdidas registradas' : 'Pérdida física justificada' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Despachos Cruzados desde Almacén (Kardex en Tiempo Real) -->
+            @if (host().warehouseDispatchesForControl().length > 0) {
+            <div
+              class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-2.5">
+                <div
+                  class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 text-xs font-medium">
+                  ↓
+                </div>
+                <div>
+                  <div class="text-xs font-medium text-slate-800">
+                    {{ host().warehouseDispatchesForControl().length }} despachos recibidos desde Almacén para {{ host().controlTab().toUpperCase() }} ({{ host().formatControlDateDisplay() }})
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-1.5">
+                    @for (d of host().warehouseDispatchesForControl(); track d.id) {
+                    <span class="px-2 py-0.5 bg-white rounded-md border border-blue-200/70 text-slate-700">
+                      {{ d.itemName }}: <span class="font-medium text-blue-700">{{ d.quantity }} {{ d.unit }}</span>
+                    </span>
+                    }
+                  </div>
+                </div>
+              </div>
+              <button type="button" (click)="host().syncWarehouseDispatchesToControl()"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition shrink-0 cursor-pointer">
+                Sincronizar a Cuadre Diario
+              </button>
+            </div>
+            }
+
+            <!-- Buscador rápido dentro de la tabla -->
+            <div
+              class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200/90 shadow-2xs">
+              <div class="flex items-center gap-2 flex-1 max-w-sm">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" [ngModel]="host().controlSearch()"
+                  (ngModelChange)="host().controlSearch.set($event); host().controlPage.set(1)"
+                  placeholder="Buscar en {{ host().controlTab().toUpperCase() }} (ej. Molleja, Filete, Brocheta...)"
+                  class="w-full text-xs text-slate-800 placeholder-slate-400 bg-transparent outline-none font-normal">
+              </div>
+              <div class="text-[10px] text-slate-400 font-normal">
+                Mostrando {{ host().controlShiftView() === 'ALL' ? host().groupedControlRows().length + ' productos (' + host().currentControlRecords().length + ' turnos)' : host().currentControlRecords().length + ' registros' }}
+              </div>
+            </div>
+
+            <!-- TABLA PRINCIPAL DE REGISTROS DE CONTROL (SOLO REGISTROS REALES) -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+
+              @if (host().currentControlRecords().length === 0) {
+              <!-- Estado Vacío Profesional cuando no hay registros aún -->
+              <div class="text-center py-12 px-4 space-y-2.5">
+                <div
+                  class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  </svg>
+                </div>
+                <div class="max-w-md mx-auto">
+                  <h4 class="text-xs font-semibold text-slate-800">No hay registros de cuadre para {{ host().controlTab().toUpperCase() }}</h4>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    No se han ingresado movimientos físicos ni ventas para la fecha seleccionada ({{ host().controlDate() }}).
+                  </p>
+                </div>
+                <div class="pt-1.5">
+                  <button type="button" (click)="host().openCreateRecordModal()"
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Registrar Primer Cuadre</span>
+                  </button>
+                </div>
+              </div>
+              } @else {
+              @if (host().controlShiftView() === 'ALL') {
+              <div class="overflow-x-auto max-h-[600px]">
+                <table class="w-full text-left text-[11px] border-collapse">
+                  <thead class="sticky top-0 z-20 bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px]">
+                    <tr class="border-b border-slate-200">
+                      <th rowspan="2" class="py-2 px-2 text-center w-8 text-slate-400 font-normal border-r border-slate-200/70">#</th>
+                      <th rowspan="2" class="py-2 px-3 min-w-[165px] text-slate-700 font-semibold uppercase tracking-wider border-r border-slate-200">PRODUCTO</th>
+                      <th colspan="5" class="py-1.5 px-2 text-center bg-amber-50/90 text-amber-800 font-semibold uppercase tracking-wider border-r border-slate-200">
+                        ☀ Turno Día
+                      </th>
+                      <th colspan="5" class="py-1.5 px-2 text-center bg-indigo-50/90 text-indigo-800 font-semibold uppercase tracking-wider border-r border-slate-200">
+                        🌙 Turno Noche
+                      </th>
+                      <th rowspan="2" class="py-2 px-2.5 text-center min-w-[82px] bg-emerald-50/80 text-emerald-900 font-semibold uppercase tracking-wider">
+                        TOTAL DÍA
+                      </th>
+                    </tr>
+                    <tr class="bg-slate-50 text-[9px] text-slate-500">
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-amber-50/40" title="Saldo Inicial Día">S.INI</th>
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-amber-50/40" title="Llegadas / Producción Día">L/PRO</th>
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-amber-50/40" title="Saldo Final Físico Día">S/FIN</th>
+                      <th class="py-1.5 px-2 text-center font-semibold text-amber-900 bg-amber-50/70" title="Consumo Real Día">C/REAL</th>
+                      <th class="py-1.5 px-1 text-center font-normal bg-amber-50/40 border-r border-slate-200"></th>
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-indigo-50/40" title="Saldo Inicial Noche">S.INI</th>
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-indigo-50/40" title="Llegadas / Producción Noche">L/PRO</th>
+                      <th class="py-1.5 px-1.5 text-center font-medium bg-indigo-50/40" title="Saldo Final Físico Noche">S/FIN</th>
+                      <th class="py-1.5 px-2 text-center font-semibold text-indigo-900 bg-indigo-50/70" title="Consumo Real Noche">C/REAL</th>
+                      <th class="py-1.5 px-1 text-center font-normal bg-indigo-50/40 border-r border-slate-200"></th>
+                    </tr>
+                  </thead>
+
+                  <tbody class="divide-y divide-slate-100 text-slate-700 text-[11px]">
+                    @for (row of host().paginatedGroupedControlRows(); track row.productName; let idx = $index) {
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="py-2 px-2 text-center font-mono text-slate-400 text-[10px] border-r border-slate-100">
+                        {{ (host().controlPaginationInfo().start - 1) + idx + 1 }}
+                      </td>
+                      <td class="py-2 px-3 font-medium text-slate-800 border-r border-slate-200/80">
+                        <div>{{ row.productName }}</div>
+                        @if (row.day?.salesBreakdown || row.night?.salesBreakdown) {
+                        <div class="text-[10px] font-normal text-blue-700 mt-0.5">
+                          {{ host().formatControlBreakdownLabel((row.day?.salesBreakdown ? row.day : row.night)!) }}
+                        </div>
+                        }
+                      </td>
+
+                      <!-- TURNO DÍA -->
+                      @if (row.day; as d) {
+                      <td class="py-2 px-1.5 text-center font-mono text-slate-700">{{ d.initialStock }}</td>
+                      <td class="py-2 px-1.5 text-center font-mono text-slate-500">{{ d.production }}</td>
+                      <td class="py-2 px-1.5 text-center font-mono font-semibold text-emerald-700">{{ d.finalStock }}</td>
+                      <td class="py-2 px-2 text-center font-mono font-bold text-slate-900 bg-amber-50/30">
+                        {{ d.realConsumption }} <span class="text-[9px] font-normal text-slate-400">{{ host().getControlUnitLabel(row.productName) }}</span>
+                      </td>
+                      <td class="py-2 px-1 text-center border-r border-slate-200/80">
+                        <button type="button" (click)="host().toggleControlRecordDropdown(d, $event)" title="Ver o editar Turno Día"
+                          class="p-1 rounded-md hover:bg-amber-100 text-slate-400 hover:text-amber-700 transition cursor-pointer">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
+                      </td>
+                      } @else {
+                      <td colspan="5" class="py-2 px-2 text-center border-r border-slate-200/80">
+                        <button type="button" (click)="host().openCreateRecordForProductShift(row.productName, 'DAY')"
+                          class="px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 text-[10px] font-medium cursor-pointer transition">
+                          + Turno Día
+                        </button>
+                      </td>
+                      }
+
+                      <!-- TURNO NOCHE -->
+                      @if (row.night; as n) {
+                      <td class="py-2 px-1.5 text-center font-mono text-slate-700">{{ n.initialStock }}</td>
+                      <td class="py-2 px-1.5 text-center font-mono text-slate-500">{{ n.production }}</td>
+                      <td class="py-2 px-1.5 text-center font-mono font-semibold text-emerald-700">{{ n.finalStock }}</td>
+                      <td class="py-2 px-2 text-center font-mono font-bold text-slate-900 bg-indigo-50/30">
+                        {{ n.realConsumption }} <span class="text-[9px] font-normal text-slate-400">{{ host().getControlUnitLabel(row.productName) }}</span>
+                      </td>
+                      <td class="py-2 px-1 text-center border-r border-slate-200/80">
+                        <button type="button" (click)="host().toggleControlRecordDropdown(n, $event)" title="Ver o editar Turno Noche"
+                          class="p-1 rounded-md hover:bg-indigo-100 text-slate-400 hover:text-indigo-700 transition cursor-pointer">
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
+                      </td>
+                      } @else {
+                      <td colspan="5" class="py-2 px-2 text-center border-r border-slate-200/80">
+                        <button type="button" (click)="host().openCreateRecordForProductShift(row.productName, 'NIGHT')"
+                          class="px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[10px] font-medium cursor-pointer transition">
+                          + Turno Noche
+                        </button>
+                      </td>
+                      }
+
+                      <!-- TOTAL DÍA (DÍA + NOCHE) -->
+                      <td class="py-2 px-2.5 text-center font-mono font-bold text-emerald-900 bg-emerald-50/40">
+                        {{ host().roundControlQty((row.day?.realConsumption || 0) + (row.night?.realConsumption || 0)) }}
+                        <span class="text-[9px] font-normal text-slate-500">{{ host().getControlUnitLabel(row.productName) }}</span>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+
+                  <tfoot class="sticky bottom-0 z-10 bg-slate-50 font-normal text-slate-800 border-t border-slate-200 text-[11px]">
+                    <tr>
+                      <td colspan="5" class="py-2.5 px-3 uppercase tracking-wider text-[10px] font-medium text-slate-500 border-r border-slate-200">
+                        TOTALES {{ host().controlTab().toUpperCase() }} ({{ host().groupedControlRows().length }} PRODUCTOS)
+                      </td>
+                      <td class="py-2.5 px-2 text-center font-mono font-bold bg-amber-50/80 text-amber-950">
+                        {{ host().controlTotals().dayTotalReal }} unid.
+                      </td>
+                      <td class="py-2.5 px-1 border-r border-slate-200"></td>
+                      <td colspan="3" class="py-2.5 px-2 text-right text-[10px] text-slate-400">Noche:</td>
+                      <td class="py-2.5 px-2 text-center font-mono font-bold bg-indigo-50/80 text-indigo-950">
+                        {{ host().controlTotals().nightTotalReal }} unid.
+                      </td>
+                      <td class="py-2.5 px-1 border-r border-slate-200"></td>
+                      <td class="py-2.5 px-2.5 text-center font-mono font-bold bg-emerald-100/70 text-emerald-950">
+                        {{ host().controlTotals().fullDayReal }} unid.
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              } @else {
+              <div class="overflow-x-auto max-h-[580px]">
+                <table class="w-full text-left text-[11px] border-collapse">
+                  <thead
+                    class="sticky top-0 z-20 bg-slate-50 text-slate-500 font-medium border-b border-slate-200 text-[10px]">
+                    <tr>
+                      <th class="py-2 px-2 text-center w-8 text-slate-400 font-normal">#</th>
+                      <th class="py-2 px-3 min-w-[130px] text-slate-600 font-medium uppercase tracking-wider">PRODUCTO
+                      </th>
+                      <th class="py-2 px-2 text-center w-20 text-slate-600 font-medium uppercase tracking-wider">TURNO
+                      </th>
+                      <th class="py-2 px-2 text-center min-w-[60px] text-slate-500 font-normal"
+                        title="Saldo Inicial con el que arranca el turno">S. INICIAL</th>
+                      <th class="py-2 px-2 text-center min-w-[60px] text-slate-500 font-normal"
+                        title="Llegada / Producción">LLEGADAS</th>
+                      <th class="py-2 px-2 text-center min-w-[65px] text-slate-700 font-medium bg-slate-100/60"
+                        title="Total Disponible = Saldo Inicial + Llegadas">TOTAL DISP.</th>
+                      <th class="py-2 px-2.5 text-center min-w-[95px] text-blue-900 font-medium bg-blue-50/60"
+                        title="Consumo Real (Total - S/FIN) y Ventas (Salón + Delivery)">C/ REAL · VENTAS</th>
+                      <th class="py-2 px-2 text-center min-w-[60px] text-emerald-900 font-semibold bg-emerald-50/60"
+                        title="Saldo Final en Stock">S. FINAL</th>
+                      <th class="py-2 px-3 text-center w-24 text-slate-500 font-normal uppercase tracking-wider">
+                        ACCIONES</th>
+                    </tr>
+                  </thead>
+
+                  <tbody class="divide-y divide-slate-100 text-slate-700 text-[11px]">
+                    @for (r of host().paginatedControlRecords(); track r.id; let idx = $index) {
+                    <tr class="hover:bg-slate-50/70 transition group">
+                      <td class="py-2 px-2 text-center font-mono text-slate-400 text-[10px]">{{ (host().controlPaginationInfo().start - 1) + idx + 1 }}</td>
+
+                      <!-- Producto -->
+                      <td class="py-2 px-3 text-slate-800 font-medium text-[11px]">
+                        <span class="hover:text-blue-600 transition cursor-pointer"
+                          (click)="host().toggleControlRecordDropdown(r, $event)">
+                          {{ r.productName }}
+                        </span>
+                      </td>
+
+                      <!-- Turno -->
+                      <td class="py-2 px-2 text-center">
+                        @if (r.shift === 'DAY') {
+                        <span
+                          class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200/50">
+                          <svg class="w-2.5 h-2.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                          </svg>
+                          <span>Día</span>
+                        </span>
+                        } @else {
+                        <span
+                          class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-normal bg-indigo-50 text-indigo-700 border border-indigo-200/50">
+                          <svg class="w-2.5 h-2.5 text-indigo-500" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                          </svg>
+                          <span>Noche</span>
+                        </span>
+                        }
+                      </td>
+
+                      <!-- Movimiento Físico -->
+                      <td class="py-2 px-2 text-center font-mono text-[11px] text-slate-700 font-semibold"
+                        title="Saldo Inicial">{{ r.initialStock }}</td>
+                      <td class="py-2 px-2 text-center font-mono text-[11px] text-slate-600" title="Llegadas">{{ r.production }}</td>
+                      <td class="py-2 px-2 text-center font-mono text-[11px] font-medium text-slate-900 bg-slate-50/70"
+                        title="Total Disponible">{{ r.totalStock }}</td>
+
+                      <!-- Consumo Real (C/ REAL) y Ventas -->
+                      <td class="py-2 px-2.5 text-center font-mono text-[11px] bg-blue-50/20 font-bold text-slate-800">
+                        <div>{{ r.realConsumption }} {{ host().getControlUnitLabel(r.productName) }}</div>
+                        @if (r.salesBreakdown) {
+                        <div class="text-[10px] font-normal text-blue-700">
+                          {{ host().formatControlBreakdownLabel(r) || ('Ventas: ' + r.totalSales + ' ' + host().getControlUnitLabel(r.productName)) }}
+                        </div>
+                        } @else if (r.totalSales !== r.realConsumption) {
+                        <div class="text-[10px] font-normal text-slate-500">
+                          Ventas: {{ r.totalSales }} {{ host().getControlUnitLabel(r.productName) }}
+                        </div>
+                        }
+                      </td>
+
+                      <!-- Saldo Final (S/FIN) -->
+                      <td
+                        class="py-2 px-2 text-center font-mono text-[11px] font-semibold text-emerald-800 bg-emerald-50/40"
+                        title="Saldo Final que pasa al siguiente turno">
+                        {{ r.finalStock }}
+                      </td>
+
+                      <!-- Botón Ver (con Dropdown de toda la información y acciones) -->
+                      <td class="py-2 px-3 text-center">
+                        <button type="button" (click)="host().toggleControlRecordDropdown(r, $event)"
+                          title="Ver detalles completos y acciones"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 border border-slate-200/90 rounded-lg text-xs font-medium transition shadow-2xs hover:border-slate-300 cursor-pointer"
+                          [class.bg-blue-50]="host().selectedActionControlRecord()?.id === r.id"
+                          [class.border-blue-400]="host().selectedActionControlRecord()?.id === r.id"
+                          [class.text-blue-600]="host().selectedActionControlRecord()?.id === r.id">
+                          <svg class="w-3.5 h-3.5 text-slate-400"
+                            [class.text-blue-600]="host().selectedActionControlRecord()?.id === r.id" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span>Ver</span>
+                          <svg class="w-3 h-3 text-slate-400 transition-transform duration-150"
+                            [class.rotate-180]="host().selectedActionControlRecord()?.id === r.id" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
+                      </td>
+
+                    </tr>
+                    }
+                  </tbody>
+
+                  <!-- Fila de Totales -->
+                  <tfoot
+                    class="sticky bottom-0 z-10 bg-slate-50 font-normal text-slate-800 border-t border-slate-200 text-[11px]">
+                    <tr>
+                      <td colspan="6"
+                        class="py-2.5 px-3 uppercase tracking-wider text-[10px] font-medium text-slate-500">
+                        TOTALES {{ host().controlTab().toUpperCase() }} ({{ host().currentControlRecords().length }} REGISTROS)
+                      </td>
+                      <td class="py-2.5 px-2.5 text-center font-mono font-bold bg-blue-50/80 text-blue-950">
+                        {{ host().controlTotals().fullDaySales }} unid.
+                      </td>
+                      <td class="py-2.5 px-2 text-center font-mono text-slate-400 font-normal">—</td>
+                      <td class="py-2.5 px-3 text-center"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              }
+
+              <!-- ==================== MENU FLOTANTE DROPDOWN: INFORMACIÓN COMPLETA Y ACCIONES ==================== -->
+              @if (host().selectedActionControlRecord(); as activeRec) {
+              <!-- Backdrop transparente para cerrar al hacer clic fuera -->
+              <div class="fixed inset-0 z-40 bg-slate-900/10 backdrop-blur-[0.5px]"
+                (click)="host().closeControlRecordDropdown()"></div>
+
+              <!-- Popover Dropdown con toda la información y acciones -->
+              <div
+                class="fixed z-50 w-80 bg-white border border-slate-200/90 rounded-2xl shadow-2xl p-3.5 text-left animate-in fade-in zoom-in-95 duration-100 divide-y divide-slate-100 max-h-[calc(100vh-32px)] overflow-y-auto"
+                [style.top]="host().controlRecordDropdownPos().top != null ? host().controlRecordDropdownPos().top + 'px' : null"
+                [style.bottom]="host().controlRecordDropdownPos().bottom != null ? host().controlRecordDropdownPos().bottom + 'px' : null"
+                [style.right.px]="host().controlRecordDropdownPos().right">
+                <!-- 1. Cabecera del Dropdown -->
+                <div class="pb-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-800 text-xs">{{ activeRec.productName }}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Control de {{ activeRec.category.toUpperCase() }} ·
+                      {{ activeRec.date }}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    @if (activeRec.shift === 'DAY') {
+                    <span
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
+                      <svg class="w-3 h-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                      <span>Turno Día</span>
+                    </span>
+                    } @else {
+                    <span
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                      <svg class="w-3 h-3 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                      </svg>
+                      <span>Turno Noche</span>
+                    </span>
+                    }
+                    <button type="button" (click)="host().openEditRecordModal(activeRec); host().closeControlRecordDropdown()"
+                      title="Editar este registro"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-medium transition cursor-pointer">
+                      <svg class="w-3 h-3 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span>Editar</span>
+                    </button>
+                    <button type="button" (click)="host().closeControlRecordDropdown()"
+                      class="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition cursor-pointer text-sm font-semibold"
+                      title="Cerrar">
+                      &times;
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 2. Información Detallada del Registro -->
+                <div class="py-2.5 space-y-2 text-xs">
+
+                  <!-- Desglose de Ventas por Canal -->
+                  <div class="p-2 bg-slate-50/80 rounded-xl border border-slate-100">
+                    <div
+                      class="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 flex items-center justify-between">
+                      <span>Desglose de Despachos</span>
+                      <span class="text-blue-600 font-bold font-mono">{{ activeRec.totalSales }} {{ host().getControlUnitLabel(activeRec.productName) }}</span>
+                    </div>
+                    @if (activeRec.salesBreakdown) {
+                    <div class="text-[10px] text-blue-700 font-medium mb-1">
+                      {{ host().formatControlBreakdownLabel(activeRec) }}
+                    </div>
+                    }
+                    <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                      <div
+                        class="flex items-center justify-between px-2 py-1 bg-white rounded-lg border border-slate-200/60">
+                        <span class="text-slate-500 text-[10px]">Tienda (Salón):</span>
+                        <span class="font-mono font-bold text-slate-800">{{ activeRec.salesStore }}</span>
+                      </div>
+                      <div
+                        class="flex items-center justify-between px-2 py-1 bg-white rounded-lg border border-slate-200/60">
+                        <span class="text-slate-500 text-[10px]">Delivery:</span>
+                        <span class="font-mono font-bold text-slate-800">{{ activeRec.salesDelivery }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Merma o Pérdida Física -->
+                  <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border"
+                    [class]="activeRec.difference > 0 ? 'bg-amber-50/70 border-amber-200/70 text-amber-900' : 'bg-slate-50/60 border-slate-100 text-slate-700'">
+                    <div class="flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5" [class]="activeRec.difference > 0 ? 'text-amber-600' : 'text-slate-400'"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                      <span class="text-[10px] font-medium uppercase tracking-wider">Merma Reportada:</span>
+                    </div>
+                    <span class="font-mono font-bold text-[11px]"
+                      [class]="activeRec.difference > 0 ? 'text-amber-700' : 'text-slate-500'">
+                      {{ activeRec.difference > 0 ? '-' + activeRec.difference + ' ' + host().getControlUnitLabel(activeRec.productName) : '0 ' + host().getControlUnitLabel(activeRec.productName) + ' (Sin pérdidas)' }}
+                    </span>
+                  </div>
+
+                  <!-- Supervisor / Responsable -->
+                  <div class="px-1 text-[11px]">
+                    <span class="text-[10px] font-medium text-slate-400 block uppercase tracking-wider">Responsable
+                      Asignado</span>
+                    <span class="font-medium text-slate-700 flex items-center gap-1.5 mt-0.5">
+                      <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                      {{ activeRec.supervisor || 'Responsable de Turno' }}
+                    </span>
+                  </div>
+
+                  <!-- Observaciones / Justificación -->
+                  <div class="px-1 text-[11px]">
+                    <span class="text-[10px] font-medium text-slate-400 block uppercase tracking-wider">Observaciones /
+                      Notas</span>
+                    <p
+                      class="text-slate-600 mt-0.5 bg-slate-50 p-2 rounded-lg border border-slate-100 text-[10px] italic leading-relaxed">
+                      {{ activeRec.notes ? activeRec.notes : 'Sin observaciones registradas para este turno.' }}
+                    </p>
+                  </div>
+
+                </div>
+
+                <!-- 3. Acciones Disponibles (Colocadas Dentro del Dropdown) -->
+                <div class="pt-2.5 space-y-1">
+                  <div class="text-[10px] font-medium text-slate-400 uppercase tracking-wider px-1 mb-1">Acciones del
+                    Registro</div>
+
+                  <!-- Botón Editar -->
+                  <button type="button" (click)="host().openEditRecordModal(activeRec); host().closeControlRecordDropdown()"
+                    class="w-full px-2.5 py-1.5 bg-blue-50/80 hover:bg-blue-100 text-blue-700 rounded-lg flex items-center justify-between transition cursor-pointer text-xs font-medium">
+                    <span class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span>Editar Cuadre</span>
+                    </span>
+                    <span class="text-[10px] text-blue-500 font-normal">Modificar</span>
+                  </button>
+
+                  <!-- Botón Eliminar -->
+                  <button type="button" (click)="host().deleteControlRecord(activeRec.id); host().closeControlRecordDropdown()"
+                    class="w-full px-2.5 py-1.5 text-slate-600 hover:text-rose-700 hover:bg-rose-50/80 rounded-lg flex items-center justify-between transition cursor-pointer text-xs font-normal">
+                    <span class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      <span>Eliminar Registro</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-normal">Borrar</span>
+                  </button>
+                </div>
+
+              </div>
+              }
+              }
+
+              <!-- Paginación de Control Operativo (10 por página) -->
+              <div
+                class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <div class="font-normal text-slate-500">
+                  Mostrando
+                  <span class="font-medium text-slate-800">{{ host().controlPaginationInfo().start }}</span>
+                  al
+                  <span class="font-medium text-slate-800">{{ host().controlPaginationInfo().end }}</span>
+                  de
+                  <span class="font-medium text-slate-800">{{ host().controlPaginationInfo().total }}</span>
+                  {{ host().controlPaginationInfo().total === 1 ? 'registro' : 'registros' }}
+                </div>
+
+                <!-- Controles de Página -->
+                <div class="flex items-center gap-1.5">
+                  <button type="button" (click)="host().prevControlPage()" [disabled]="host().safeControlPage() <= 1"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Anterior</span>
+                  </button>
+
+                  <div class="flex items-center gap-1">
+                    @for (p of host().controlPageNumbers(); track p) {
+                    <button type="button" (click)="host().setControlPage(p)"
+                      class="w-7 h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center"
+                      [class]="host().safeControlPage() === p
+                                  ? 'bg-blue-600 text-white shadow-2xs'
+                                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-2xs'">
+                      {{ p }}
+                    </button>
+                    }
+                  </div>
+
+                  <button type="button" (click)="host().nextControlPage()"
+                    [disabled]="host().safeControlPage() >= host().controlTotalPages()"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>Siguiente</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+          }
+
+          <!-- SUB-TAB 4: RESUMEN Y CUADRE GENERAL CONSOLIDADO -->
+          @if (host().controlTab() === 'resumen') {
+          <div class="space-y-6 animate-fade">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-card">
+              <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-800">Resumen y Cuadre Consolidado del Día ({{ host().controlDate() }})</h3>
+                  <p class="text-xs text-slate-400">Balance operativo y control físico de existencias, producción y
+                    despachos de todas las áreas.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Tarjeta Parrillas -->
+                <div class="p-4 rounded-xl border border-orange-200 bg-orange-50/40 space-y-3">
+                  <div class="flex items-center justify-between pb-2 border-b border-orange-100">
+                    <span class="font-bold text-orange-950 text-sm">Control Parrillas</span>
+                    <span class="text-xs font-mono font-bold text-orange-700">{{ host().controlSummaryByCategory().parrillas.count }}
+                      registros</span>
+                  </div>
+                  <div class="space-y-1 text-xs text-slate-700">
+                    <div class="flex justify-between">
+                      <span>Llegadas / Producción:</span>
+                      <span class="font-bold">{{ host().controlSummaryByCategory().parrillas.totalProduction }} unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Consumo Real Total:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().parrillas.fullDayReal }}
+                        unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Ventas Tienda + Deliv:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().parrillas.fullDaySales }}
+                        unid.</span>
+                    </div>
+                    <div
+                      class="flex justify-between pt-2 border-t border-orange-200 text-xs font-medium text-slate-800">
+                      <span>Merma Reportada:</span>
+                      <span
+                        [class]="host().controlSummaryByCategory().parrillas.fullDayDifference > 0 ? 'text-amber-800 font-bold' : 'text-slate-500'">
+                        {{ host().controlSummaryByCategory().parrillas.fullDayDifference > 0 ? '-' +
+                        host().controlSummaryByCategory().parrillas.fullDayDifference + ' unid.' :
+                        '0 unid.' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tarjeta Cocina -->
+                <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-3">
+                  <div class="flex items-center justify-between pb-2 border-b border-amber-100">
+                    <span class="font-bold text-amber-950 text-sm">Control Cocina</span>
+                    <span class="text-xs font-mono font-bold text-amber-700">{{ host().controlSummaryByCategory().cocina.count }}
+                      registros</span>
+                  </div>
+                  <div class="space-y-1 text-xs text-slate-700">
+                    <div class="flex justify-between">
+                      <span>Llegadas / Producción:</span>
+                      <span class="font-bold">{{ host().controlSummaryByCategory().cocina.totalProduction }} unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Consumo Real Total:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().cocina.fullDayReal }}
+                        unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Ventas Tienda + Deliv:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().cocina.fullDaySales }}
+                        unid.</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-amber-200 text-xs font-medium text-slate-800">
+                      <span>Merma Reportada:</span>
+                      <span
+                        [class]="host().controlSummaryByCategory().cocina.fullDayDifference > 0 ? 'text-amber-800 font-bold' : 'text-slate-500'">
+                        {{ host().controlSummaryByCategory().cocina.fullDayDifference > 0 ? '-' +
+                        host().controlSummaryByCategory().cocina.fullDayDifference + ' unid.' :
+                        '0 unid.' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tarjeta Bar -->
+                <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3">
+                  <div class="flex items-center justify-between pb-2 border-b border-blue-100">
+                    <span class="font-bold text-blue-950 text-sm">Control Bar & Bebidas</span>
+                    <span class="text-xs font-mono font-bold text-blue-700">{{ host().controlSummaryByCategory().bar.count }}
+                      registros</span>
+                  </div>
+                  <div class="space-y-1 text-xs text-slate-700">
+                    <div class="flex justify-between">
+                      <span>Llegadas / Producción:</span>
+                      <span class="font-bold">{{ host().controlSummaryByCategory().bar.totalProduction }} unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Consumo Real Total:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().bar.fullDayReal }}
+                        unid.</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Ventas Tienda + Deliv:</span>
+                      <span class="font-bold text-slate-900">{{ host().controlSummaryByCategory().bar.fullDaySales }}
+                        unid.</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-blue-200 text-xs font-medium text-slate-800">
+                      <span>Merma Reportada:</span>
+                      <span
+                        [class]="host().controlSummaryByCategory().bar.fullDayDifference > 0 ? 'text-amber-800 font-bold' : 'text-slate-500'">
+                        {{ host().controlSummaryByCategory().bar.fullDayDifference > 0 ? '-' +
+                        host().controlSummaryByCategory().bar.fullDayDifference + ' unid.' :
+                        '0 unid.' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+          }
+
+        </div>
+
+        }
+

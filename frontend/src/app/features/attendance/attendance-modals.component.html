@@ -1,0 +1,1367 @@
+<!-- ==================== MODAL: CONFIGURAR MARCADOR WORKERA ==================== -->
+@if (host().isWorkeraConfigModalOpen()) {
+<div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade">
+  <div
+    class="bg-white rounded-xl shadow-xl border border-slate-200/90 max-w-md w-full overflow-hidden animate-scale-in">
+
+    <!-- Header Minimalista y Limpio -->
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-xs font-medium text-slate-800">Configuración Marcador Workera</h3>
+          <p class="text-[11px] text-slate-400">Sincronización en la nube con Qwantec Cloud</p>
+        </div>
+      </div>
+      <button (click)="host().closeWorkeraConfig()"
+        class="text-slate-400 hover:text-slate-600 transition p-1 rounded-md hover:bg-slate-100 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cuerpo del Modal -->
+    <div class="p-5 space-y-3.5">
+      <!-- Tira de Estado del Terminal -->
+      <div
+        class="flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-lg text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="font-medium text-slate-700">Marcador Workera Facial #01</span>
+        </div>
+        <span class="text-[11px] text-slate-400">Sede Central · En línea</span>
+      </div>
+
+      <!-- Subdominio con grupo adosado -->
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Subdominio de la Empresa</label>
+        <div class="flex rounded-lg shadow-2xs">
+          <input type="text" [ngModel]="host().workeraCompanyIdInput()"
+            (ngModelChange)="host().workeraCompanyIdInput.set($event)" placeholder="alphasoft"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-l-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <span
+            class="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-slate-200 bg-slate-100 text-slate-500 text-xs">
+            .workera.com
+          </span>
+        </div>
+      </div>
+
+      <!-- Token API -->
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Token API de Acceso (Bearer Key)</label>
+        <input type="password" [ngModel]="host().workeraTokenInput()"
+          (ngModelChange)="host().workeraTokenInput.set($event)" placeholder="wk_live_xxxxxxxxxxxxxxxx"
+          class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500">
+        <span class="text-[10px] text-slate-400 mt-1 block">
+          Disponible en tu portal de Workera &gt; Configuración &gt; Integraciones API.
+        </span>
+      </div>
+
+      <!-- Sincronización Automática -->
+      <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium text-slate-800">Sincronización Automática</div>
+          <div class="text-[11px] text-slate-400">Descarga nocturna diaria a las 23:59 hrs</div>
+        </div>
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Activo</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2">
+      <button type="button" (click)="host().closeWorkeraConfig()"
+        class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-600 font-normal text-xs rounded-lg border border-slate-200 transition shadow-2xs cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="host().saveWorkeraConfig()" [disabled]="host().isSavingWorkeraConfig()"
+        class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium text-xs rounded-lg shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+        @if (host().isSavingWorkeraConfig()) {
+        <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span>Guardando...</span>
+        } @else {
+        <span>Guardar Configuración</span>
+        }
+      </button>
+    </div>
+
+  </div>
+</div>
+}
+
+<!-- ==================== MODAL: IMPORTAR REPORTE HUELLERO / BIOMÉTRICO ==================== -->
+@if (host().isWorkeraImportModalOpen()) {
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade">
+  <div
+    class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-w-3xl w-full overflow-hidden animate-scale-in max-h-[92vh] flex flex-col">
+
+    <!-- Header Minimalista y Limpio -->
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-medium text-slate-800">Importar Reporte Oficial del Lector Biométrico</h3>
+          <p class="text-[11px] text-slate-400 font-normal">Compatible con ZKTeco (.xls, .xlsx), BioTime, Workera y
+            archivos planos CSV</p>
+        </div>
+      </div>
+      <button (click)="host().closeWorkeraImport()"
+        class="text-slate-400 hover:text-slate-600 transition p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cuerpo del Modal con Scroll -->
+    <div class="p-6 space-y-4 overflow-y-auto flex-1">
+      <!-- Switch Auto-creación de Colaboradores -->
+      <div class="flex items-center gap-3 p-3 bg-blue-50/50 border border-blue-100 rounded-xl cursor-pointer"
+        (click)="host().autoCreateHuelleroEmployees.set(!host().autoCreateHuelleroEmployees())">
+        <input type="checkbox" [checked]="host().autoCreateHuelleroEmployees()"
+          (change)="host().autoCreateHuelleroEmployees.set(!host().autoCreateHuelleroEmployees())"
+          class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer">
+        <div class="text-xs">
+          <span class="font-medium text-slate-800 block">Registrar automáticamente nuevos colaboradores
+            detectados</span>
+          <span class="text-[11px] text-slate-500 font-normal block">Si un DNI del huellero no existe en la nómina, se
+            creará automáticamente como colaborador activo (RMV S/ 1,230 y régimen DL 728).</span>
+        </div>
+      </div>
+
+      <!-- Dropzone o Previsualización -->
+      @if (host().workeraImportPreview().length === 0) {
+      <!-- Área Drag & Drop para archivo del huellero real -->
+      <div class="relative">
+        <input type="file" (change)="host().onWorkeraFileSelected($event)" accept=".xls,.xlsx,.csv,.txt"
+          class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+        <label
+          class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl bg-slate-50 hover:bg-blue-50/30 transition text-center cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <span class="text-xs font-medium text-slate-700 block">Selecciona o arrastra el archivo exportado de tu
+            terminal biométrica</span>
+          <span class="text-[11px] text-slate-400 block mt-1">Soporta: Reporte ZKTeco (.xls de 4 hojas), BioTime
+            (.xlsx), TXT o CSV</span>
+        </label>
+      </div>
+      } @else {
+      <!-- Fila del Archivo Cargado -->
+      <div class="p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-8 h-8 rounded-lg bg-white border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 truncate">{{ host().workeraImportFileName() }}</div>
+            <div class="text-[11px] text-emerald-700 font-normal">
+              {{ host().huelleroStats().uniqueEmployees }} colaboradores &bull; {{ host().workeraImportPreview().length
+              }}
+              marcaciones diarias detectadas
+            </div>
+          </div>
+        </div>
+        <button type="button" (click)="host().workeraImportPreview.set([]); host().workeraImportFileName.set('')"
+          class="px-2.5 py-1 text-slate-500 hover:text-rose-600 text-xs font-normal cursor-pointer transition">
+          Cambiar archivo
+        </button>
+      </div>
+
+      <!-- Métricas Resumen del Archivo -->
+      <div class="grid grid-cols-5 gap-2 text-center text-[11px]">
+        <div class="p-2 bg-slate-50 rounded-lg border border-slate-200/70">
+          <div class="text-slate-400 font-normal text-[10px]">Marcaciones</div>
+          <div class="text-xs font-semibold text-slate-800 font-mono">{{ host().huelleroStats().total }}</div>
+        </div>
+        <div class="p-2 bg-blue-50/60 rounded-lg border border-blue-200/70">
+          <div class="text-blue-600 font-normal text-[10px]">Colaboradores</div>
+          <div class="text-xs font-semibold text-blue-800 font-mono">{{ host().huelleroStats().uniqueEmployees }}</div>
+        </div>
+        <div class="p-2 bg-amber-50/60 rounded-lg border border-amber-200/70">
+          <div class="text-amber-600 font-normal text-[10px]">Tardanzas</div>
+          <div class="text-xs font-semibold text-amber-800 font-mono">{{ host().huelleroStats().lates }}</div>
+        </div>
+        <div class="p-2 bg-orange-50/60 rounded-lg border border-orange-200/70">
+          <div class="text-orange-600 font-normal text-[10px]">Salidas Temp.</div>
+          <div class="text-xs font-semibold text-orange-800 font-mono">{{ host().huelleroStats().earlyLeaves }}</div>
+        </div>
+        <div class="p-2 bg-rose-50/60 rounded-lg border border-rose-200/70">
+          <div class="text-rose-600 font-normal text-[10px]">Faltas</div>
+          <div class="text-xs font-semibold text-rose-800 font-mono">{{ host().huelleroStats().absences }}</div>
+        </div>
+      </div>
+
+      <!-- Selector de Pestaña de Previsualización -->
+      <div class="border-b border-slate-200 flex items-center gap-1 text-xs">
+        <button type="button" (click)="host().importPreviewTab.set('records')"
+          [class]="host().importPreviewTab() === 'records' ? 'px-3 py-1.5 border-b-2 border-blue-600 text-blue-600 font-medium' : 'px-3 py-1.5 text-slate-500 hover:text-slate-700 font-normal'">
+          Marcaciones ({{ host().workeraImportPreview().length }})
+        </button>
+        <button type="button" (click)="host().importPreviewTab.set('statistics')"
+          [class]="host().importPreviewTab() === 'statistics' ? 'px-3 py-1.5 border-b-2 border-blue-600 text-blue-600 font-medium' : 'px-3 py-1.5 text-slate-500 hover:text-slate-700 font-normal'">
+          Estadísticas ({{ host().huelleroStatisticsRows().length }})
+        </button>
+        <button type="button" (click)="host().importPreviewTab.set('shifts')"
+          [class]="host().importPreviewTab() === 'shifts' ? 'px-3 py-1.5 border-b-2 border-blue-600 text-blue-600 font-medium' : 'px-3 py-1.5 text-slate-500 hover:text-slate-700 font-normal'">
+          Turnos ({{ host().huelleroShiftsMatrixRows().length }})
+        </button>
+        <button type="button" (click)="host().importPreviewTab.set('exceptions')"
+          [class]="host().importPreviewTab() === 'exceptions' ? 'px-3 py-1.5 border-b-2 border-blue-600 text-blue-600 font-medium' : 'px-3 py-1.5 text-slate-500 hover:text-slate-700 font-normal'">
+          Excepciones ({{ host().huelleroExceptionsRows().length }})
+        </button>
+      </div>
+
+      <!-- Vista 1: Marcaciones -->
+      @if (host().importPreviewTab() === 'records') {
+      <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-50 font-normal text-slate-500 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-1.5 px-2.5">DNI</th>
+              <th class="py-1.5 px-2.5">Colaborador</th>
+              <th class="py-1.5 px-2">Fecha</th>
+              <th class="py-1.5 px-2">Entrada</th>
+              <th class="py-1.5 px-2">Salida</th>
+              <th class="py-1.5 px-2">Estado</th>
+              <th class="py-1.5 px-2 text-right">Tardanza</th>
+              <th class="py-1.5 px-2 text-right">Horas Efec.</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+            @for (row of host().workeraImportPreview().slice(0, 30); track $index) {
+            <tr class="hover:bg-slate-50/60 transition">
+              <td class="py-1.5 px-2.5 font-mono text-slate-800">{{ row.dni }}</td>
+              <td class="py-1.5 px-2.5 text-slate-800 truncate max-w-[130px]">{{ row.fullName }}</td>
+              <td class="py-1.5 px-2 font-mono text-slate-500">{{ row.date }}</td>
+              <td class="py-1.5 px-2 font-mono">{{ row.checkIn || '--:--' }}</td>
+              <td class="py-1.5 px-2 font-mono">{{ row.checkOut || '--:--' }}</td>
+              <td class="py-1.5 px-2">
+                @if (row.status === 'PRESENT') {
+                <span
+                  class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200">Puntual</span>
+                } @else if (row.status === 'EXCUSED') {
+                <span
+                  class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200">DSO</span>
+                } @else if (row.status === 'LATE') {
+                <span
+                  class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-amber-50 text-amber-700 border border-amber-200">Tardanza</span>
+                } @else {
+                <span
+                  class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-rose-50 text-rose-700 border border-rose-200">Falta</span>
+                }
+              </td>
+              <td class="py-1.5 px-2 text-right font-mono">
+                {{ row.lateMinutes > 0 ? (row.lateMinutes + 'm') : '-' }}
+              </td>
+              <td class="py-1.5 px-2 text-right font-mono">
+                {{ row.effectiveHours > 0 ? (row.effectiveHours + 'h') : '-' }}
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      <!-- Vista 2: Estadísticas -->
+      @if (host().importPreviewTab() === 'statistics') {
+      <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-50 font-normal text-slate-500 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-1.5 px-2.5">DNI</th>
+              <th class="py-1.5 px-2.5">Colaborador</th>
+              <th class="py-1.5 px-2">Horas Normal / Real</th>
+              <th class="py-1.5 px-2">Retardos</th>
+              <th class="py-1.5 px-2">Sobretiempo Festivo</th>
+              <th class="py-1.5 px-2">Asistidos</th>
+              <th class="py-1.5 px-2 text-center">Faltas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+            @for (st of (host().huelleroStatisticsRows().length > 0 ? host().huelleroStatisticsRows() :
+            host().effectiveAttendanceStats());
+            track st.dni) {
+            <tr class="hover:bg-slate-50/60 transition">
+              <td class="py-1.5 px-2.5 font-mono text-slate-800">{{ st.dni }}</td>
+              <td class="py-1.5 px-2.5 text-slate-800 truncate max-w-[140px]">{{ st.name }}</td>
+              <td class="py-1.5 px-2 font-mono text-slate-700">{{ st.normalHours }} / {{ st.realHours }}</td>
+              <td class="py-1.5 px-2 font-mono text-amber-700">{{ st.lateMinutes }}m ({{ st.lateCount }})</td>
+              <td class="py-1.5 px-2 font-mono text-purple-700">{{ st.overtimeHoliday || '0:00' }}</td>
+              <td class="py-1.5 px-2 font-mono">{{ st.attendedDays }}</td>
+              <td class="py-1.5 px-2 text-center font-mono">{{ st.absencesDays || 0 }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      <!-- Vista 3: Turnos -->
+      @if (host().importPreviewTab() === 'shifts') {
+      <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-50 font-normal text-slate-500 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-1.5 px-2.5">DNI</th>
+              <th class="py-1.5 px-2.5">Colaborador</th>
+              <th class="py-1.5 px-2">Días 1 a 24 Asignados</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+            @for (sm of (host().huelleroShiftsMatrixRows().length > 0 ? host().huelleroShiftsMatrixRows() :
+            host().effectiveShiftsMatrix()); track sm.dni) {
+            <tr class="hover:bg-slate-50/60 transition">
+              <td class="py-1.5 px-2.5 font-mono text-slate-800">{{ sm.dni }}</td>
+              <td class="py-1.5 px-2.5 text-slate-800 truncate max-w-[150px]">{{ sm.name }}</td>
+              <td class="py-1.5 px-2 font-mono text-slate-500 text-[10px]">
+                Turno regular activo ({{ host().officialShifts()[0]?.name || 'Turno Mañana' }}: {{
+                host().officialShifts()[0]?.hours
+                || '07:00 - 15:00' }}) &bull; D.S. 007-2002-TR
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      <!-- Vista 4: Excepciones -->
+      @if (host().importPreviewTab() === 'exceptions') {
+      <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-50 font-normal text-slate-500 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-1.5 px-2.5">DNI</th>
+              <th class="py-1.5 px-2.5">Colaborador</th>
+              <th class="py-1.5 px-2">Fecha</th>
+              <th class="py-1.5 px-2">Entrada</th>
+              <th class="py-1.5 px-2">Salida</th>
+              <th class="py-1.5 px-2 text-right">Retardo</th>
+              <th class="py-1.5 px-2 text-right">Falta</th>
+              <th class="py-1.5 px-2.5">Notas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600 font-normal">
+            @for (ex of (host().huelleroExceptionsRows().length > 0 ? host().huelleroExceptionsRows() :
+            host().effectiveAttendanceExceptions()).slice(0, 30); track $index) {
+            <tr class="hover:bg-slate-50/60 transition">
+              <td class="py-1.5 px-2.5 font-mono text-slate-800">{{ ex.dni }}</td>
+              <td class="py-1.5 px-2.5 text-slate-800 truncate max-w-[130px]">{{ ex.name }}</td>
+              <td class="py-1.5 px-2 font-mono text-slate-500">{{ ex.date }}</td>
+              <td class="py-1.5 px-2 font-mono">{{ ex.checkIn || '--:--' }}</td>
+              <td class="py-1.5 px-2 font-mono">{{ ex.checkOut || '--:--' }}</td>
+              <td class="py-1.5 px-2 text-right font-mono text-amber-700">
+                {{ ex.lateMin > 0 ? (ex.lateMin + 'm') : '-' }}
+              </td>
+              <td class="py-1.5 px-2 text-right font-mono text-rose-700">
+                {{ ex.absMin > 0 ? (ex.absMin + 'm') : '-' }}
+              </td>
+              <td class="py-1.5 px-2.5 text-[10px] text-slate-500 truncate max-w-[120px]">{{ ex.notes || '-' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      <div
+        class="p-2.5 bg-emerald-50/70 border border-emerald-100 rounded-lg flex items-center gap-2 text-[11px] text-emerald-800 font-normal">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span>Al importar se crearán los registros de asistencia reales y los colaboradores en la nómina para el
+          cálculo exacto de la planilla.</span>
+      </div>
+      }
+
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2.5 shrink-0">
+      <button type="button" (click)="host().closeWorkeraImport()"
+        class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 font-normal text-xs rounded-xl border border-slate-200 transition shadow-2xs cursor-pointer">
+        Cancelar
+      </button>
+
+      @if (host().workeraImportPreview().length > 0) {
+      <button type="button" (click)="host().confirmWorkeraImport()" [disabled]="host().isImportingWorkera()"
+        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium text-xs rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+        @if (host().isImportingWorkera()) {
+        <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span>Importando registros reales...</span>
+        } @else {
+        <span>✓ Importar y Convertir en Datos Reales</span>
+        }
+      </button>
+      } @else {
+      <button type="button" disabled
+        class="px-3.5 py-1.5 bg-slate-100 text-slate-400 font-normal text-xs rounded-xl border border-slate-200 cursor-not-allowed">
+        Importar Reporte
+      </button>
+      }
+    </div>
+
+  </div>
+</div>
+}
+
+<!-- ==================== MODAL: EDITAR ASIGNACIÓN DE TURNO Y DESCANSO (DSO) ==================== -->
+@if (host().isEditRosterModalOpen() && host().editingRosterItem(); as item) {
+<div class="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4 animate-fade">
+  <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl p-6">
+
+    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-medium text-slate-800">Editar Asignación de Turno</h3>
+          <p class="text-[11px] text-slate-400">Modifique el horario de trabajo y descanso rotativo</p>
+        </div>
+      </div>
+      <button (click)="host().closeEditRosterModal()"
+        class="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">&times;</button>
+    </div>
+
+    <!-- Ficha del Colaborador -->
+    <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl mb-4">
+      <div class="text-xs font-medium text-slate-800">{{ item.employee.fullName }}</div>
+      <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1">
+        <span>DNI: <span class="font-normal font-mono text-slate-700">{{ item.employee.documentNumber }}</span></span>
+        <span>•</span>
+        <span class="truncate">{{ item.employee.position }} ({{ item.employee.department || 'Operaciones' }})</span>
+      </div>
+    </div>
+
+    <form (ngSubmit)="host().saveRosterAssignment()" class="space-y-4">
+      <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Turno Asignado *</label>
+        <div class="relative">
+          <select [ngModel]="host().editRosterShiftId()" (ngModelChange)="host().editRosterShiftId.set($event)"
+            name="editRosterShiftId"
+            class="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+            required>
+            @for (s of host().officialShifts(); track s.id) {
+            <option [value]="s.id">{{ s.name }} ({{ s.hours }}) — {{ s.type }}</option>
+            }
+          </select>
+          <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Día de Descanso Semanal Obligatorio (DSO)
+          *</label>
+        <div class="relative">
+          <select [ngModel]="host().editRosterRestDay()" (ngModelChange)="host().editRosterRestDay.set($event)"
+            name="editRosterRestDay"
+            class="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+            required>
+            @for (day of host().availableRestDays(); track day) {
+            <option [value]="day">{{ day }} (Día Libre / DSO)</option>
+            }
+          </select>
+          <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1">Conforme al D. Leg. 713, el descanso semanal puede ser rotativo o
+          en día distinto al domingo.</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+        <button type="button" (click)="host().closeEditRosterModal()"
+          class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-normal border border-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="host().isSavingRoster()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-xs font-normal transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+          @if (host().isSavingRoster()) {
+          <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span>Guardando...</span>
+          } @else {
+          <span>Guardar Asignación</span>
+          }
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+}
+
+<!-- ==================== MODAL: CONFIGURAR / CREAR TURNO ==================== -->
+@if (host().isShiftModalOpen()) {
+<div class="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4 animate-fade">
+  <div class="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-xl p-6 sm:p-7">
+
+    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3.5">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800">
+            {{ host().shiftForm.id ? 'Editar Turno de Trabajo' : 'Registrar Nuevo Turno' }}
+          </h3>
+          <p class="text-[11px] text-slate-400">Personalice los parámetros de jornada y control biométrico</p>
+        </div>
+      </div>
+      <button (click)="host().closeShiftModal()"
+        class="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">&times;</button>
+    </div>
+
+    <form (ngSubmit)="host().saveShift()" class="space-y-4">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre del Turno *</label>
+          <input type="text" [(ngModel)]="host().shiftForm.name" name="shiftName"
+            placeholder="ej. Partido FDS, Turno Mañana"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            required>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Código Corto *</label>
+          <input type="text" [(ngModel)]="host().shiftForm.code" name="shiftCode" placeholder="ej. TP1, TM, TN"
+            maxlength="6"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 font-mono placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            required>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-1 grid grid-cols-2 gap-1">
+        <button type="button" (click)="host().toggleSplitShiftMode(false)" [class]="!host().shiftForm.isSplitShift
+              ? 'py-1.5 px-2.5 rounded-lg bg-white text-slate-800 font-medium text-[11px] shadow-sm border border-slate-200 cursor-pointer'
+              : 'py-1.5 px-2.5 rounded-lg text-slate-500 hover:text-slate-700 text-[11px] cursor-pointer'">
+          Turno Continuo (1 Bloque)
+        </button>
+        <button type="button" (click)="host().toggleSplitShiftMode(true)" [class]="host().shiftForm.isSplitShift
+              ? 'py-1.5 px-2.5 rounded-lg bg-indigo-600 text-white font-medium text-[11px] shadow-sm cursor-pointer'
+              : 'py-1.5 px-2.5 rounded-lg text-slate-500 hover:text-slate-700 text-[11px] cursor-pointer'">
+          Turno Partido / Doble (2 Bloques)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">
+            {{ host().shiftForm.isSplitShift ? 'Bloque 1 Inicio *' : 'Hora Inicio *' }}
+          </label>
+          <input type="time" [(ngModel)]="host().shiftForm.startTime" name="shiftStart"
+            (change)="host().onShiftHoursChange()"
+            class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            required>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">
+            {{ host().shiftForm.isSplitShift ? 'Bloque 1 Fin *' : 'Hora Fin *' }}
+          </label>
+          <input type="time" [(ngModel)]="host().shiftForm.endTime" name="shiftEnd"
+            (change)="host().onShiftHoursChange()"
+            class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            required>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Duración Total (hrs)</label>
+          <input type="number" [(ngModel)]="host().shiftForm.durationHours" name="shiftDuration" step="0.5" min="1"
+            max="16" readonly
+            class="w-full px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs text-slate-600 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Sobretasa (%)</label>
+          <input type="number" [(ngModel)]="host().shiftForm.surchargePct" name="shiftSurcharge" min="0" max="100"
+            (wheel)="host().blurOnWheel($event)"
+            class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+        </div>
+      </div>
+
+      @if (host().shiftForm.isSplitShift) {
+      <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-xl p-3 space-y-2">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-indigo-900 mb-1">Bloque 2 Inicio *</label>
+            <input type="time" [(ngModel)]="host().shiftForm.startTime2" name="shiftStart2"
+              (change)="host().onShiftHoursChange()"
+              class="w-full px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              required>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-indigo-900 mb-1">Bloque 2 Fin *</label>
+            <input type="time" [(ngModel)]="host().shiftForm.endTime2" name="shiftEnd2"
+              (change)="host().onShiftHoursChange()"
+              class="w-full px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              required>
+          </div>
+        </div>
+        <p class="text-[11px] text-indigo-700 leading-snug">
+          El corte entre bloques actúa como descanso no laborado en Kiosko (no genera exceso de refrigerio): 1)
+          Ingreso B1, 2) Salida B1, 3) Reingreso B2, 4) Salida B2.
+        </p>
+      </div>
+      }
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Tipo de Turno *</label>
+          <div class="relative">
+            <select [(ngModel)]="host().shiftForm.type" name="shiftType"
+              class="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+              <option value="DIURNO">Diurno (06:00 a 22:00)</option>
+              <option value="MIXTO">Mixto (comprende diurno y nocturno)</option>
+              <option value="NOCTURNO">Nocturno (22:00 a 06:00)</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Tolerancia (min)</label>
+            <input type="number" [(ngModel)]="host().shiftForm.toleranceMinutes" name="shiftTolerance" min="0" max="60"
+              (wheel)="host().blurOnWheel($event)" placeholder="15"
+              class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Refrigerio (min)</label>
+            <input type="number" [(ngModel)]="host().shiftForm.breakMinutes" name="shiftBreak" min="0" max="120"
+              (wheel)="host().blurOnWheel($event)" placeholder="45"
+              class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-medium text-slate-600 mb-1">Descripción / Observaciones</label>
+        <input type="text" [(ngModel)]="host().shiftForm.description" name="shiftDesc"
+          placeholder="ej. Jornada ordinaria con relevo operativo"
+          class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500">
+      </div>
+
+      @if (host().shiftForm.type === 'NOCTURNO' || (host().shiftForm.surchargePct || 0) > 0) {
+      <div
+        class="p-3 bg-purple-50/80 border border-purple-200 rounded-xl flex items-center gap-2.5 text-[11px] text-purple-700">
+        <svg class="w-4 h-4 shrink-0 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Horario sujeto a piso remunerativo nocturno legal con sobretasa del +35% (D.S. 007-2002-TR).</span>
+      </div>
+      }
+
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+        <button type="button" (click)="host().closeShiftModal()"
+          class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-medium border border-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="host().isSavingShift()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-xs font-medium transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+          @if (host().isSavingShift()) {
+          <svg class="w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span>Guardando...</span>
+          } @else {
+          <span>Guardar Turno</span>
+          }
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+}
+
+<!-- Modal Ver / Editar Horario Semanal Completo del Colaborador -->
+@if (host().selectedWeeklyDetailRow(); as detailRow) {
+<div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fade">
+  <div
+    class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-sm font-semibold text-slate-800 truncate">{{ detailRow.employee.fullName }}</h3>
+          <p class="text-[11px] text-slate-400 font-mono truncate">
+            DNI {{ detailRow.employee.documentNumber }} · {{ detailRow.employee.position }} · Semana {{
+            host().weeklyScheduleWeekStart() }} al {{ host().weeklyScheduleWeekEnd() }}
+          </p>
+        </div>
+      </div>
+      <button type="button" (click)="host().closeWeeklyEmployeeDetailModal()"
+        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Resumen semanal del colaborador -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 shrink-0">
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Días Laborables</div>
+        <div class="text-sm font-semibold text-slate-800 font-mono mt-0.5">{{ detailRow.totalWorkDays }} días</div>
+      </div>
+      <div class="p-2.5 rounded-xl border text-center"
+        [class]="detailRow.overLimit48h ? 'bg-amber-50/70 border-amber-200' : 'bg-emerald-50/60 border-emerald-200'">
+        <div class="text-[10px] uppercase tracking-wider text-slate-500">Horas Netas / Sem</div>
+        <div class="text-sm font-semibold font-mono mt-0.5"
+          [class]="detailRow.overLimit48h ? 'text-amber-800' : 'text-emerald-700'">
+          {{ detailRow.totalNetHours }}h
+        </div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80 text-center">
+        <div class="text-[10px] uppercase tracking-wider text-blue-600">Horas Brutas / Sem</div>
+        <div class="text-sm font-semibold text-blue-800 font-mono mt-0.5">{{ detailRow.totalGrossHours }}h</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/80 text-center">
+        <div class="text-[10px] uppercase tracking-wider text-purple-600">Horas Nocturnas</div>
+        <div class="text-sm font-semibold text-purple-800 font-mono mt-0.5">{{ detailRow.totalNightHours }}h</div>
+      </div>
+    </div>
+
+    <!-- Detalle día por día (Lun - Dom) con edición directa -->
+    <div class="overflow-y-auto space-y-2 pr-0.5">
+      @for (cell of detailRow.days; track cell.date) {
+      <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        [class]="cell.dayOfWeek === 0 ? 'bg-amber-50/40 border-amber-200/80' : 'bg-slate-50/70 border-slate-200/80'">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-800">{{ host().getWeeklyDayFullLabel(cell.dayOfWeek) }}</span>
+            <span class="text-[11px] font-mono text-slate-400">{{ cell.date }}</span>
+            <span [class]="cell.isRestDay
+                ? 'text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600'
+                : (cell.type === 'NOCTURNO'
+                  ? 'text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700'
+                  : (cell.type === 'MIXTO'
+                    ? 'text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+                    : 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700'))">
+              {{ cell.isRestDay ? 'Descanso' : cell.type }}
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
+            <span>{{ cell.shiftName }}</span>
+            @if (!cell.isRestDay) {
+            <span class="font-mono text-slate-600">· {{ cell.netHours }}h netas</span>
+            <span class="font-mono text-blue-600">· {{ cell.grossHours }}h brutas</span>
+            @if (cell.nightHours > 0) {
+            <span class="font-mono text-purple-600">· {{ cell.nightHours }}h noct.</span>
+            }
+            }
+          </div>
+        </div>
+
+        <div class="relative sm:w-64 shrink-0">
+          <select [ngModel]="cell.shiftId"
+            (ngModelChange)="host().onWeeklyCellShiftChange(detailRow.employee.id, cell.date, $event)"
+            class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-blue-500 cursor-pointer">
+            @for (s of host().officialShifts(); track s.id) {
+            <option [value]="s.id">{{ s.hours }} ({{ s.code }})</option>
+            }
+            <option value="DSO">DSO · Descanso Semanal</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <div
+      class="pt-4 mt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+      <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+        <input type="checkbox" [ngModel]="host().weeklySaveAsTemplate()"
+          (ngModelChange)="host().weeklySaveAsTemplate.set($event)"
+          class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+        <span>Usar también como plantilla base</span>
+      </label>
+
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" (click)="host().closeWeeklyEmployeeDetailModal()"
+          class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-medium border border-slate-200 transition cursor-pointer">
+          Cerrar
+        </button>
+        <button type="button" (click)="host().saveWeeklyScheduleChanges(); host().closeWeeklyEmployeeDetailModal()"
+          [disabled]="host().isSavingWeeklySchedule()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-xs font-medium transition shadow-xs cursor-pointer">
+          {{ host().isSavingWeeklySchedule() ? 'Guardando...' : 'Guardar Cambios' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Modal de Marcación Manual (Contingencia RRHH) -->
+@if (host().isPunchModalOpen()) {
+<div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fade">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <div>
+          <h3 class="text-sm font-medium text-slate-800">Registrar Marcación Manual (Contingencia RRHH)</h3>
+          <p class="text-xs text-slate-400">Regularización administrativa</p>
+        </div>
+      </div>
+      <button type="button" (click)="host().closePunchModal()"
+        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-3.5 max-h-[80vh] overflow-y-auto pr-1">
+      <!-- Colaborador y Estado de Marcaciones del Día -->
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Colaborador *</label>
+        <div class="relative">
+          <select [ngModel]="host().punchSelectedEmployeeId()"
+            (ngModelChange)="host().punchSelectedEmployeeId.set($event)"
+            class="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition cursor-pointer">
+            <option value="" disabled>Seleccione un colaborador...</option>
+            @for (emp of host().tenantEmployees(); track emp.id) {
+            <option [value]="emp.id">{{ emp.documentNumber }} — {{ emp.fullName }} ({{ emp.position }})</option>
+            }
+          </select>
+          <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Fecha de Marcación *</label>
+          <input type="date" [ngModel]="host().punchCustomDate()" (ngModelChange)="host().punchCustomDate.set($event)"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">Día al que pertenece la asistencia.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Hora de Marcación *</label>
+          <input type="time" [ngModel]="host().punchCustomTime()" (ngModelChange)="host().punchCustomTime.set($event)"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">Hora exacta en que ocurrió el evento.</p>
+        </div>
+      </div>
+
+      @if (host().punchSelectedEmployeeStatus(); as empStatus) {
+      <div class="px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between gap-2"
+        [class]="empStatus.isCompleted ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-blue-50/70 border-blue-200/80 text-blue-800'">
+        <span>Siguiente paso ({{ host().formatDateDMY(host().punchCustomDate()) }}): <strong>{{ empStatus.nextStepLabel }}</strong></span>
+        <span class="font-mono font-semibold shrink-0">{{ empStatus.punchesCount }}/4</span>
+      </div>
+      }
+
+      <!-- Justificación Obligatoria de la Contingencia -->
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Justificación del Registro Manual *</label>
+        <div class="relative">
+          <select [ngModel]="host().punchJustificationReason()"
+            (ngModelChange)="host().onPunchJustificationReasonChange($event)"
+            class="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition cursor-pointer">
+            <option value="Olvido de marcación por el colaborador">Olvido de marcación por el colaborador</option>
+            <option value="Falla de cámara o conectividad en kiosko tablet">Falla de cámara o conectividad en kiosko
+              tablet</option>
+            <option value="Corte de fluido eléctrico o red en sede">Corte de fluido eléctrico o red en sede</option>
+            <option value="Comisión de servicio externa / salida autorizada">Comisión de servicio externa / salida
+              autorizada</option>
+            <option value="Regularización aprobada por jefatura">Regularización aprobada por jefatura</option>
+            <option value="Otros">Otros</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5">Esta justificación quedará registrada en el historial de
+          auditoría de RRHH.</p>
+      </div>
+
+      <!-- Autorización Obligatoria con Clave de Supervisor -->
+      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Contraseña de Encargado / Supervisor *
+          </label>
+          @if (host().punchManagerPassword().trim()) {
+          <span class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Clave ingresada
+          </span>
+          } @else {
+          <span class="text-[10px] text-amber-600 font-medium">Requerida para habilitar</span>
+          }
+        </div>
+        <div class="relative">
+          <input [type]="host().punchShowPassword() ? 'text' : 'password'" [ngModel]="host().punchManagerPassword()"
+            (ngModelChange)="host().punchManagerPassword.set($event)"
+            placeholder="Ingrese su contraseña para habilitar el botón..."
+            class="w-full pl-3 pr-10 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:border-blue-500 outline-none transition font-mono">
+          <button type="button" (click)="host().punchShowPassword.set(!host().punchShowPassword())"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+            @if (host().punchShowPassword()) {
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+            </svg>
+            } @else {
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            }
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400">Ingrese la clave de su usuario administrador o supervisor para validar
+          la operación.</p>
+      </div>
+
+      @if (host().lastPunchMessage()) {
+      <div
+        class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span>{{ host().lastPunchMessage() }}</span>
+      </div>
+      }
+
+      <div class="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+        @if (!host().punchManagerPassword().trim()) {
+        <span class="text-[11px] text-amber-600 font-medium flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          Ingrese clave de encargado
+        </span>
+        } @else {
+        <span></span>
+        }
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="host().closePunchModal()"
+            class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-medium border border-slate-200 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" (click)="host().submitPunch()"
+            [disabled]="host().isPunching() || !host().punchSelectedEmployeeId() || !host().punchCustomDate().trim() || !host().punchCustomTime().trim() || !host().punchManagerPassword().trim() || !host().punchJustificationReason().trim()"
+            class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-medium transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+            @if (host().isPunching()) {
+            <svg class="w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span>Validando y Registrando...</span>
+            } @else {
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Autorizar y Registrar</span>
+            }
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+}
+
+
+
+<!-- ==================== MODAL: CORRECCIÓN AUDITADA DE MARCACIÓN (SUNAFIL) ==================== -->
+@if (host().isAttendanceCorrectModalOpen() && host().correctingAttendanceRecord(); as crecord) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
+  style="z-index: 70;">
+  <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+      <div>
+        <h3 class="text-sm font-semibold text-slate-800">Corregir Marcación con Auditoría</h3>
+        <p class="text-xs text-slate-500 mt-0.5">{{ crecord.employee.fullName }} · {{ crecord.employee.documentType ||
+          'DNI' }} {{ crecord.employee.documentNumber }}</p>
+      </div>
+      <button type="button" (click)="host().closeAttendanceCorrectModal()"
+        class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-800">
+        Toda modificación queda registrada en el log inmutable de auditoría SUNAFIL (antes, después, usuario, fecha y
+        motivo).
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Ingreso (HH:MM)</label>
+          <input type="time" [ngModel]="host().corrCheckIn()" (ngModelChange)="host().corrCheckIn.set($event)"
+            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Salida Refrigerio (HH:MM)</label>
+          <input type="time" [ngModel]="host().corrLunchOut()" (ngModelChange)="host().corrLunchOut.set($event)"
+            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Retorno Refrigerio (HH:MM)</label>
+          <input type="time" [ngModel]="host().corrLunchReturn()" (ngModelChange)="host().corrLunchReturn.set($event)"
+            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Salida Jornada (HH:MM)</label>
+          <input type="time" [ngModel]="host().corrCheckOut()" (ngModelChange)="host().corrCheckOut.set($event)"
+            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-600 mb-1">Estado de la Jornada</label>
+        <div class="relative">
+          <select [ngModel]="host().corrStatus()" (ngModelChange)="host().corrStatus.set($event)"
+            class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+            <option value="PRESENT">Puntual</option>
+            <option value="LATE">Tardanza</option>
+            <option value="ABSENT">Falta Injustificada</option>
+            <option value="EXCUSED">Falta Justificada / Licencia</option>
+            <option value="VACATION">Vacaciones</option>
+            <option value="HOLIDAY">Feriado</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-600 mb-1">Motivo de Corrección * (mín. 5 caracteres)</label>
+        <textarea rows="2" [ngModel]="host().corrReason()" (ngModelChange)="host().corrReason.set($event)"
+          placeholder="Ej. Error de lectura biométrica en retorno de refrigerio, regularizado con papeleta N° 014."
+          class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500 resize-none"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-600 mb-1">Contraseña de Autorización (Supervisor / RRHH) *</label>
+        <input type="password" [ngModel]="host().corrManagerPassword()"
+          (ngModelChange)="host().corrManagerPassword.set($event)"
+          placeholder="Ingrese su contraseña para firmar la corrección"
+          class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 outline-none focus:border-blue-500">
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2">
+      <button type="button" (click)="host().closeAttendanceCorrectModal()"
+        class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 text-xs rounded-xl border border-slate-200 transition cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="host().submitAttendanceCorrection()"
+        [disabled]="host().isSavingAttendanceCorrection()"
+        class="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50">
+        {{ host().isSavingAttendanceCorrection() ? 'Guardando...' : 'Guardar y Auditar' }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ==================== MODAL: LOG DE AUDITORÍA DE ASISTENCIA (SUNAFIL) ==================== -->
+@if (host().isAttendanceAuditModalOpen()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
+  style="z-index: 70;">
+  <div
+    class="bg-white w-full max-w-3xl max-h-[85vh] rounded-2xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+      <div>
+        <h3 class="text-sm font-semibold text-slate-800">Auditoría Inmutable de Asistencia (D.S. N° 004-2006-TR)</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Historial de correcciones, marcaciones manuales y detección de
+          inasistencias</p>
+      </div>
+      <button type="button" (click)="host().isAttendanceAuditModalOpen.set(false)"
+        class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 overflow-y-auto flex-1 space-y-3">
+      @if (host().isLoadingAttendanceAudit()) {
+      <div class="py-10 text-center text-xs text-slate-500">Cargando registros de auditoría...</div>
+      } @else if (host().attendanceAuditLogs().length === 0) {
+      <div class="py-10 text-center text-xs text-slate-500">No se registran modificaciones ni contingencias manuales
+        en el historial.</div>
+      } @else {
+      @for (log of host().attendanceAuditLogs(); track log.id) {
+      <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-medium border"
+              [class]="log.action === 'ATTENDANCE_CORRECTED' ? 'bg-amber-50 text-amber-700 border-amber-200' : (log.action === 'ATTENDANCE_AUTO_ABSENCE' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200')">
+              {{ log.action }}
+            </span>
+            <span class="text-xs font-medium text-slate-700">{{ log.userEmail }}</span>
+            <span class="text-[11px] text-slate-400">({{ log.userRole }})</span>
+          </div>
+          <span class="text-[11px] text-slate-500">{{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+        </div>
+        @if (log.details?.employeeName || log.details?.fullName) {
+        <div class="text-xs text-slate-700">
+          <strong class="font-medium">Colaborador:</strong> {{ log.details.employeeName || log.details.fullName }} ({{
+          log.details.documentNumber || '-' }}) ·
+          <strong class="font-medium">Fecha jornada:</strong> {{ log.details.date || '-' }}
+        </div>
+        }
+        @if (log.details?.reason) {
+        <div class="text-xs text-slate-600"><strong class="font-medium">Motivo:</strong> {{ log.details.reason }}
+        </div>
+        }
+        @if (log.details?.before || log.details?.after) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 text-[11px]">
+          @if (log.details?.before) {
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80 text-slate-600">
+            <div class="font-medium text-slate-500 mb-0.5">Antes</div>
+            <div>Estado: {{ log.details.before.status || '-' }} · Ingreso: {{
+              host().formatTime(log.details.before.checkIn) }} · Salida: {{
+              host().formatTime(log.details.before.checkOut) }}</div>
+          </div>
+          }
+          @if (log.details?.after) {
+          <div class="p-2 rounded-lg bg-white border border-emerald-200/80 text-slate-700">
+            <div class="font-medium text-emerald-700 mb-0.5">Después</div>
+            <div>Estado: {{ log.details.after.status || '-' }} · Ingreso: {{
+              host().formatTime(log.details.after.checkIn) }} · Salida: {{ host().formatTime(log.details.after.checkOut)
+              }}</div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+      }
+      }
+    </div>
+
+    <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex justify-end">
+      <button type="button" (click)="host().isAttendanceAuditModalOpen.set(false)"
+        class="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs rounded-xl border border-slate-200 transition cursor-pointer">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ==================== MODAL: DETALLE / FICHA DE MARCACIÓN BIOMÉTRICA ==================== -->
+@if (host().isAttendanceDetailModalOpen() && host().selectedAttendanceRecord(); as rec) {
+<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade">
+  <div
+    class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-w-lg w-full overflow-hidden animate-scale-in">
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100 shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-medium text-slate-800">Ficha de Asistencia Biométrica</h3>
+          <p class="text-[11px] text-slate-400 font-normal">Trazabilidad de marcaciones y jornada reglamentaria</p>
+        </div>
+      </div>
+      <button type="button" (click)="host().closeAttendanceDetail()"
+        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6 space-y-4">
+      <!-- Colaborador Banner -->
+      <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium text-slate-800">{{ host().getEmployeeDisplayName(rec) }}</div>
+          <div class="text-[11px] text-slate-500 font-normal mt-0.5">
+            DNI: <span class="font-mono text-slate-700">{{ host().getEmployeeDni(rec) }}</span> &bull; {{
+            host().getEmployeeDept(rec) }}
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] text-slate-400 font-normal uppercase">Fecha</div>
+          <div class="text-xs font-mono font-medium text-slate-800">{{ host().formatAttendanceDate(rec.date) }}</div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de 4 Marcaciones -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 bg-white border border-slate-200 rounded-xl">
+          <div class="text-[10px] text-slate-400 font-normal uppercase">1° Ingreso Laboral</div>
+          <div class="text-base font-mono font-medium text-slate-800 mt-1">
+            {{ host().formatTime(rec.checkIn) }}
+          </div>
+          <div class="text-[10px] text-slate-500 font-normal mt-0.5">Horario oficial: {{
+            host().getEmployeeShift(rec)?.startTime || '07:00' }}</div>
+        </div>
+
+        <div class="p-3 bg-white border border-slate-200 rounded-xl">
+          <div class="text-[10px] text-slate-400 font-normal uppercase">2° Salida Refrigerio</div>
+          <div class="text-base font-mono font-medium text-slate-800 mt-1">
+            {{ host().formatTime(rec.lunchOut) }}
+          </div>
+          <div class="text-[10px] text-slate-500 font-normal mt-0.5">Pausa reglamentaria</div>
+        </div>
+
+        <div class="p-3 bg-white border border-slate-200 rounded-xl">
+          <div class="text-[10px] text-slate-400 font-normal uppercase">3° Vuelta Refrigerio</div>
+          <div class="text-base font-mono font-medium text-slate-800 mt-1">
+            {{ host().formatTime(rec.lunchReturn) }}
+          </div>
+          <div class="text-[10px] text-slate-500 font-normal mt-0.5">{{ host().editLunchMinutes() }} minutos asignados
+          </div>
+        </div>
+
+        <div class="p-3 bg-white border border-slate-200 rounded-xl">
+          <div class="text-[10px] text-slate-400 font-normal uppercase">4° Salida Jornada</div>
+          <div class="text-base font-mono font-medium text-slate-800 mt-1">
+            {{ host().formatTime(rec.checkOut) }}
+          </div>
+          <div class="text-[10px] text-slate-500 font-normal mt-0.5">Fin de turno diario</div>
+        </div>
+      </div>
+
+      <!-- Métricas Calculadas -->
+      <div class="p-3.5 bg-slate-50/70 border border-slate-200/80 rounded-xl space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-normal">Horas Efectivas Computables:</span>
+          <span class="font-mono font-medium text-slate-800">{{ rec.effectiveHours || 0 }} hrs</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-normal">Minutos de Tardanza:</span>
+          <span class="font-mono font-normal"
+            [class]="rec.lateMinutes > 0 ? 'text-amber-700 font-medium' : 'text-slate-600'">
+            {{ rec.lateMinutes || 0 }} min
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-normal">Salida Anticipada:</span>
+          <span class="font-mono font-normal text-slate-600">{{ rec.earlyLeaveMinutes || 0 }} min</span>
+        </div>
+        @if ((rec.holidayOvertimeHours || 0) > 0) {
+        <div class="flex items-center justify-between text-purple-700">
+          <span class="font-normal">Sobretiempo en Festivo / DSO:</span>
+          <span class="font-mono font-medium">+{{ rec.holidayOvertimeHours }} hrs</span>
+        </div>
+        }
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-normal">Dispositivo Origen:</span>
+          <span class="text-slate-700">{{ rec.deviceSource || 'Huellero Biométrico ZKTeco' }}</span>
+        </div>
+      </div>
+
+      @if (rec.notes) {
+      <div class="p-3 bg-blue-50/50 border border-blue-100 rounded-xl text-xs">
+        <div class="text-blue-600 font-normal text-[10px] uppercase tracking-wider">Observaciones Registradas</div>
+        <div class="text-slate-700 mt-0.5">{{ rec.notes }}</div>
+      </div>
+      }
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end">
+      <button type="button" (click)="host().closeAttendanceDetail()"
+        class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-600 font-normal text-xs rounded-xl border border-slate-200 transition shadow-2xs cursor-pointer">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+}

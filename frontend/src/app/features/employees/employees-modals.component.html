@@ -1,0 +1,724 @@
+  <!-- ==================== MODAL: ALTA NUEVO COLABORADOR (T-REGISTRO) ==================== -->
+  @if (host().isNewEmployeeModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header Sticky -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">{{ host().editingEmployeeId() ? 'Editar Colaborador (T-Registro
+              SUNAT)' : 'Registrar Nuevo Colaborador (Alta T-Registro)' }}</h3>
+            <p class="text-xs text-slate-400 mt-0.5">{{ host().editingEmployeeId() ? 'Modificación de legajo laboral y
+              condiciones del colaborador' : 'Incorporación a la nómina de ' + host().currentTenant()?.businessName }}</p>
+          </div>
+        </div>
+        <button (click)="host().closeNewEmployeeModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Formulario con Cuerpo Desplazable y Footer Sticky -->
+      <form (ngSubmit)="host().onSaveEmployee()" class="flex-1 flex flex-col overflow-hidden m-0">
+        <div class="flex-1 overflow-y-auto p-5 space-y-3.5 text-xs">
+          <!-- 1. Fecha de Inicio de Labores, Fecha de Nacimiento y Documento de Identidad -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            <!-- Fecha de Inicio de Labores -->
+            <div class="sm:col-span-3">
+              <label class="block text-slate-700 font-medium text-xs mb-1.5">Fecha de Ingreso *</label>
+              <div class="relative">
+                <input type="date" [(ngModel)]="host().newEmployee.hireDate" (input)="host().clearFieldError('hireDate')"
+                  name="hireDate" required [class.border-red-400]="host().employeeFormErrors()['hireDate']"
+                  [class.ring-2]="host().employeeFormErrors()['hireDate']"
+                  [class.ring-red-400/20]="host().employeeFormErrors()['hireDate']"
+                  [class.border-slate-300]="!host().employeeFormErrors()['hireDate']"
+                  class="w-full px-2.5 py-2 bg-white border rounded-xl text-xs text-slate-800 font-medium outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 shadow-2xs">
+              </div>
+              @if (host().employeeFormErrors()['hireDate']) {
+              <span class="text-[10px] text-red-600 font-medium mt-1 block">{{ host().employeeFormErrors()['hireDate'] }}</span>
+              }
+            </div>
+
+            <!-- Fecha de Nacimiento (Cumpleaños) -->
+            <div class="sm:col-span-3">
+              <label class="block text-slate-700 font-medium text-xs mb-1.5">F. Nacimiento</label>
+              <input type="date" [(ngModel)]="host().newEmployee.birthDate" name="birthDate"
+                class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 font-medium outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 shadow-2xs">
+            </div>
+
+            <!-- Documento de Identidad & Búsqueda RENIEC -->
+            <div class="sm:col-span-6">
+              <label class="block text-slate-700 font-medium text-xs mb-1.5">Documento de Identidad *</label>
+              <div class="flex items-center rounded-xl border overflow-hidden bg-white transition shadow-2xs"
+                [class.border-red-400]="host().employeeFormErrors()['documentNumber']"
+                [class.ring-2]="host().employeeFormErrors()['documentNumber']"
+                [class.ring-red-400/20]="host().employeeFormErrors()['documentNumber']"
+                [class.border-slate-300]="!host().employeeFormErrors()['documentNumber']"
+                [class.focus-within:border-blue-600]="!host().employeeFormErrors()['documentNumber']"
+                [class.focus-within:ring-2]="!host().employeeFormErrors()['documentNumber']"
+                [class.focus-within:ring-blue-500/20]="!host().employeeFormErrors()['documentNumber']">
+                <div class="relative shrink-0 border-r border-slate-200 bg-slate-50">
+                  <select [(ngModel)]="host().newEmployee.documentType" (change)="host().onDocumentTypeChange()" name="documentType"
+                    class="appearance-none pl-3 pr-7 py-2 text-xs font-semibold text-slate-700 bg-transparent outline-none cursor-pointer">
+                    <option value="01">DNI</option>
+                    <option value="04">Carné de Extranjería</option>
+                    <option value="07">Pasaporte</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+                <input type="text" [value]="host().newEmployee.documentNumber" (input)="host().onDniInput($event)"
+                  (keydown.enter)="$event.preventDefault(); host().newEmployee.documentType === '01' && host().searchDni(host().newEmployee.documentNumber, true)"
+                  name="documentNumber" [attr.maxlength]="host().newEmployee.documentType === '01' ? 8 : 15"
+                  [attr.inputmode]="host().newEmployee.documentType === '01' ? 'numeric' : 'text'"
+                  [placeholder]="host().newEmployee.documentType === '01' ? 'Ingrese DNI (8 dígitos)...' : (host().newEmployee.documentType === '04' ? 'Ej. 001234567 (Carné de Extranjería)...' : 'Ej. PA1234567 (Pasaporte alfanumérico)...')"
+                  class="flex-1 px-3 py-2 text-xs text-slate-800 font-medium outline-none bg-transparent uppercase">
+                @if (host().newEmployee.documentType === '01') {
+                <button type="button" (click)="host().searchDni(host().newEmployee.documentNumber, true)"
+                  [disabled]="host().isDniSearching()"
+                  class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
+                  title="Consultar número de DNI en RENIEC / Base de Datos">
+                  @if (host().isDniSearching()) {
+                  <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  <span>Buscando...</span>
+                  } @else {
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Buscar</span>
+                  }
+                </button>
+                } @else {
+                <span
+                  class="px-3 py-2 bg-slate-50 border-l border-slate-200 text-slate-500 font-medium text-[11px] shrink-0">
+                  Registro Manual
+                </span>
+                }
+              </div>
+              @if (host().employeeFormErrors()['documentNumber']) {
+              <span class="text-[10px] text-red-600 font-medium mt-1 block">{{ host().employeeFormErrors()['documentNumber'] }}</span>
+              }
+            </div>
+          </div>
+          @if (host().dniSearchError()) {
+          <div
+            class="p-3 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs text-amber-900 flex items-start justify-between gap-2.5 shadow-2xs animate-fade">
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div class="space-y-0.5">
+                <span class="font-bold text-amber-950 block">Aviso de Validación</span>
+                <span class="text-amber-800 font-medium block leading-snug">{{ host().dniSearchError() }}</span>
+              </div>
+            </div>
+            <button type="button" (click)="host().dniSearchError.set(null)"
+              class="text-amber-500 hover:text-amber-800 p-1 hover:bg-amber-100 rounded-lg transition cursor-pointer"
+              title="Cerrar aviso">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          }
+          <!-- 2. Nombres y Apellidos -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Nombres *</label>
+              <input type="text" [(ngModel)]="host().newEmployee.firstName" (input)="host().clearFieldError('firstName')"
+                name="firstName" required placeholder="Ej. Juan Carlos"
+                [class.border-red-400]="host().employeeFormErrors()['firstName']"
+                [class.ring-1]="host().employeeFormErrors()['firstName']"
+                [class.ring-red-400]="host().employeeFormErrors()['firstName']"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition font-medium">
+              @if (host().employeeFormErrors()['firstName']) {
+              <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['firstName'] }}</span>
+              }
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Apellido Paterno *</label>
+              <input type="text" [(ngModel)]="host().newEmployee.paternalSurname" (input)="host().clearFieldError('paternalSurname')"
+                name="paternalSurname" required placeholder="Ej. Pérez"
+                [class.border-red-400]="host().employeeFormErrors()['paternalSurname']"
+                [class.ring-1]="host().employeeFormErrors()['paternalSurname']"
+                [class.ring-red-400]="host().employeeFormErrors()['paternalSurname']"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition font-medium">
+              @if (host().employeeFormErrors()['paternalSurname']) {
+              <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['paternalSurname'] }}</span>
+              }
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Apellido Materno</label>
+              <input type="text" [(ngModel)]="host().newEmployee.maternalSurname" (input)="host().clearFieldError('maternalSurname')"
+                name="maternalSurname" placeholder="Segundo apellido (opcional si cuenta con uno solo)"
+                [class.border-red-400]="host().employeeFormErrors()['maternalSurname']"
+                [class.ring-1]="host().employeeFormErrors()['maternalSurname']"
+                [class.ring-red-400]="host().employeeFormErrors()['maternalSurname']"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition font-medium">
+              @if (host().employeeFormErrors()['maternalSurname']) {
+              <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['maternalSurname'] }}</span>
+              }
+            </div>
+          </div>
+          <!-- 3. Cargo, Área y Régimen Laboral -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Cargo / Puesto *</label>
+              <input type="text" [(ngModel)]="host().newEmployee.position" (input)="host().clearFieldError('position')"
+                name="position" required placeholder="Ej. Asistente de Operaciones"
+                [class.border-red-400]="host().employeeFormErrors()['position']"
+                [class.ring-1]="host().employeeFormErrors()['position']"
+                [class.ring-red-400]="host().employeeFormErrors()['position']"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition">
+              @if (host().employeeFormErrors()['position']) {
+              <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['position'] }}</span>
+              }
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Área / Centro de Costos</label>
+              <input type="text" [(ngModel)]="host().newEmployee.department" name="department" placeholder="Ej. Operaciones"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Régimen Laboral *</label>
+              <div class="relative">
+                <select [(ngModel)]="host().newEmployee.regime" name="regime"
+                  class="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition cursor-pointer">
+                  <option value="DL_728">Régimen General (D.L. 728 - 100% Benef.)</option>
+                  <option value="REMYPE_PEQUENA">REMYPE Pequeña Empresa (50% Benef., 15d vac.)</option>
+                  <option value="REMYPE_MICRO">REMYPE Microempresa (Sin CTS/Grati, 15d vac.)</option>
+                  <option value="AGRARIO_LEY_31110">Régimen Agrario (Ley N° 31110 - BETA 30%)</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Sueldo Básico & Asignación Familiar & Sistema Previsional -->
+          <div class="p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label class="block text-slate-700 font-medium text-[11px] mb-1">Sueldo Básico Mensual (S/) *</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-2 text-xs font-medium text-slate-400">S/</span>
+                  <input type="number" [(ngModel)]="host().newEmployee.basicSalary" name="basicSalary" min="1230" step="50"
+                    required (wheel)="host().onSalaryWheel($event)" (blur)="host().onSalaryBlur()"
+                    [class.border-red-400]="host().employeeFormErrors()['basicSalary']"
+                    [class.ring-1]="host().employeeFormErrors()['basicSalary']"
+                    [class.ring-red-400]="host().employeeFormErrors()['basicSalary']"
+                    class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-semibold focus:ring-1 focus:ring-blue-500 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                </div>
+                @if (host().employeeFormErrors()['basicSalary']) {
+                <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['basicSalary'] }}</span>
+                }
+              </div>
+              <div class="pt-1 sm:pt-0">
+                <label
+                  class="flex items-center gap-2.5 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:border-slate-300 transition">
+                  <input type="checkbox" [(ngModel)]="host().newEmployee.hasFamilyAllowance" name="hasFamilyAllowance"
+                    class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer">
+                  <div>
+                    <span class="font-medium text-slate-700 text-xs block leading-tight">Aplica Asignación
+                      Familiar</span>
+                    <span class="text-[10px] text-slate-400 block">+10% RMV vigente (+ S/ 123.00)</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <!-- Previsión Social (ONP / AFPs) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200/60">
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Sistema Previsional *</label>
+                <div class="relative">
+                  <select [(ngModel)]="host().newEmployee.pensionSystem" name="pensionSystem"
+                    class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition cursor-pointer">
+                    <option value="ONP">ONP (D.L. 19990 - 13.00% Retención Única)</option>
+                    <option value="INTEGRA">AFP Integra (Comisión Flujo: 1.55% · Mixta: 0.82%)</option>
+                    <option value="PRIMA">AFP Prima (Comisión Flujo: 1.60% · Mixta: 1.25%)</option>
+                    <option value="PROFUTURO">AFP Profuturo (Comisión Flujo: 1.69% · Mixta: 1.20%)</option>
+                    <option value="HABITAT">AFP Habitat (Comisión Flujo: 1.47% · Mixta: 1.25%)</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Tipo de Comisión AFP</label>
+                <div class="relative">
+                  <select [(ngModel)]="host().newEmployee.afpCommissionType" name="afpCommissionType"
+                    [disabled]="host().newEmployee.pensionSystem === 'ONP'"
+                    class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition cursor-pointer disabled:bg-slate-100 disabled:text-slate-400">
+                    <option value="MIXTA">Comisión Mixta / Saldo (0% en Boleta)</option>
+                    <option value="FLUJO">Comisión por Flujo (% Descuento en Boleta)</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <!-- Ingresos Adicionales, Salud (EsSalud/EPS), SCTR y Vida Ley -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/60">
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Movilidad Supeditada (S/)</label>
+                <input type="number" min="0" step="10" [(ngModel)]="host().newEmployee.mobilityAllowance"
+                  name="mobilityAllowance"
+                  class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                <span class="text-[10px] text-slate-400">No remunerativa (según asistencia)</span>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Bonificación Fija (S/)</label>
+                <input type="number" min="0" step="10" [(ngModel)]="host().newEmployee.fixedBonus" name="fixedBonus"
+                  class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                <span class="text-[10px] text-slate-400">Regular afecta a planilla</span>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Comisiones Fijas (S/)</label>
+                <input type="number" min="0" step="10" [(ngModel)]="host().newEmployee.fixedCommission" name="fixedCommission"
+                  class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+                <span class="text-[10px] text-slate-400">Afecta a AFP/ONP/EsSalud</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/60 items-center">
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Sistema de Salud Empleador</label>
+                <div class="relative">
+                  <select [(ngModel)]="host().newEmployee.healthSystem" name="healthSystem"
+                    class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none cursor-pointer">
+                    <option value="ESSALUD">EsSalud Regular (9.00%)</option>
+                    <option value="EPS">EsSalud + EPS (6.75% + 2.25%)</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <label
+                class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer mt-3 sm:mt-4">
+                <input type="checkbox" [(ngModel)]="host().newEmployee.hasSctr" name="hasSctr"
+                  class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer">
+                <div>
+                  <span class="font-medium text-slate-700 text-xs block leading-tight">Afecto a SCTR</span>
+                  <span class="text-[10px] text-slate-400 block">Actividad de riesgo</span>
+                </div>
+              </label>
+              <label
+                class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer mt-3 sm:mt-4">
+                <input type="checkbox" [(ngModel)]="host().newEmployee.hasLifeInsurance" name="hasLifeInsurance"
+                  class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer">
+                <div>
+                  <span class="font-medium text-slate-700 text-xs block leading-tight">Seguro Vida Ley</span>
+                  <span class="text-[10px] text-slate-400 block">Obligatorio desde 1er día</span>
+                </div>
+              </label>
+            </div>
+            @if (host().newEmployee.regime === 'AGRARIO_LEY_31110') {
+            <label
+              class="flex items-center gap-2.5 p-2 bg-amber-50/70 border border-amber-200 rounded-lg cursor-pointer">
+              <input type="checkbox" [(ngModel)]="host().newEmployee.agrarianDailyBenefits" name="agrarianDailyBenefits"
+                class="w-4 h-4 rounded text-amber-600 border-amber-300 cursor-pointer">
+              <div>
+                <span class="font-medium text-amber-900 text-xs block leading-tight">Prorratear CTS (9.72%) y
+                  Gratificación (16.66%) en Boleta (Ley N° 31110)</span>
+                <span class="text-[10px] text-amber-700 block">Desmarcar solo si el trabajador eligió abono
+                  semestral</span>
+              </div>
+            </label>
+            }
+          </div>
+          <!-- 6. Banco y Cuenta de Haberes -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Banco de Haberes</label>
+              <div class="relative">
+                <select [(ngModel)]="host().newEmployee.bankName" name="bankName"
+                  class="w-full appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition cursor-pointer">
+                  <option value="BCP">BCP (Banco de Crédito)</option>
+                  <option value="BBVA">BBVA Continental</option>
+                  <option value="INTERBANK">Interbank</option>
+                  <option value="SCOTIABANK">Scotiabank</option>
+                  <option value="NACION">Banco de la Nación</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Número de Cuenta</label>
+              <input type="text" [(ngModel)]="host().newEmployee.bankAccountNumber" name="bankAccountNumber"
+                placeholder="ej. 191-12345678-0-12"
+                class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-[11px] mb-1">Código Interbancario (CCI)</label>
+              <input type="text" [(ngModel)]="host().newEmployee.bankCci" name="bankCci"
+                placeholder="ej. 002-191-001234567801-23"
+                class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-200/80">
+            <p class="text-[11px] font-semibold text-slate-700 mb-2">
+              Cuenta Bancaria CTS (Intangible — D. Leg. N° 650)
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">Entidad Depositaria CTS</label>
+                <div class="relative">
+                  <select [(ngModel)]="host().newEmployee.ctsBankName" name="ctsBankName"
+                    class="appearance-none w-full pl-3 pr-8 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none cursor-pointer">
+                    <option value="BCP">BCP</option>
+                    <option value="BBVA">BBVA</option>
+                    <option value="INTERBANK">Interbank</option>
+                    <option value="SCOTIABANK">Scotiabank</option>
+                    <option value="CAJA_AREQUIPA">Caja Arequipa</option>
+                    <option value="CAJA_HUANCAYO">Caja Huancayo</option>
+                    <option value="CAJA_PIURA">Caja Piura</option>
+                    <option value="BANBIF">BanBif</option>
+                    <option value="NACION">Banco de la Nación</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">N° Cuenta CTS</label>
+                <input type="text" [(ngModel)]="host().newEmployee.ctsAccountNumber" name="ctsAccountNumber"
+                  placeholder="ej. 191-98765432-0-45"
+                  class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium text-[11px] mb-1">CCI Cuenta CTS (20 dígitos)</label>
+                <input type="text" [(ngModel)]="host().newEmployee.ctsCci" name="ctsCci"
+                  placeholder="ej. 002-191-009876543245-10"
+                  class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Footer con Botones -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-3">
+          <button type="button" (click)="host().closeNewEmployeeModal()"
+            class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-xl text-xs border border-slate-300 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="host().isSavingEmployee()"
+            class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl text-xs transition cursor-pointer shadow-xs flex items-center gap-1.5">
+            @if (host().isSavingEmployee()) {
+            <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span>{{ host().editingEmployeeId() ? 'Guardando cambios...' : 'Registrando...' }}</span>
+            } @else {
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ host().editingEmployeeId() ? 'Guardar Cambios' : 'Registrar en Planilla' }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+
+  <!-- ==================== MODAL: DAR DE BAJA / CESE LABORAL (T-REGISTRO SUNAT) ==================== -->
+  @if (host().isTerminateEmployeeModalOpen()) {
+  <div
+    class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade">
+    <div
+      class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-scale-up">
+
+      <!-- Header Sticky -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-rose-50/50 shrink-0">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">Dar de Baja al Colaborador (Cese Laboral)</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Registro oficial de fin de periodo laboral (T-Registro / PLAME)
+            </p>
+          </div>
+        </div>
+        <button (click)="host().closeTerminateEmployeeModal()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body Desplazable -->
+      <div class="p-4 sm:p-5 space-y-3 text-xs overflow-y-auto flex-1">
+
+        <!-- Tarjeta de Colaborador -->
+        <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider block">Colaborador
+              Seleccionado</span>
+            <span class="font-medium text-slate-800 text-xs block mt-0.5">{{ host().employeeToTerminate()?.fullName }}</span>
+            <span class="text-[11px] text-slate-500 font-mono">DNI: {{ host().employeeToTerminate()?.documentNumber }} &bull;
+              Cargo: {{ host().employeeToTerminate()?.position }}</span>
+          </div>
+          <span
+            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            ACTIVO
+          </span>
+        </div>
+
+        <!-- Warning Box -->
+        <div
+          class="p-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl flex items-start gap-2 text-amber-900 text-[11px] leading-snug">
+          <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            Al dar de baja a este colaborador, su estado pasará a <strong>DADO DE BAJA</strong>, se cerrará su acceso al
+            portal de autoservicio y <strong>dejará de computarse</strong> en los próximos cálculos de planilla.
+          </div>
+        </div>
+
+        <!-- Fila 2 Columnas: Fecha de Cese y Motivo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Fecha de Cese -->
+          <div>
+            <label class="block text-slate-700 font-medium text-xs mb-1">Fecha de Cese *</label>
+            <input type="date" [ngModel]="host().terminationDate()"
+              (ngModelChange)="host().terminationDate.set($event); host().fetchSettlementPreview()"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none">
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Último día laboral efectivo</span>
+          </div>
+
+          <!-- Motivo de Fin de Periodo (T-Registro) -->
+          <div>
+            <label class="block text-slate-700 font-medium text-xs mb-1">Motivo T-Registro *</label>
+            <div class="relative">
+              <select [ngModel]="host().terminationReason()"
+                (ngModelChange)="host().terminationReason.set($event); host().fetchSettlementPreview()"
+                class="w-full appearance-none pl-3 pr-10 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none cursor-pointer transition">
+                <option value="01 - Renuncia Voluntaria">01 - Renuncia Voluntaria</option>
+                <option value="02 - Vencimiento de Contrato / Plazo Estipulado">02 - Vencimiento de Contrato</option>
+                <option value="03 - Mutuo Disenso">03 - Mutuo Disenso</option>
+                <option value="04 - Despido Justificado (Capacidad / Conducta)">04 - Despido Justificado</option>
+                <option value="05 - Despido Arbitrario / Sin causa">05 - Despido Arbitrario</option>
+                <option value="06 - No superó periodo de prueba">06 - Periodo de prueba</option>
+                <option value="07 - Jubilación">07 - Jubilación</option>
+                <option value="08 - Invalidez absoluta permanente">08 - Invalidez permanente</option>
+                <option value="09 - Cese por mutuo acuerdo con incentivo económico">09 - Mutuo acuerdo c/incentivo
+                </option>
+                <option value="10 - Fin de Obra o Servicio Específico">10 - Fin de Obra/Servicio</option>
+                <option value="99 - Otro motivo legal">99 - Otro motivo legal</option>
+              </select>
+              <span class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Causal oficial T-Registro</span>
+          </div>
+        </div>
+
+        <!-- Sección de Descuentos por Adelantos y Vales Pendientes del Colaborador -->
+        @if (host().pendingEmployeeAdvances().length > 0 || host().pendingEmployeeVales().length > 0) {
+        <div class="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-semibold text-slate-800 text-xs">Adelantos y Vales Pendientes Detectados</h4>
+                <p class="text-[10px] text-slate-500">El colaborador tiene saldos pendientes de amortización</p>
+              </div>
+            </div>
+            <span
+              class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-200/90 text-amber-950 border border-amber-300">
+              Total: S/ {{ (host().settlementOtherDeductions()) | number:'1.2-2' }}
+            </span>
+          </div>
+
+          <!-- Casilla para aplicar descuento automático -->
+          <label
+            class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-amber-200/90 cursor-pointer hover:bg-amber-50/50 transition">
+            <input type="checkbox" [checked]="host().applyPendingDeductionsToSettlement()"
+              (change)="host().toggleApplyPendingSettlementDeductions($any($event.target).checked)"
+              class="w-4 h-4 text-rose-600 rounded border-slate-300 focus:ring-rose-500 cursor-pointer">
+            <span class="text-[11px] font-medium text-slate-700">
+              Descontar automáticamente de la Liquidación (Finiquito Legal)
+            </span>
+          </label>
+
+          <!-- Lista detallada de adelantos y vales pendientes -->
+          <div
+            class="bg-white/90 rounded-lg border border-amber-200/60 p-2 space-y-1 max-h-32 overflow-y-auto text-[11px]">
+            @for (adv of host().pendingEmployeeAdvances(); track adv.id) {
+            <div class="flex items-center justify-between py-0.5 px-1 border-b border-slate-100 last:border-b-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-100 text-amber-800">
+                  {{ adv.code }}
+                </span>
+                <span class="text-slate-700 truncate max-w-[200px]">{{ adv.reason }}</span>
+                <span class="text-[10px] text-slate-400">({{ adv.date }})</span>
+              </div>
+              <span class="font-bold text-rose-600 whitespace-nowrap">- S/ {{ adv.amount | number:'1.2-2' }}</span>
+            </div>
+            }
+            @for (vale of host().pendingEmployeeVales(); track vale.id) {
+            <div class="flex items-center justify-between py-0.5 px-1 border-b border-slate-100 last:border-b-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-100 text-blue-800">
+                  {{ vale.code }}
+                </span>
+                <span class="text-slate-700 truncate max-w-[200px]">{{ vale.typeName }} - {{ vale.reason }}</span>
+                <span class="text-[10px] text-slate-400">({{ vale.date }})</span>
+              </div>
+              <span class="font-bold text-rose-600 whitespace-nowrap">- S/ {{ vale.amount | number:'1.2-2' }}</span>
+            </div>
+            }
+          </div>
+
+          <p class="text-[10px] text-slate-500 leading-tight">
+            Al confirmar el cese, estos registros se marcarán automáticamente como <strong>DESCONTADOS EN
+              LIQUIDACIÓN</strong>.
+          </p>
+        </div>
+        }
+
+        <!-- Resumen de Liquidación Proyectada (Finiquito) -->
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Liquidación Legal Proyectada (Finiquito)</span>
+            </div>
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              {{ host().employeeToTerminate()?.regime === 'DL_728' ? 'D. Leg. 728 (100%)' : 'MYPE (D. Leg. 1086)' }}
+            </span>
+          </div>
+
+          @if (host().isLoadingSettlementPreview()) {
+          <div class="py-2.5 flex items-center justify-center gap-2 text-xs text-slate-500">
+            <svg class="animate-spin w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span>Calculando liquidación en tiempo real...</span>
+          </div>
+          } @else if (host().settlementPreview()) {
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-[10px] text-slate-500 block">Tiempo Servicios</span>
+              <span class="font-bold text-slate-800 truncate block">{{ host().settlementPreview()?.servicePeriod?.formatted }}</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-[10px] text-slate-500 block">Base Comp. CTS</span>
+              <span class="font-bold text-slate-800">S/ {{ host().settlementPreview()?.remuneration?.computableForCts |
+                number:'1.2-2' }}</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-[10px] text-slate-500 block">CTS Trunca</span>
+              <span class="font-bold text-slate-800">S/ {{ host().settlementPreview()?.cts?.netAmount | number:'1.2-2' }}</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-[10px] text-slate-500 block">Gratificación + 9%</span>
+              <span class="font-bold text-slate-800">S/ {{ (host().settlementPreview()?.gratification?.totalGratificationWithBonus || 0) | number:'1.2-2' }}</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-[10px] text-slate-500 block">Vacaciones Truncas</span>
+              <span class="font-bold text-slate-800">S/ {{ host().settlementPreview()?.vacations?.netAmount | number:'1.2-2' }}</span>
+            </div>
+            <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+              <span class="text-[10px] text-emerald-700 font-semibold block">Total Neto Estimado</span>
+              <span class="font-bold text-emerald-800 text-xs">S/ {{ host().settlementPreview()?.summary?.netToPay |
+                number:'1.2-2' }}</span>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">
+            Al confirmar la baja, el sistema generará automáticamente la <strong>Hoja Oficial de Liquidación</strong>
+            lista para imprimir y firmar.
+          </p>
+          }
+        </div>
+
+        <!-- Observaciones -->
+        <div>
+          <label class="block text-slate-700 font-medium text-xs mb-1">Observaciones / Referencia (Opcional)</label>
+          <textarea [ngModel]="host().terminationNotes()" (ngModelChange)="host().terminationNotes.set($event)" rows="1.5"
+            placeholder="ej. Entrega de carta de renuncia recibida, constancia de trabajo emitida..."
+            class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none resize-none"></textarea>
+        </div>
+
+      </div>
+
+      <!-- Footer Sticky -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" (click)="host().closeTerminateEmployeeModal()"
+          class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-xl text-xs border border-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" (click)="host().onConfirmTermination()" [disabled]="host().isTerminatingEmployee()"
+          class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-medium rounded-xl text-xs transition cursor-pointer shadow-xs flex items-center gap-1.5">
+          @if (host().isTerminatingEmployee()) {
+          <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span>Procesando cese...</span>
+          } @else {
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Confirmar Baja y Generar Liquidación</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
