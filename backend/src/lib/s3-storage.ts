@@ -147,3 +147,47 @@ export async function resolveStoredPhotoAsDataUrl(
     return undefined;
   }
 }
+
+export async function uploadBufferToS3(
+  key: string,
+  body: Buffer,
+  contentType = 'application/octet-stream'
+): Promise<string | null> {
+  if (!isS3Configured()) return null;
+  const bucket = getS3Bucket();
+  const cleanKey = key.replace(/^\/+|\/+$/g, '');
+  try {
+    await getS3Client().send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: cleanKey,
+        Body: body,
+        ContentType: contentType,
+      })
+    );
+    return `s3://${bucket}/${cleanKey}`;
+  } catch (err) {
+    console.error('[S3] Error subiendo buffer:', err);
+    return null;
+  }
+}
+
+export async function downloadBufferFromS3(stored: string | null | undefined): Promise<Buffer | null> {
+  if (!stored || !stored.trim().startsWith('s3://') || !isS3Configured()) return null;
+  const withoutScheme = stored.trim().slice('s3://'.length);
+  const slashIdx = withoutScheme.indexOf('/');
+  if (slashIdx <= 0) return null;
+  const bucket = withoutScheme.slice(0, slashIdx);
+  const key = withoutScheme.slice(slashIdx + 1);
+  if (!bucket || !key) return null;
+
+  try {
+    const resp = await getS3Client().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    if (!resp.Body) return null;
+    const bytes = await resp.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  } catch (err) {
+    console.error('[S3] Error descargando buffer:', err);
+    return null;
+  }
+}

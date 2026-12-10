@@ -7,6 +7,7 @@ import { config } from './config/index.js';
 import { prisma } from './lib/prisma.js';
 import authRouter from './modules/auth/auth.controller.js';
 import legalParamsRouter from './modules/superadmin/legal-parameters.controller.js';
+import superadminRouter from './modules/superadmin/superadmin.controller.js';
 import sunatRouter from './modules/sunat/sunat.controller.js';
 import tenantRouter from './modules/tenant/tenant.controller.js';
 
@@ -71,7 +72,7 @@ app.get('/health', async (_req, res) => {
     status: dbStatus === 'ok' ? 'OK' : 'DEGRADED',
     database: dbStatus,
     timestamp: new Date().toISOString(),
-    service: 'Pío Rico - Sistema de Recursos Humanos, Planillas y Asistencia',
+    service: 'YupayCloud - Sistema SaaS de Recursos Humanos, Planillas y Asistencia',
     frameworkFrontend: 'Angular (Standalone + Signals)',
     market: 'PE - SUNAT / MTPE / AFPnet',
   });
@@ -99,7 +100,7 @@ app.get('/api/v1/system/service-status', (_req, res) => {
 });
 
 app.use('/api/v1', (req, res, next) => {
-  if (req.path === '/system/service-status' || req.path === '/auth/login') {
+  if (req.path === '/system/service-status' || req.path === '/auth/login' || req.path === '/auth/register') {
     next();
     return;
   }
@@ -116,8 +117,9 @@ app.use('/api/v1', (req, res, next) => {
   next();
 });
 
-// Registro de Rutas API (Sistema exclusivo Pío Rico)
+// Registro de Rutas API (Arquitectura SaaS Multi-tenant YupayCloud)
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/superadmin', superadminRouter);
 app.use('/api/v1/legal-parameters', legalParamsRouter);
 app.use('/api/v1/sunat', sunatRouter);
 app.use('/api/v1/tenant', tenantRouter);
@@ -128,7 +130,7 @@ app.get('*', (_req, res) => {
   if (fs.existsSync(indexHtml)) {
     res.sendFile(indexHtml);
   } else {
-    res.status(200).send('Pío Rico RRHH Backend activo. Ejecuta "npm run build" en frontend para compilar Angular.');
+    res.status(200).send('YupayCloud SaaS RRHH Backend activo. Ejecuta "npm run build" en frontend para compilar Angular.');
   }
 });
 
@@ -142,7 +144,7 @@ process.on('unhandledRejection', (reason, promise) => {
 if (process.env.VERCEL !== '1') {
   app.listen(config.port, '0.0.0.0', () => {
     console.log(`=======================================================`);
-    console.log(`🚀 PÍO RICO - Recursos Humanos, Planillas & Asistencia`);
+    console.log(`🚀 YUPAYCLOUD SAAS - Recursos Humanos, Planillas & Asistencia`);
     console.log(`🌐 Acceso Web: http://localhost:${config.port}`);
     console.log(`🇵🇪 Cumplimiento: T-Registro, PLAME, AFPnet, D.L. 728, D.S. 007-2002-TR`);
     console.log(`=======================================================`);

@@ -27,6 +27,27 @@ const loginSchema = z.object({
   recaptchaToken: z.string().optional(),
 });
 
+const registerSchema = z.object({
+  ruc: z.string().regex(/^\d{11}$/, 'El RUC debe tener exactamente 11 dígitos numéricos'),
+  businessName: z.string().min(2, 'La Razón Social es obligatoria'),
+  tradeName: z.string().optional(),
+  fullName: z.string().min(2, 'El nombre del administrador es obligatorio'),
+  email: z.string().email('Formato de correo electrónico inválido'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+  contactPhone: z.string().optional(),
+  address: z.string().optional(),
+  subdomain: z.string().regex(/^[a-z0-9-]{2,40}$/, 'El subdominio solo puede contener minúsculas, números y guiones').optional().or(z.literal('')),
+  plan: z.enum(['STARTER', 'PRO', 'ENTERPRISE']).optional(),
+  recaptchaToken: z.string().optional(),
+});
+
+const registerRateLimiter = createIpRateLimiter({
+  keyPrefix: 'auth_register',
+  windowMs: 15 * 60_000,
+  maxRequests: 10,
+  message: 'Demasiados registros desde esta IP. Intenta nuevamente en unos minutos.',
+});
+
 /**
  * Valida el token de reCAPTCHA contra la API de Google
  */
@@ -117,8 +138,8 @@ router.post('/login', loginRateLimiter, async (req, res: Response): Promise<void
       return;
     }
 
-    if (user.role !== 'SUPER_ADMIN' && user.tenant?.status === 'SUSPENDED') {
-      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida.' });
+    if (user.role !== 'SUPER_ADMIN' && (user.tenant?.status === 'SUSPENDED' || user.tenant?.status === 'CANCELLED')) {
+      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida o cancelada.' });
       return;
     }
 
@@ -180,6 +201,7 @@ router.post('/login', loginRateLimiter, async (req, res: Response): Promise<void
             id: user.tenant.id,
             ruc: user.tenant.ruc,
             businessName: user.tenant.businessName,
+            tradeName: user.tenant.tradeName,
             plan: user.tenant.plan,
             status: user.tenant.status,
           } : null,
@@ -209,8 +231,8 @@ router.post('/refresh', authenticate, async (req: AuthRequest, res: Response): P
       return;
     }
 
-    if (user.role !== 'SUPER_ADMIN' && user.tenant && user.tenant.status === 'SUSPENDED') {
-      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida.' });
+    if (user.role !== 'SUPER_ADMIN' && user.tenant && (user.tenant.status === 'SUSPENDED' || user.tenant.status === 'CANCELLED')) {
+      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida o cancelada.' });
       return;
     }
 
@@ -245,6 +267,7 @@ router.post('/refresh', authenticate, async (req: AuthRequest, res: Response): P
             id: user.tenant.id,
             ruc: user.tenant.ruc,
             businessName: user.tenant.businessName,
+            tradeName: user.tenant.tradeName,
             plan: user.tenant.plan,
             status: user.tenant.status,
           } : null,
@@ -371,6 +394,140 @@ router.post('/change-password', authenticate, async (req: AuthRequest, res: Resp
   } catch (error) {
     console.error('Error al cambiar contraseña:', error);
     res.status(500).json({ success: false, message: 'Error interno al actualizar contraseña.' });
+  }
+});
+
+// POST /api/v1/auth/register (Auto-registro SaaS de nueva empresa + TENANT_ADMIN)
+router.post('/register', registerRateLimiter, async (req, res: Response): Promise<void> => {
+  try {
+    const parseResult = registerSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: parseResult.error.errors[0]?.message || 'Datos de registro inválidos.',
+        errors: parseResult.error.errors,
+      });
+      return;
+    }
+
+    const input = parseResult.data;
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0].trim() || req.ip;
+    const captchaCheck = await verifyRecaptcha(input.recaptchaToken, clientIp);
+    if (!captchaCheck.success) {
+      res.status(400).json({ success: false, message: captchaCheck.message });
+      return;
+    }
+
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const cleanSubdomain = input.subdomain?.trim().toLowerCase() || null;
+
+    const [existingUser, existingTenant, existingSubdomain] = await Promise.all([
+      prisma.user.findUnique({ where: { email: normalizedEmail } }),
+      prisma.tenant.findUnique({ where: { ruc: input.ruc } }),
+      cleanSubdomain ? prisma.tenant.findUnique({ where: { subdomain: cleanSubdomain } }) : Promise.resolve(null),
+    ]);
+
+    if (existingUser) {
+      res.status(409).json({ success: false, message: 'El correo electrónico ya está registrado en el sistema.' });
+      return;
+    }
+    if (existingTenant) {
+      res.status(409).json({ success: false, message: `Ya existe una empresa registrada con el RUC ${input.ruc}.` });
+      return;
+    }
+    if (existingSubdomain) {
+      res.status(409).json({ success: false, message: `El subdominio "${cleanSubdomain}" ya está en uso.` });
+      return;
+    }
+
+    const plan = input.plan || 'STARTER';
+    const maxEmployees = plan === 'ENTERPRISE' ? 1000 : plan === 'PRO' ? 200 : 25;
+    const passwordHash = await bcrypt.hash(input.password, 10);
+
+    const { tenant, user } = await prisma.$transaction(async (tx) => {
+      const createdTenant = await tx.tenant.create({
+        data: {
+          ruc: input.ruc,
+          businessName: input.businessName.trim(),
+          tradeName: input.tradeName?.trim() || input.businessName.trim(),
+          plan,
+          status: 'TRIAL',
+          maxEmployees,
+          contactEmail: normalizedEmail,
+          contactPhone: input.contactPhone?.trim() || null,
+          address: input.address?.trim() || null,
+          subdomain: cleanSubdomain,
+        },
+      });
+
+      const createdUser = await tx.user.create({
+        data: {
+          email: normalizedEmail,
+          passwordHash,
+          fullName: input.fullName.trim(),
+          role: 'TENANT_ADMIN',
+          isActive: true,
+          tenantId: createdTenant.id,
+          lastLoginAt: new Date(),
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          tenantId: createdTenant.id,
+          userId: createdUser.id,
+          userEmail: createdUser.email,
+          userRole: createdUser.role,
+          action: 'TENANT_SELF_REGISTER',
+          resource: 'AUTH',
+          ipAddress: req.ip || req.socket.remoteAddress || null,
+          userAgent: req.headers['user-agent'] || null,
+          details: JSON.stringify({ ruc: createdTenant.ruc, businessName: createdTenant.businessName, plan }),
+        },
+      });
+
+      return { tenant: createdTenant, user: createdUser };
+    });
+
+    recordUserActivity(user.id);
+
+    const token = jwt.sign(
+      {
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        tenantId: tenant.id,
+        pwdSig: computePasswordSignature(user.passwordHash),
+      },
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn as any }
+    );
+
+    res.status(201).json({
+      success: true,
+      message: `Empresa "${tenant.businessName}" registrada en modo prueba (TRIAL).`,
+      data: {
+        token,
+        user: {
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          role: user.role,
+          employeeId: null,
+          tenant: {
+            id: tenant.id,
+            ruc: tenant.ruc,
+            businessName: tenant.businessName,
+            tradeName: tenant.tradeName,
+            plan: tenant.plan,
+            status: tenant.status,
+          },
+        },
+      },
+    });
+  } catch (error) {
+    console.error('Error en auto-registro SaaS:', error);
+    res.status(500).json({ success: false, message: 'Error interno al registrar la empresa.' });
   }
 });
 

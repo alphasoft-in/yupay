@@ -12,6 +12,7 @@ export interface User {
     id: string;
     ruc: string;
     businessName: string;
+    tradeName?: string | null;
     plan: string;
     status: string;
   } | null;
@@ -242,6 +243,33 @@ export class AuthService {
     );
   }
 
+  register(payload: {
+    ruc: string;
+    businessName: string;
+    tradeName?: string;
+    fullName: string;
+    email: string;
+    password: string;
+    contactPhone?: string;
+    subdomain?: string;
+    plan?: 'STARTER' | 'PRO' | 'ENTERPRISE';
+    recaptchaToken?: string;
+  }): Observable<AuthResponse> {
+    this.sessionExpiredReason.set(null);
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, payload).pipe(
+      tap((res) => {
+        if (res.success && res.data) {
+          this.sessionExpiredReason.set(null);
+          this.token.set(res.data.token);
+          this.currentUser.set(res.data.user);
+          localStorage.setItem('payroll_saas_token', res.data.token);
+          localStorage.setItem('payroll_saas_user', JSON.stringify(res.data.user));
+          this.initActivityTracker();
+        }
+      })
+    );
+  }
+
   /**
    * Elimina de inmediato cualquier sesión administrativa residual cuando el navegador opera
    * como Terminal Kiosko autorizada, impidiendo acceder al panel al deslizar/recargar.
@@ -270,6 +298,10 @@ export class AuthService {
       localStorage.removeItem('payroll_saas_token');
       localStorage.removeItem('payroll_saas_user');
       localStorage.removeItem('piorico_last_activity');
+      localStorage.removeItem('piorico_active_tenant');
+      localStorage.removeItem('piorico_active_view_mode');
+      localStorage.removeItem('yupaycloud_active_tenant');
+      localStorage.removeItem('yupaycloud_active_view_mode');
     } catch (_) {}
 
     if (reason) {

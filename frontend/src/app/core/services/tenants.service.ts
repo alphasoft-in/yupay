@@ -79,6 +79,9 @@ export class TenantsService {
     contactPhone?: string;
     address?: string;
     ubigeo?: string;
+    adminEmail?: string;
+    adminPassword?: string;
+    adminFullName?: string;
   }): Observable<{ success: boolean; message: string; data: Tenant }> {
     return this.http.post<{ success: boolean; message: string; data: Tenant }>(
       `${this.apiUrl}/tenants`,
@@ -148,5 +151,78 @@ export class TenantsService {
     return this.http.get<any>(`${this.apiUrl}/audit-logs${qs}`, {
       headers: this.getHeaders(),
     });
+  }
+
+  getSaasUsers(): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/users`, { headers: this.getHeaders() });
+  }
+
+  createSaasUser(payload: { email: string; fullName: string; password: string; role: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/users`, payload, { headers: this.getHeaders() });
+  }
+
+  toggleSaasUserStatus(id: string): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/users/${id}/toggle-status`, {}, { headers: this.getHeaders() });
+  }
+
+  deleteSaasUser(id: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/users/${id}`, { headers: this.getHeaders() });
+  }
+
+  getSaasRbac(): Observable<{ success: boolean; data: Record<string, Record<string, string>> }> {
+    return this.http.get<{ success: boolean; data: Record<string, Record<string, string>> }>(`${this.apiUrl}/rbac`, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  saveSaasRbac(matrix: Record<string, Record<string, string>>): Observable<any> {
+    return this.http.put(`${this.apiUrl}/rbac`, matrix, { headers: this.getHeaders() });
+  }
+
+  getSaasPlans(): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/plans`, { headers: this.getHeaders() });
+  }
+
+  saveSaasPlan(plan: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/plans`, plan, { headers: this.getHeaders() });
+  }
+
+  deleteSaasPlan(code: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/plans/${code}`, { headers: this.getHeaders() });
+  }
+
+  getBillingConfig(): Observable<{ success: boolean; data: any }> {
+    return this.http.get<{ success: boolean; data: any }>(`${this.apiUrl}/billing-config`, { headers: this.getHeaders() });
+  }
+
+  saveBillingConfig(cfg: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/billing-config`, cfg, { headers: this.getHeaders() });
+  }
+
+  getSaasInvoices(): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/invoices`, { headers: this.getHeaders() });
+  }
+
+  issueSaasInvoice(payload: { tenantId: string; documentType: 'FACTURA' | 'BOLETA'; amount: number; description: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/invoices`, payload, { headers: this.getHeaders() });
+  }
+
+  uploadBillingCdt(payload: { fileName: string; pfxBase64: string; password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/billing-config/cdt`, payload, { headers: this.getHeaders() });
+  }
+
+  downloadInvoiceArtifact(id: string, type: 'xml' | 'cdr'): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/invoices/${id}/${type}`, {
+      headers: this.getHeaders(),
+      responseType: 'blob',
+    });
+  }
+
+  getSaasNotifications(): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/notifications`, { headers: this.getHeaders() });
+  }
+
+  createSaasNotification(payload: { title: string; message: string; severity: string; targetTenantId: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/notifications`, payload, { headers: this.getHeaders() });
   }
 }

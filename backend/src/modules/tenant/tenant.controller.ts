@@ -76,6 +76,44 @@ router.use(kioskPublicRouter);
 
 router.use(authenticate);
 
+// Aislamiento SaaS: verificar tenant activo (ACTIVE | TRIAL) para usuarios no SUPER_ADMIN
+router.use(async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const tenantId = getTenantId(req);
+    if (!tenantId) {
+      res.status(400).json({
+        success: false,
+        message: 'Se requiere seleccionar una empresa inquilina válida (X-Tenant-Id).',
+      });
+      return;
+    }
+
+    if (req.user?.role !== 'SUPER_ADMIN') {
+      const tenant = await prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { status: true },
+      });
+      if (!tenant) {
+        res.status(404).json({ success: false, message: 'Empresa inquilina no encontrada.' });
+        return;
+      }
+      if (tenant.status === 'SUSPENDED' || tenant.status === 'CANCELLED') {
+        res.status(403).json({
+          success: false,
+          code: 'TENANT_SUSPENDED',
+          message: 'El acceso de esta empresa se encuentra suspendido o cancelado. Contacta al administrador del SaaS.',
+        });
+        return;
+      }
+    }
+
+    next();
+  } catch (err) {
+    console.error('[TenantGuard] Error verificando estado del tenant:', err);
+    res.status(500).json({ success: false, message: 'Error al verificar contexto de empresa.' });
+  }
+});
+
 // Cortafuegos estricto: un token KIOSK_TERMINAL solo puede validar la terminal, cargar datos operativos del kiosko, desbloquear PIN y marcar asistencia
 router.use((req: AuthRequest, res: Response, next: NextFunction): void => {
   if (req.user?.role === 'KIOSK_TERMINAL') {

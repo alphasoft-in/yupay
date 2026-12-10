@@ -118,7 +118,7 @@
       </div>
 
       <div class="flex-1 min-w-0">
-        <div class="text-[11px] font-semibold tracking-tight leading-none mb-1"
+        <div class="text-[11px] font-medium tracking-tight leading-none mb-1"
           [class]="toastType() === 'success' ? 'text-emerald-700' :
                    toastType() === 'info' ? 'text-blue-700' :
                    toastType() === 'warning' ? 'text-amber-700' :
@@ -148,7 +148,7 @@
       <!-- Header -->
       <div class="text-center mb-8">
         @if (editLogoUrl()) {
-        <img [src]="editLogoUrl()" alt="Pío Rico"
+        <img [src]="editLogoUrl()" alt="YupayCloud"
           class="h-14 w-auto max-w-[220px] object-contain mx-auto mb-2.5" />
         } @else {
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white shadow-xs mb-3">
@@ -157,16 +157,31 @@
               d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
         </div>
-        <h1 class="text-xl font-bold text-slate-800 tracking-tight">Pío Rico RRHH</h1>
+        <h1 class="text-xl font-medium text-slate-800 tracking-tight">YupayCloud RRHH</h1>
         }
-        <p class="text-slate-500 text-xs mt-1">Sistema de Planillas y Asistencia</p>
+        <p class="text-slate-500 text-xs mt-1">Plataforma SaaS de Planillas y Asistencia</p>
       </div>
 
+      <!-- Selector Login / Registro SaaS -->
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
+        <button type="button" (click)="authMode.set('LOGIN'); loginError.set(null)"
+          [class]="authMode() === 'LOGIN' ? 'bg-white text-slate-800 shadow-xs font-medium' : 'text-slate-500 hover:text-slate-700 font-medium'"
+          class="py-1.5 text-xs rounded-lg transition cursor-pointer">
+          Iniciar Sesión
+        </button>
+        <button type="button" (click)="authMode.set('REGISTER'); registerError.set(null)"
+          [class]="authMode() === 'REGISTER' ? 'bg-white text-slate-800 shadow-xs font-medium' : 'text-slate-500 hover:text-slate-700 font-medium'"
+          class="py-1.5 text-xs rounded-lg transition cursor-pointer">
+          Registrar Empresa
+        </button>
+      </div>
+
+      @if (authMode() === 'LOGIN') {
       <!-- Formulario de Acceso -->
       <form (ngSubmit)="onLogin()" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1.5">
-            Correo Electrónico <span class="text-rose-500 font-semibold">*</span>
+            Correo Electrónico <span class="text-rose-500 font-medium">*</span>
           </label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -183,7 +198,7 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1.5">
-            Contraseña <span class="text-rose-500 font-semibold">*</span>
+            Contraseña <span class="text-rose-500 font-medium">*</span>
           </label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -249,6 +264,77 @@
           </svg>
         </button>
       </form>
+      } @else {
+      <!-- Formulario de Registro SaaS de Empresa -->
+      <form (ngSubmit)="onRegister()" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">RUC (11 dígitos) *</label>
+            <input type="text" maxlength="11" [(ngModel)]="registerForm.ruc" name="regRuc" required
+              placeholder="20601234567"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Plan Inicial</label>
+            <select [(ngModel)]="registerForm.plan" name="regPlan"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+              <option value="STARTER">Starter (25 colab.)</option>
+              <option value="PRO">Pro (200 colab.)</option>
+              <option value="ENTERPRISE">Enterprise (1000 colab.)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Razón Social *</label>
+          <input type="text" [(ngModel)]="registerForm.businessName" name="regBusinessName" required
+            placeholder="MI EMPRESA S.A.C."
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre Comercial</label>
+            <input type="text" [(ngModel)]="registerForm.tradeName" name="regTradeName"
+              placeholder="Mi Empresa"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Subdominio</label>
+            <input type="text" [(ngModel)]="registerForm.subdomain" name="regSubdomain"
+              placeholder="miempresa"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre del Administrador *</label>
+          <input type="text" [(ngModel)]="registerForm.fullName" name="regFullName" required
+            placeholder="Ana García"
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Correo Corporativo *</label>
+          <input type="email" [(ngModel)]="registerForm.email" name="regEmail" required
+            placeholder="admin@miempresa.pe"
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Contraseña (mín. 6 caracteres) *</label>
+          <input type="password" [(ngModel)]="registerForm.password" name="regPassword" required
+            placeholder="••••••••••••"
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+        </div>
+
+        @if (registerError()) {
+        <div class="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
+          {{ registerError() }}
+        </div>
+        }
+
+        <button type="submit" [disabled]="isRegistering()"
+          class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-medium rounded-xl shadow-xs transition text-xs cursor-pointer">
+          {{ isRegistering() ? 'Creando cuenta...' : 'Crear Cuenta de Empresa (Trial)' }}
+        </button>
+      </form>
+      }
 
       <div class="mt-8 pt-5 border-t border-slate-100 text-center text-[11px] text-slate-400">
         &copy; 2026 Alphasoft Innovation - RUC 20612026387. Todos los derechos reservados.
@@ -270,14 +356,1470 @@
           d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     </div>
-    <div class="text-sm font-semibold text-slate-800">Abriendo espacio de trabajo de Pío Rico...</div>
-    <div class="text-xs text-slate-400 mt-1">Cargando Sistema de Recursos Humanos</div>
+    <div class="text-sm font-medium text-slate-800">Abriendo espacio de trabajo de {{ companyTradeName() || 'YupayCloud' }}...</div>
+    <div class="text-xs text-slate-400 mt-1">Cargando Sistema SaaS de Recursos Humanos</div>
   </div>
   }
 
-  <!-- ==================== PANEL PRINCIPAL PÍO RICO ==================== -->
+  <!-- ==================== CONSOLA SAAS SUPERADMIN ==================== -->
+  @else if (viewMode() === 'SUPER_ADMIN' && auth.isSuperAdmin()) {
+  <div class="flex-1 flex min-h-screen bg-[#f8fafc]">
+    <!-- Sidebar Vertical Izquierdo -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 hidden md:flex">
+      <div class="h-16 px-5 border-b border-slate-100 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-medium text-sm shrink-0">YC</div>
+        <div class="min-w-0">
+          <div class="font-medium text-slate-800 text-sm truncate">YupayCloud</div>
+          <div class="text-[11px] text-slate-400 truncate">Consola SuperAdmin</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-5 overflow-y-auto">
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">Analítica y Monitoreo</div>
+          <div class="space-y-1">
+            <button type="button" (click)="openSuperAdminTab('charts')"
+              [class]="superAdminTab() === 'charts' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Gráficos</span>
+            </button>
+            <button type="button" (click)="openSuperAdminTab('bi')"
+              [class]="superAdminTab() === 'bi' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+              <span>Inteligencia (BI)</span>
+            </button>
+            <button type="button" (click)="openSuperAdminTab('notifications')"
+              [class]="superAdminTab() === 'notifications' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span>Notificaciones</span>
+              </span>
+              @if (saasAutoAlerts().length > 0) {
+              <span class="px-1.5 py-0.5 bg-rose-500 text-white rounded-full text-[10px] font-medium">{{ saasAutoAlerts().length }}</span>
+              }
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">Gestión SaaS</div>
+          <button type="button" (click)="openSuperAdminTab('tenants')"
+            [class]="superAdminTab() === 'tenants' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <span>Empresas (Tenants)</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">Configuración SaaS</div>
+          <div class="space-y-1">
+            <button type="button" (click)="openSuperAdminSettings('users')"
+              [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'users' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span>Usuarios Globales</span>
+            </button>
+            <button type="button" (click)="openSuperAdminSettings('roles')"
+              [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'roles' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Roles y Permisos</span>
+            </button>
+            <button type="button" (click)="openSuperAdminSettings('plans')"
+              [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'plans' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span>Planes SaaS</span>
+            </button>
+            <button type="button" (click)="openSuperAdminSettings('billing')"
+              [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'billing' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 font-medium'"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+              </svg>
+              <span>Facturación Electrónica</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Contenido Principal SuperAdmin -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2">
+          <div class="md:hidden w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-medium text-xs">YC</div>
+          <div>
+            <div class="font-medium text-slate-800 text-sm">
+              {{ superAdminTab() === 'charts' ? 'Gráficos de Plataforma' : (superAdminTab() === 'bi' ? 'Business Intelligence (BI)' : (superAdminTab() === 'notifications' ? 'Centro de Notificaciones y Alertas' : (superAdminTab() === 'tenants' ? 'Empresas Inquilinas (Tenants)' : (superAdminSettingsSubTab() === 'users' ? 'Usuarios Globales del SaaS' : (superAdminSettingsSubTab() === 'roles' ? 'Roles y Permisos Globales' : (superAdminSettingsSubTab() === 'plans' ? 'Catálogo de Planes SaaS' : 'Facturación Electrónica SUNAT (CDT)')))))) }}
+            </div>
+            <div class="text-[11px] text-slate-400">Gestión Multi-tenant YupayCloud</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <button type="button" (click)="isSuperAdminUserDropdownOpen.set(!isSuperAdminUserDropdownOpen())"
+              class="flex items-center gap-2.5 p-1.5 pl-2 pr-3 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl transition cursor-pointer shadow-xs">
+              <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-medium text-xs shrink-0">
+                {{ getUserInitials() }}
+              </div>
+              <div class="text-left hidden sm:block">
+                <div class="font-medium text-slate-700 text-xs leading-tight">{{ auth.currentUser()?.email }}</div>
+                <div class="text-[10px] text-slate-400 font-normal leading-tight">Administrador Global</div>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ml-1"
+                [class.rotate-180]="isSuperAdminUserDropdownOpen()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            @if (isSuperAdminUserDropdownOpen()) {
+            <div class="fixed inset-0 z-40" (click)="isSuperAdminUserDropdownOpen.set(false)"></div>
+            <div class="absolute right-0 mt-2 w-60 bg-white border border-slate-200/90 rounded-2xl shadow-xl py-2 z-50">
+              <div class="px-4 py-2.5 border-b border-slate-100">
+                <div class="font-medium text-slate-800 text-xs truncate">{{ auth.currentUser()?.email }}</div>
+                <div class="text-[10px] text-slate-400 font-normal">YupayCloud SaaS · SuperAdmin</div>
+              </div>
+              <div class="py-1">
+                <button type="button" (click)="isSuperAdminUserDropdownOpen.set(false); onLogout()"
+                  class="w-full px-4 py-2 text-left text-xs text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition cursor-pointer">
+                  <svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span>Cerrar Sesión</span>
+                </button>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- Navegación móvil compacta -->
+      <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex gap-1.5 overflow-x-auto">
+        <button type="button" (click)="openSuperAdminTab('charts')"
+          [class]="superAdminTab() === 'charts' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Gráficos</button>
+        <button type="button" (click)="openSuperAdminTab('bi')"
+          [class]="superAdminTab() === 'bi' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">BI</button>
+        <button type="button" (click)="openSuperAdminTab('notifications')"
+          [class]="superAdminTab() === 'notifications' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Notif.</button>
+        <button type="button" (click)="openSuperAdminTab('tenants')"
+          [class]="superAdminTab() === 'tenants' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Empresas</button>
+        <button type="button" (click)="openSuperAdminSettings('users')"
+          [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'users' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Usuarios</button>
+        <button type="button" (click)="openSuperAdminSettings('roles')"
+          [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'roles' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Roles</button>
+        <button type="button" (click)="openSuperAdminSettings('plans')"
+          [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'plans' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Planes</button>
+        <button type="button" (click)="openSuperAdminSettings('billing')"
+          [class]="superAdminTab() === 'settings' && superAdminSettingsSubTab() === 'billing' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">Facturación</button>
+      </div>
+
+    @if (superAdminTab() === 'charts') {
+    <!-- ==================== GRÁFICOS SAAS (Chart.js) ==================== -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <!-- KPIs Ejecutivos con Iconos -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium text-slate-500">Empresas Activas</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ metrics().activeTenants }} <span class="text-xs font-normal text-slate-400">/ {{ metrics().totalTenants }}</span></div>
+            <div class="text-[11px] text-emerald-600 font-medium mt-1">{{ saasBiMetrics().retentionRate }}% retención activa</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium text-slate-500">MRR Recurrente</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().mrr }}</div>
+            <div class="text-[11px] text-blue-600 font-medium mt-1">ARR: S/ {{ saasBiMetrics().arr }}</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium text-slate-500">Colaboradores Activos</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ saasBiMetrics().totalEmployees }} <span class="text-xs font-normal text-slate-400">/ {{ saasBiMetrics().totalCapacity }}</span></div>
+            <div class="text-[11px] text-slate-400 mt-1">Cupos contratados totales</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium text-slate-500">Facturación Emitida</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().invoicedTotal }}</div>
+            <div class="text-[11px] text-amber-600 font-medium mt-1">{{ saasInvoices().length }} comprobantes SUNAT</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 1: Tendencia Ingresos (2/3) + Donut Planes (1/3) -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
+          <div class="mb-4">
+            <h3 class="text-sm font-medium text-slate-800">Tendencia de Facturación vs MRR Objetivo</h3>
+            <p class="text-xs text-slate-400">Evolución mensual de comprobantes emitidos (últimos 6 meses)</p>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="saasRevenueChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Distribución por Plan</h3>
+            <p class="text-xs text-slate-400">Suscripciones activas por nivel</p>
+          </div>
+          <div class="h-44 relative my-3">
+            <canvas id="saasPlanChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-2xl font-medium text-slate-800">{{ tenants().length }}</span>
+              <span class="text-[11px] text-slate-400">Empresas</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            @for (seg of saasPlanDistribution(); track seg.plan) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-2 text-slate-600 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full" [style.background-color]="seg.color"></span>
+                {{ seg.plan }}
+              </span>
+              <span class="font-medium text-slate-800">{{ seg.count }} ({{ seg.pct }}%)</span>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 2: Estado Operativo (1/2) + Ocupación Licencias (1/2) -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-medium text-slate-800">Estado Operativo de Inquilinos</h3>
+              <p class="text-xs text-slate-400">Activas, en prueba, suspendidas y canceladas</p>
+            </div>
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[11px] font-medium">{{ saasBiMetrics().retentionRate }}% retención</span>
+          </div>
+          <div class="h-56 relative">
+            <canvas id="saasStatusChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
+          <div class="mb-4">
+            <h3 class="text-sm font-medium text-slate-800">Adopción de Licencias por Empresa</h3>
+            <p class="text-xs text-slate-400">Colaboradores activos frente al límite de su plan</p>
+          </div>
+          <div class="h-56 relative">
+            <canvas id="saasCapacityChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+    } @else if (superAdminTab() === 'bi') {
+    <!-- ==================== BUSINESS INTELLIGENCE (BI) ==================== -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <!-- KPIs Financieros BI -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-500">MRR Estimado (Mensual)</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Ingreso recurrente mensual</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-500">ARR Proyectado (Anual)</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().arr | number:'1.2-2' }}</div>
+            <div class="text-[11px] text-blue-600 mt-1">Proyección a 12 meses</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-500">ARPU (Ticket Promedio)</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().arpu | number:'1.2-2' }}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Por empresa activa / trial</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-500">Retención & Facturado</div>
+            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ saasBiMetrics().retentionRate }}%</div>
+            <div class="text-[11px] text-emerald-600 mt-1">Cobrado: S/ {{ saasBiMetrics().invoicedTotal | number:'1.2-2' }}</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit Economics por Plan + Salud de Cartera -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-medium text-slate-800">Desglose de Ingresos por Plan (Unit Economics)</h3>
+              <p class="text-xs text-slate-400">Contribución al MRR según nivel de suscripción</p>
+            </div>
+            <span class="text-xs text-slate-500">Total S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</span>
+          </div>
+          <div class="space-y-3">
+            @for (pb of saasBiMetrics().planBreakdown; track pb.plan) {
+            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium">{{ pb.plan }}</span>
+                  <span class="text-slate-500">{{ pb.tenantsCount }} empresa(s) · S/ {{ pb.unitPrice }}/mes</span>
+                </div>
+                <div class="font-medium text-slate-800">S/ {{ pb.mrr | number:'1.2-2' }} <span class="font-normal text-slate-400">({{ pb.sharePct }}%)</span></div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full transition-all" [style.width.%]="pb.sharePct"></div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Salud de Cartera y Capacidad</h3>
+            <p class="text-xs text-slate-400">Indicadores clave de uso y retención SaaS</p>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-600">Tasa de Retención Activa</span>
+              <span class="font-medium text-emerald-600">{{ saasBiMetrics().retentionRate }}%</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-600">Cuentas Suspendidas / Churn</span>
+              <span class="font-medium text-rose-600">{{ saasBiMetrics().suspendedCount }}</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-600">Ocupación Global de Licencias</span>
+              <span class="font-medium text-slate-800">{{ saasBiMetrics().totalEmployees }} / {{ saasBiMetrics().totalCapacity }} ({{ saasBiMetrics().capacityPct }}%)</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-600">Comprobantes SUNAT Emitidos</span>
+              <span class="font-medium text-blue-600">{{ saasInvoices().length }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla BI por Empresa -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Rentabilidad y Adopción por Empresa Inquilina</h3>
+            <p class="text-xs text-slate-400">Detalle de MRR, ARR estimado, ocupación de planilla y estado operativo</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3 font-medium">Empresa / RUC</th>
+                <th class="px-4 py-3 font-medium">Plan</th>
+                <th class="px-4 py-3 font-medium">MRR</th>
+                <th class="px-4 py-3 font-medium">ARR Proyectado</th>
+                <th class="px-4 py-3 font-medium">Adopción Colab.</th>
+                <th class="px-4 py-3 font-medium">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (row of saasBiMetrics().rows; track row.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3"><div class="font-medium text-slate-800">{{ row.businessName }}</div><div class="text-[11px] text-slate-400">RUC {{ row.ruc }}</div></td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium">{{ row.plan }}</span></td>
+                <td class="px-4 py-3 font-medium text-slate-800">S/ {{ row.mrrContribution | number:'1.2-2' }}</td>
+                <td class="px-4 py-3 text-slate-600">S/ {{ (row.mrrContribution * 12) | number:'1.2-2' }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-blue-600 rounded-full" [style.width.%]="row.usagePct"></div>
+                    </div>
+                    <span class="text-slate-600">{{ row.employeesCount }}/{{ row.maxEmployees }} ({{ row.usagePct }}%)</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <span [class]="row.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : (row.status === 'TRIAL' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700')"
+                    class="px-2 py-0.5 rounded-full text-[11px] font-medium">{{ row.status }}</span>
+                </td>
+              </tr>
+              } @empty {
+              <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Sin datos BI disponibles.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    } @else if (superAdminTab() === 'notifications') {
+    <!-- ==================== NOTIFICACIONES Y ALERTAS SAAS ==================== -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Alertas Automáticas del Sistema</h3>
+            <p class="text-xs text-slate-400">Detección en tiempo real de suspensiones, trials, límites de capacidad y CDT</p>
+          </div>
+          <button type="button" (click)="isSaasNotificationModalOpen.set(true)"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl cursor-pointer">
+            + Enviar Comunicado
+          </button>
+        </div>
+        <div class="divide-y divide-slate-100">
+          @for (al of saasAutoAlerts(); track al.id) {
+          <div class="p-4 flex items-start gap-3 text-xs">
+            <span [class]="al.severity === 'CRITICAL' ? 'bg-rose-100 text-rose-700' : (al.severity === 'WARNING' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700')"
+              class="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 mt-0.5">{{ al.severity }}</span>
+            <div>
+              <div class="font-medium text-slate-800">{{ al.title }}</div>
+              <div class="text-slate-500 mt-0.5">{{ al.detail }}</div>
+            </div>
+          </div>
+          } @empty {
+          <div class="p-6 text-center text-xs text-slate-400">Todo operativo. No hay alertas activas.</div>
+          }
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100">
+          <h3 class="text-sm font-medium text-slate-800">Historial de Comunicados y Notificaciones</h3>
+        </div>
+        <div class="divide-y divide-slate-100">
+          @for (n of saasNotifications(); track n.id) {
+          <div class="p-4 flex items-center justify-between gap-4 text-xs">
+            <div>
+              <div class="font-medium text-slate-800">{{ n.title }}</div>
+              <div class="text-slate-500 mt-0.5">{{ n.message }}</div>
+              <div class="text-[11px] text-slate-400 mt-1">Por {{ n.createdBy }} · {{ n.createdAt | slice:0:16 }}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-medium shrink-0">{{ n.severity }}</span>
+          </div>
+          } @empty {
+          <div class="p-6 text-center text-xs text-slate-400">No se han enviado comunicados aún.</div>
+          }
+        </div>
+      </div>
+
+      @if (isSaasNotificationModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-medium text-slate-800">Enviar Comunicado SaaS</h3>
+            <button type="button" (click)="isSaasNotificationModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Título *</label>
+              <input type="text" [(ngModel)]="newSaasNotification.title" placeholder="Mantenimiento programado"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Prioridad</label>
+              <div class="relative">
+                <select [(ngModel)]="newSaasNotification.severity"
+                  class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl">
+                  <option value="INFO">INFO</option>
+                  <option value="WARNING">WARNING</option>
+                  <option value="CRITICAL">CRITICAL</option>
+                  <option value="SUCCESS">SUCCESS</option>
+                </select>
+                <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Mensaje *</label>
+              <textarea rows="3" [(ngModel)]="newSaasNotification.message" placeholder="Escribe el comunicado para las empresas..."
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" (click)="isSaasNotificationModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onSendSaasNotification()"
+              class="px-4 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer">Enviar</button>
+          </div>
+        </div>
+      </div>
+      }
+    </main>
+    } @else if (superAdminTab() === 'tenants') {
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <!-- KPIs SaaS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs text-slate-500">Empresas Registradas</div>
+          <div class="text-2xl font-medium text-slate-800 mt-1">{{ metrics().totalTenants }}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs text-slate-500">Empresas Activas / Trial</div>
+          <div class="text-2xl font-medium text-emerald-600 mt-1">{{ metrics().activeTenants }}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs text-slate-500">Usuarios Totales</div>
+          <div class="text-2xl font-medium text-blue-600 mt-1">{{ metrics().totalUsers }}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs text-slate-500">Estado Plataforma</div>
+          <div class="text-sm font-medium text-emerald-600 mt-2">{{ metrics().systemHealth }} ({{ metrics().platformVersion }})</div>
+        </div>
+      </div>
+
+      <!-- Tabla de Inquilinos -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-medium text-slate-800">Empresas Inquilinas (Tenants)</h2>
+            <p class="text-xs text-slate-400">Administra planes, límites, suspensión e ingresa al panel de cada empresa</p>
+          </div>
+          <button type="button" (click)="openTenantModal()"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Nueva Empresa</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Empresa / RUC</th>
+                <th class="px-4 py-3">Plan</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3">Límite Colab.</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (t of tenants(); track t.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-slate-800">{{ t.businessName }}</div>
+                  <div class="text-[11px] text-slate-400">RUC {{ t.ruc }} @if (t.subdomain) { · {{ t.subdomain }}.payroll.pe }</div>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700">{{ t.plan }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span [class]="t.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : (t.status === 'TRIAL' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700')"
+                    class="px-2 py-0.5 rounded-full text-[11px] font-medium">{{ t.status }}</span>
+                </td>
+                <td class="px-4 py-3 text-slate-600">{{ t.maxEmployees }}</td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button type="button" (click)="enterTenantPanel(t)"
+                    class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Ingresar</span>
+                  </button>
+                  <button type="button" (click)="openPlanMigrationModal(t)"
+                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    <span>Plan</span>
+                  </button>
+                  <button type="button" (click)="onToggleTenantStatus(t)"
+                    [class]="t.status === 'ACTIVE' ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18.364 5.636a9 9 0 11-12.728 0M12 3v9" />
+                    </svg>
+                    <span>{{ t.status === 'ACTIVE' ? 'Suspender' : 'Activar' }}</span>
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-slate-400">No hay empresas registradas aún.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    } @else {
+    <!-- ==================== CONFIGURACIÓN GLOBAL SAAS ==================== -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <!-- 1. USUARIOS GLOBALES (Solo Tabla + Modal) -->
+      @if (superAdminSettingsSubTab() === 'users') {
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">Usuarios Globales del SaaS</h3>
+            <p class="text-xs text-slate-400">Administradores y personal de soporte con acceso a la consola global</p>
+          </div>
+          <button type="button" (click)="isSaasUserModalOpen.set(true)"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Nuevo Usuario</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Rol</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (u of saasUsers(); track u.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-slate-800">{{ u.fullName }}</div>
+                  <div class="text-[11px] text-slate-400">{{ u.email }}</div>
+                </td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium">{{ u.role }}</span></td>
+                <td class="px-4 py-3">
+                  <span [class]="u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+                    class="px-2 py-0.5 rounded-full text-[11px] font-medium">{{ u.isActive ? 'ACTIVO' : 'INACTIVO' }}</span>
+                </td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button type="button" (click)="onToggleSaasUser(u)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18.364 5.636a9 9 0 11-12.728 0M12 3v9" />
+                    </svg>
+                    <span>{{ u.isActive ? 'Desactivar' : 'Activar' }}</span>
+                  </button>
+                  <button type="button" (click)="onDeleteSaasUser(u)" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Eliminar</span>
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="4" class="px-4 py-8 text-center text-slate-400">No hay usuarios globales registrados.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (isSaasUserModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-medium text-slate-800">Agregar Usuario Global</h3>
+            <button type="button" (click)="isSaasUserModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Nombre Completo *</label>
+              <input type="text" [(ngModel)]="newSaasUser.fullName" placeholder="Ej. Ana García"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Correo Electrónico *</label>
+              <input type="email" [(ngModel)]="newSaasUser.email" placeholder="soporte@yupaycloud.pe"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Contraseña *</label>
+              <input type="password" [(ngModel)]="newSaasUser.password" placeholder="Mín. 6 caracteres"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Rol</label>
+              <div class="relative">
+                <select [(ngModel)]="newSaasUser.role"
+                  class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl">
+                  @for (r of saasRbacRoles; track r) {
+                  <option [value]="r">{{ r }}</option>
+                  }
+                </select>
+                <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" (click)="isSaasUserModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onCreateSaasUser()"
+              class="px-4 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer">Guardar Usuario</button>
+          </div>
+        </div>
+      </div>
+      }
+      }
+
+      <!-- 2. ROLES Y PERMISOS (Tabla + Modal Nuevo Rol) -->
+      @if (superAdminSettingsSubTab() === 'roles') {
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">Matriz Global de Roles y Permisos</h3>
+            <p class="text-xs text-slate-400">Haz clic en cada celda para alternar entre TOTAL, LECTURA y SIN_ACCESO</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="isSaasRoleModalOpen.set(true)"
+              class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl cursor-pointer">
+              + Nuevo Rol
+            </button>
+            <button type="button" (click)="onSaveSaasRbac()"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl cursor-pointer">
+              Guardar Permisos
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Rol</th>
+                @for (m of saasRbacModules; track m) {
+                <th class="px-3 py-3 text-center">{{ m }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (r of saasRbacRoles; track r) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3 font-medium text-slate-800">{{ r }}</td>
+                @for (m of saasRbacModules; track m) {
+                <td class="px-3 py-3 text-center">
+                  <button type="button" (click)="cycleSaasRbacPermission(r, m)"
+                    [class]="(saasRbacMatrix()[r]?.[m] || 'SIN_ACCESO') === 'TOTAL' ? 'bg-emerald-50 text-emerald-700' : ((saasRbacMatrix()[r]?.[m] || 'SIN_ACCESO') === 'LECTURA' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">
+                    {{ saasRbacMatrix()[r]?.[m] || 'SIN_ACCESO' }}
+                  </button>
+                </td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (isSaasRoleModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-medium text-slate-800">Crear Nuevo Rol</h3>
+            <button type="button" (click)="isSaasRoleModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">Código del Rol *</label>
+            <input type="text" [(ngModel)]="newSaasRoleName" placeholder="Ej. SUPPORT_ADMIN"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl uppercase">
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" (click)="isSaasRoleModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onAddSaasRole()"
+              class="px-4 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer">Agregar Rol</button>
+          </div>
+        </div>
+      </div>
+      }
+      }
+
+      <!-- 3. PLANES SAAS (Solo Tabla + Modal) -->
+      @if (superAdminSettingsSubTab() === 'plans') {
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">Catálogo de Planes de Suscripción</h3>
+            <p class="text-xs text-slate-400">Define precios, límites de colaboradores y beneficios de cada plan SaaS</p>
+          </div>
+          <button type="button" (click)="openNewSaasPlanModal()"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Nuevo Plan</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Plan / Código</th>
+                <th class="px-4 py-3">Precio Mensual</th>
+                <th class="px-4 py-3">Precio Anual</th>
+                <th class="px-4 py-3">Límite Colab.</th>
+                <th class="px-4 py-3">Beneficios</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (p of saasPlans(); track p.code) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-slate-800">{{ p.name }}</div>
+                  <span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-[10px] font-medium">{{ p.code }}</span>
+                </td>
+                <td class="px-4 py-3 font-medium text-slate-800">S/ {{ p.monthlyPrice }}</td>
+                <td class="px-4 py-3 text-slate-600">S/ {{ p.annualPrice }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.maxEmployees }}</td>
+                <td class="px-4 py-3 text-slate-500 max-w-xs truncate">{{ p.features?.join(', ') }}</td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button type="button" (click)="openEditSaasPlanModal(p)"
+                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Editar</span>
+                  </button>
+                  <button type="button" (click)="onDeleteSaasPlan(p.code)"
+                    class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Eliminar</span>
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay planes configurados.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (isSaasPlanModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-medium text-slate-800">{{ editingSaasPlanCode() ? 'Editar Plan SaaS' : 'Crear Plan SaaS' }}</h3>
+            <button type="button" (click)="isSaasPlanModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Código *</label>
+                <input type="text" [(ngModel)]="newSaasPlan.code" [readonly]="!!editingSaasPlanCode()" placeholder="PRO"
+                  [class.bg-slate-100]="!!editingSaasPlanCode()"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-xl uppercase">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Máx. Colaboradores</label>
+                <input type="number" [(ngModel)]="newSaasPlan.maxEmployees"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Nombre del Plan *</label>
+              <input type="text" [(ngModel)]="newSaasPlan.name" placeholder="Plan Corporativo"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Precio Mensual (S/)</label>
+                <input type="number" [(ngModel)]="newSaasPlan.monthlyPrice"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Precio Anual (S/)</label>
+                <input type="number" [(ngModel)]="newSaasPlan.annualPrice"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Beneficios (separados por coma)</label>
+              <textarea rows="2" [(ngModel)]="newSaasPlan.featuresText" placeholder="Planilla PLAME, Kiosko Facial, Soporte 24/7"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" (click)="isSaasPlanModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onSaveSaasPlan()"
+              class="px-4 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer">Guardar Plan</button>
+          </div>
+        </div>
+      </div>
+      }
+      }
+
+      <!-- 4. FACTURACIÓN ELECTRÓNICA (Solo Tabla + Modales) -->
+      @if (superAdminSettingsSubTab() === 'billing') {
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-medium text-slate-800 text-sm">Comprobantes Electrónicos Emitidos</h3>
+            <p class="text-xs text-slate-400">
+              Emisor: {{ saasBillingConfig().emitterBusinessName || 'Sin configurar' }} ·
+              Modo: {{ saasBillingConfig().provider }} ({{ saasBillingConfig().environment }}) ·
+              Series: {{ saasBillingConfig().facturaSeries }} / {{ saasBillingConfig().boletaSeries }}
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="isSaasBillingConfigModalOpen.set(true)"
+              class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Configurar SUNAT / CDT</span>
+            </button>
+            <button type="button" (click)="isSaasInvoiceModalOpen.set(true)"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Emitir Comprobante</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Comprobante</th>
+                <th class="px-4 py-3">Empresa / RUC</th>
+                <th class="px-4 py-3">Concepto</th>
+                <th class="px-4 py-3">Total</th>
+                <th class="px-4 py-3">Estado SUNAT</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (inv of saasInvoices(); track inv.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3 font-medium text-slate-800">{{ inv.number }}<div class="text-[10px] text-slate-400">{{ inv.documentType }}</div></td>
+                <td class="px-4 py-3"><div class="font-medium text-slate-800">{{ inv.tenantBusinessName }}</div><div class="text-[11px] text-slate-400">RUC {{ inv.tenantRuc }}</div></td>
+                <td class="px-4 py-3 text-slate-600">{{ inv.description }}</td>
+                <td class="px-4 py-3 font-medium text-slate-800">S/ {{ inv.total }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span [class]="inv.sunatStatus === 'ACEPTADO' ? 'bg-emerald-50 text-emerald-700' : (inv.sunatStatus === 'RECHAZADO' || inv.sunatStatus === 'ERROR_CONEXION' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')"
+                      class="px-2 py-0.5 rounded-full text-[11px] font-medium" [title]="inv.sunatMessage || ''">{{ inv.sunatStatus }}</span>
+                    @if (inv.xmlS3Uri) {
+                    <button type="button" (click)="downloadSaasInvoiceArtifact(inv, 'xml')"
+                      class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-medium cursor-pointer">XML</button>
+                    }
+                    @if (inv.cdrS3Uri) {
+                    <button type="button" (click)="downloadSaasInvoiceArtifact(inv, 'cdr')"
+                      class="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded text-[10px] font-medium cursor-pointer">CDR</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-slate-400">Sin comprobantes emitidos aún.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Configurar SUNAT / CDT -->
+      @if (isSaasBillingConfigModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden text-xs max-h-[92vh] flex flex-col">
+          <!-- Header -->
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-medium text-slate-800">Configuración Emisor SUNAT — SEE del Contribuyente</h3>
+                <p class="text-[11px] text-slate-400">Datos fiscales del emisor, credenciales SOL y Certificado Digital Tributario (CDT)</p>
+              </div>
+            </div>
+            <button type="button" (click)="isSaasBillingConfigModalOpen.set(false)"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">✕</button>
+          </div>
+
+          <!-- Body -->
+          <div class="p-6 space-y-5 overflow-y-auto">
+            <!-- Sección 1: Datos del Emisor -->
+            <div class="space-y-3">
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">1. Identificación Fiscal del Emisor</div>
+              <div class="grid sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                  <label class="block text-slate-600 font-medium mb-1">RUC Emisor *</label>
+                  <div class="relative">
+                    <input type="text" maxlength="11" [(ngModel)]="saasBillingConfig().emitterRuc"
+                      placeholder="20612026387"
+                      class="w-full pl-3 pr-24 py-2 bg-slate-50/70 border border-slate-200 rounded-lg font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+                    <button type="button" (click)="lookupBillingEmitterRuc()" [disabled]="isSearchingBillingRuc()"
+                      class="absolute right-0 inset-y-0 px-3.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-r-lg text-[11px] font-medium inline-flex items-center gap-1 transition cursor-pointer">
+                      <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      <span>{{ isSearchingBillingRuc() ? '...' : 'SUNAT' }}</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="sm:col-span-7">
+                  <label class="block text-slate-600 font-medium mb-1">Razón Social Emisora *</label>
+                  <input type="text" [(ngModel)]="saasBillingConfig().emitterBusinessName"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-6">
+                  <label class="block text-slate-600 font-medium mb-1">Dirección Fiscal</label>
+                  <input type="text" [(ngModel)]="saasBillingConfig().emitterAddress" placeholder="Lima, Perú"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-600 font-medium mb-1">Serie Factura</label>
+                  <input type="text" [(ngModel)]="saasBillingConfig().facturaSeries"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl uppercase">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-600 font-medium mb-1">Serie Boleta</label>
+                  <input type="text" [(ngModel)]="saasBillingConfig().boletaSeries"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl uppercase">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-600 font-medium mb-1">Entorno</label>
+                  <div class="relative">
+                    <select [(ngModel)]="saasBillingConfig().environment"
+                      class="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-slate-300 rounded-xl">
+                      <option value="BETA">DEMO (BETA)</option>
+                      <option value="PRODUCCION">PROD</option>
+                    </select>
+                    <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sección 2: Credenciales SOL -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">2. Credenciales SOL (Usuario Secundario)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-medium">SUNAT Directo (CDT)</span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Usuario SOL Secundario</label>
+                  <input type="text" [(ngModel)]="saasBillingConfig().solUser" placeholder="MODDATOS"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Clave SOL Secundaria</label>
+                  <div class="relative">
+                    <input [type]="showSolPassword() ? 'text' : 'password'" [(ngModel)]="saasBillingConfig().solPassword"
+                      placeholder="••••••••"
+                      class="w-full pl-3 pr-9 py-2 border border-slate-300 rounded-xl">
+                    <button type="button" (click)="showSolPassword.set(!showSolPassword())"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sección 3: Certificado Digital Tributario (CDT) -->
+            <div class="p-4 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-medium text-slate-800">3. Certificado Digital Tributario (CDT .pfx / .p12)</div>
+                  <div class="text-[11px] text-slate-400">Se almacena de forma privada en Object Storage para firmar los XML UBL 2.1</div>
+                </div>
+                @if (saasBillingConfig().cdtS3Uri) {
+                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-medium">
+                  ✓ CDT Activo
+                </span>
+                }
+              </div>
+
+              @if (saasBillingConfig().cdtSubject) {
+              <div class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                <span>Titular: <strong class="text-slate-800">{{ saasBillingConfig().cdtSubject }}</strong></span>
+                <span>Vence: <strong class="text-slate-800">{{ saasBillingConfig().cdtValidTo | slice:0:10 }}</strong></span>
+              </div>
+              }
+
+              <div class="grid sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-5">
+                  <label class="block text-slate-600 font-medium mb-1">Archivo Certificado (.pfx / .p12)</label>
+                  <label class="w-full px-3 py-2 bg-white border border-dashed border-slate-300 hover:border-blue-500 rounded-xl flex items-center gap-2 cursor-pointer transition">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span class="truncate text-slate-700">
+                      {{ cdtSelectedFileName() || saasBillingConfig().cdtCertificateName || 'Seleccionar archivo .pfx / .p12' }}
+                    </span>
+                    <input type="file" accept=".pfx,.p12" (change)="onCdtFileSelected($event)" class="hidden">
+                  </label>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-slate-600 font-medium mb-1">Clave del Certificado CDT</label>
+                  <div class="relative">
+                    <input [type]="showCdtPassword() ? 'text' : 'password'" [(ngModel)]="saasBillingConfig().cdtPassword"
+                      placeholder="Contraseña del .pfx"
+                      class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl">
+                    <button type="button" (click)="showCdtPassword.set(!showCdtPassword())"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="sm:col-span-3">
+                  <button type="button" (click)="onUploadBillingCdt()" [disabled]="isUploadingCdt()"
+                    class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-400 text-white rounded-xl font-medium transition cursor-pointer">
+                    {{ isUploadingCdt() ? 'Validando...' : 'Subir y Validar' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex justify-end gap-2">
+            <button type="button" (click)="isSaasBillingConfigModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onSaveBillingConfig()"
+              class="px-5 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs cursor-pointer">Guardar Configuración</button>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Modal Emitir Comprobante -->
+      @if (isSaasInvoiceModalOpen()) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-medium text-slate-800">Emitir Comprobante Electrónico</h3>
+            <button type="button" (click)="isSaasInvoiceModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Empresa *</label>
+              <div class="relative">
+                <select [(ngModel)]="newSaasInvoice.tenantId"
+                  class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl">
+                  <option value="">Selecciona empresa...</option>
+                  @for (t of tenants(); track t.id) {
+                  <option [value]="t.id">{{ t.businessName }} ({{ t.ruc }})</option>
+                  }
+                </select>
+                <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tipo</label>
+                <div class="relative">
+                  <select [(ngModel)]="newSaasInvoice.documentType"
+                    class="w-full appearance-none pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-xl">
+                    <option value="FACTURA">FACTURA</option>
+                    <option value="BOLETA">BOLETA</option>
+                  </select>
+                  <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Total (S/)</label>
+                <input type="number" [(ngModel)]="newSaasInvoice.amount"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Concepto</label>
+              <input type="text" [(ngModel)]="newSaasInvoice.description"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" (click)="isSaasInvoiceModalOpen.set(false)"
+              class="px-4 py-2 font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="button" (click)="onIssueSaasInvoice()"
+              class="px-4 py-2 font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer">Emitir Comprobante</button>
+          </div>
+        </div>
+      </div>
+      }
+      }
+    </main>
+    }
+    </div>
+
+    <!-- Modal Crear Empresa -->
+    @if (isTenantModalOpen()) {
+    <div class="fixed inset-0 z-50 !m-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden text-xs">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-medium text-slate-800">Registrar Nueva Empresa Inquilina</h3>
+            <p class="text-[11px] text-slate-400">Valida el RUC en SUNAT y asigna los accesos del administrador</p>
+          </div>
+          <button type="button" (click)="closeTenantModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">✕</button>
+        </div>
+
+        <div class="p-6 space-y-3.5">
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">RUC (11 dígitos) *</label>
+            <div class="relative">
+              <input type="text" maxlength="11" [ngModel]="newTenant.ruc" (input)="onRucInput($event)"
+                placeholder="20612026387"
+                class="w-full pl-3 pr-24 py-2 bg-slate-50/70 border border-slate-200 rounded-lg font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+              <button type="button" (click)="consultarSunat()" [disabled]="isSunatSearching() || newTenant.ruc.length !== 11"
+                class="absolute right-0 inset-y-0 px-3.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-r-lg text-[11px] font-medium inline-flex items-center gap-1.5 transition cursor-pointer">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>{{ isSunatSearching() ? '...' : 'Buscar' }}</span>
+              </button>
+            </div>
+            @if (sunatError()) {
+            <div class="mt-1.5 text-[11px] text-rose-600">{{ sunatError() }}</div>
+            } @else if (sunatResult()) {
+            <div class="mt-1.5 text-[11px] text-emerald-600">✓ RUC verificado en SUNAT ({{ sunatResult()?.status || 'ACTIVO' }})</div>
+            }
+          </div>
+
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">Razón Social *</label>
+            <input type="text" [(ngModel)]="newTenant.businessName" placeholder="Razón social oficial"
+              class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+          </div>
+
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">Nombre Comercial</label>
+            <input type="text" [(ngModel)]="newTenant.tradeName" placeholder="Nombre corto o marca"
+              class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Plan</label>
+              <div class="relative">
+                <select [(ngModel)]="newTenant.plan"
+                  class="w-full appearance-none pl-3 pr-9 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+                  <option value="STARTER">STARTER</option>
+                  <option value="PRO">PRO</option>
+                  <option value="ENTERPRISE">ENTERPRISE</option>
+                </select>
+                <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Máx. Colaboradores</label>
+              <input type="number" [(ngModel)]="newTenant.maxEmployees"
+                class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Correo de Contacto / Acceso</label>
+              <input type="email" [(ngModel)]="newTenant.contactEmail" placeholder="admin@empresa.pe"
+                class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Teléfono</label>
+              <input type="tel" [(ngModel)]="newTenant.contactPhone" placeholder="+51 999 999 999"
+                class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Nombre Administrador</label>
+              <input type="text" [(ngModel)]="newTenant.adminFullName" placeholder="Ej. Carlos Mendoza"
+                class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Contraseña Administrador</label>
+              <div class="relative">
+                <input [type]="showNewTenantPassword() ? 'text' : 'password'" [(ngModel)]="newTenant.adminPassword"
+                  placeholder="Mín. 6 caracteres"
+                  class="w-full pl-3 pr-9 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition">
+                <button type="button" (click)="showNewTenantPassword.set(!showNewTenantPassword())"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  [title]="showNewTenantPassword() ? 'Ocultar' : 'Mostrar'">
+                  @if (showNewTenantPassword()) {
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18" />
+                  </svg>
+                  } @else {
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex justify-end gap-2">
+          <button type="button" (click)="closeTenantModal()"
+            class="px-4 py-2 font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer">Cancelar</button>
+          <button type="button" (click)="onSaveTenant()"
+            class="px-4 py-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer">Guardar Empresa</button>
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- Modal Migración de Plan -->
+    @if (isPlanMigrationModalOpen() && selectedTenantForMigration()) {
+    <div class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-medium text-slate-800">Cambiar Plan — {{ selectedTenantForMigration()?.businessName }}</h3>
+          <button type="button" (click)="closePlanMigrationModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          @for (p of ['STARTER', 'PRO', 'ENTERPRISE']; track p) {
+          <button type="button" (click)="setTargetMigrationPlan($any(p))"
+            [class]="targetMigrationPlan() === p ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600'"
+            class="py-2.5 border rounded-xl text-xs font-medium cursor-pointer">{{ p }}</button>
+          }
+        </div>
+        <input type="text" [ngModel]="migrationReason()" (ngModelChange)="migrationReason.set($event)"
+          placeholder="Motivo del cambio (opcional)"
+          class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        <div class="flex justify-end gap-2">
+          <button type="button" (click)="closePlanMigrationModal()"
+            class="px-4 py-2 text-xs font-medium text-slate-600 bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="button" (click)="onConfirmPlanMigration()" [disabled]="isMigratingPlan()"
+            class="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer">Confirmar</button>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- ==================== PANEL PRINCIPAL DE EMPRESA INQUILINA ==================== -->
   @else if (currentTenant()) {
   <div class="flex-1 flex flex-col bg-[#f8fafc]">
+    @if (currentTenant()?.status === 'SUSPENDED' || currentTenant()?.status === 'CANCELLED') {
+    <div class="bg-rose-600 text-white text-xs font-medium px-4 py-2 text-center">
+      EMPRESA {{ currentTenant()?.status === 'CANCELLED' ? 'CANCELADA' : 'SUSPENDIDA' }} — Los usuarios y terminales de esta empresa tienen el acceso bloqueado (vista exclusiva de SuperAdmin).
+    </div>
+    }
 
     <!-- Top Navigation Bar del Tenant -->
     <header
@@ -303,10 +1845,10 @@
         <!-- Iniciales y Nombre Comercial cuando no hay imagen de logotipo cargada -->
         <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div
-            class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-xs font-bold text-xs sm:text-sm tracking-wide shrink-0">
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-xs font-medium text-xs sm:text-sm tracking-wide shrink-0">
             {{ companyTradeName().slice(0, 2).toUpperCase() }}
           </div>
-          <span class="font-bold text-slate-800 tracking-tight text-sm sm:text-lg truncate">
+          <span class="font-medium text-slate-800 tracking-tight text-sm sm:text-lg truncate">
             {{ companyTradeName() }}
           </span>
         </div>
@@ -318,6 +1860,12 @@
 
       <!-- Right: Perfil de Usuario de la Empresa -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        @if (auth.isSuperAdmin()) {
+        <button type="button" (click)="exitTenantPanelToSuperAdmin()"
+          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer">
+          ← Consola SaaS
+        </button>
+        }
         <!-- User Dropdown Trigger -->
         <div class="relative">
           <button type="button" (click)="toggleUserDropdown($event)"
@@ -377,7 +1925,7 @@
         [class]="(isMobileSidebarOpen() ? 'translate-x-0 ' : '-translate-x-full ') + 'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 p-3.5 flex flex-col gap-1 shadow-xl lg:shadow-xs shrink-0 select-none overflow-y-auto transition-transform duration-200 lg:static lg:translate-x-0'">
 
         <div class="lg:hidden flex items-center justify-between pb-2 mb-1 border-b border-slate-100">
-          <span class="text-xs font-semibold text-slate-700 px-1">{{ companyTradeName() }}</span>
+          <span class="text-xs font-medium text-slate-700 px-1">{{ companyTradeName() }}</span>
           <button type="button" (click)="isMobileSidebarOpen.set(false)"
             class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -405,7 +1953,7 @@
 
           <!-- Datos del Usuario Debajo del Círculo -->
           <div class="w-full mt-2">
-            <div class="text-xs font-semibold text-slate-800 truncate px-1" [title]="getUserDisplayName()">
+            <div class="text-xs font-medium text-slate-800 truncate px-1" [title]="getUserDisplayName()">
               {{ getUserDisplayName() }}
             </div>
             <div class="text-[11px] text-slate-400 truncate mt-0.5 px-1"
@@ -422,14 +1970,14 @@
         <div class="border-t border-slate-100/90 my-1"></div>
 
         <!-- Sección 1: Vista General -->
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-1 pb-1.5">
+        <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400 px-3 pt-1 pb-1.5">
           Vista Principal
         </div>
 
         <!-- Botón 1: Resumen Empresa -->
         <button (click)="tenantTab.set('dashboard'); refreshDashboardIfActive(); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'dashboard' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'dashboard' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -441,7 +1989,7 @@
         </button>
 
         <!-- Sección 2: Módulos Operativos -->
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-3 pb-1">
+        <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400 px-3 pt-3 pb-1">
           Gestión Operativa
         </div>
 
@@ -449,7 +1997,7 @@
         @if (canAccessModule('directory', 'READ')) {
         <button (click)="tenantTab.set('employees'); refreshEmployeesIfActive(); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'employees' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'employees' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -465,7 +2013,7 @@
         @if (canAccessModule('payroll', 'READ') || canAccessModule('payslips', 'OWN')) {
         <button (click)="tenantTab.set('payroll'); refreshPayrollIfActive(); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'payroll' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'payroll' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -481,7 +2029,7 @@
         @if (canAccessModule('attendance', 'OWN')) {
         <button (click)="tenantTab.set('attendance'); loadTenantAttendance(undefined, false); loadShifts(undefined, false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'attendance' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'attendance' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -497,7 +2045,7 @@
         @if (canAccessModule('advances_vales', 'OWN')) {
         <button (click)="tenantTab.set('advances'); loadAdvancesData(undefined, false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'advances' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'advances' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -508,7 +2056,7 @@
           <span class="truncate flex-1 text-left">Adelantos</span>
           @if (advancesKpis().pendingCount > 0) {
           <span
-            class="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-amber-100 text-amber-800 border border-amber-200">
+            class="px-1.5 py-0.5 text-[9px] font-medium rounded-md bg-amber-100 text-amber-800 border border-amber-200">
             {{ advancesKpis().pendingCount }}
           </span>
           }
@@ -517,7 +2065,7 @@
         <!-- Botón 6: Vales y Consumos -->
         <button (click)="tenantTab.set('vales'); loadValesData(undefined, false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'vales' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'vales' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -527,7 +2075,7 @@
           </svg>
           <span class="truncate flex-1 text-left">Vales</span>
           @if (valesKpis().pendingCount > 0) {
-          <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-blue-100 text-blue-800 border border-blue-200">
+          <span class="px-1.5 py-0.5 text-[9px] font-medium rounded-md bg-blue-100 text-blue-800 border border-blue-200">
             {{ valesKpis().pendingCount }}
           </span>
           }
@@ -538,7 +2086,7 @@
         @if (canAccessModule('warehouse', 'READ')) {
         <button (click)="tenantTab.set('warehouse'); loadWarehouseData(undefined, false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'warehouse' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'warehouse' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -554,7 +2102,7 @@
         @if (canAccessModule('closing', 'READ')) {
         <button (click)="tenantTab.set('control'); loadControlData(false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'control' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'control' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -568,14 +2116,14 @@
 
         <!-- Sección 3: Sistema -->
         @if (canAccessModule('settings', 'READ') || isAdminOrRrhh()) {
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-3 pb-1">
+        <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400 px-3 pt-3 pb-1">
           Sistema
         </div>
 
         <!-- Botón 7: Usuarios del Sistema -->
         <button (click)="tenantTab.set('users'); loadTenantUsers(false); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'users' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'users' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -584,7 +2132,7 @@
               d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
           <span class="truncate flex-1 text-left">Usuarios del Sistema</span>
-          <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-md"
+          <span class="px-1.5 py-0.5 text-[9px] font-medium rounded-md"
             [class]="tenantTab() === 'users' ? 'bg-blue-200/70 text-blue-800' : 'bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-700'">
             {{ systemUsers().length }}
           </span>
@@ -593,7 +2141,7 @@
         <!-- Botón 7b: Logs y Auditoría Global de Usuarios -->
         <button (click)="tenantTab.set('audit'); loadTenantAuditLogs(); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'audit'
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group'
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group'
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'audit' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -608,7 +2156,7 @@
         <!-- Botón 8: Configuración -->
         <button (click)="tenantTab.set('settings'); isMobileSidebarOpen.set(false)"
           [class]="tenantTab() === 'settings' 
-              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
+              ? 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-blue-700 bg-blue-50/90 border border-blue-200/80 shadow-2xs cursor-pointer group' 
               : 'flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium transition text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent cursor-pointer group'">
           <svg class="w-5 h-5 shrink-0 transition"
             [class]="tenantTab() === 'settings' ? 'text-blue-600' : 'text-slate-500 group-hover:text-slate-800'"
@@ -707,7 +2255,7 @@
 
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-slate-800 tracking-tight">Panel General de Recursos Humanos</h2>
+              <h2 class="text-lg font-medium text-slate-800 tracking-tight">Panel General de Recursos Humanos</h2>
               <p class="text-slate-500 text-[11px] mt-0.5">Control de nómina, costo laboral y cumplimiento legal para {{
                 editBusinessName() || currentTenant()?.businessName }}</p>
             </div>
@@ -764,7 +2312,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 3.13a4 4 0 010 7.75" />
                 </svg>
               </div>
-              <div class="text-sm font-semibold text-slate-800 mt-0.5">{{
+              <div class="text-sm font-medium text-slate-800 mt-0.5">{{
                 tenantDashboardData()?.metrics?.activeEmployees ?? filteredDashboardEmployees().length }}</div>
               <span class="text-[10px] text-slate-400 font-normal mt-0.5 block truncate">{{ tenantEmployees().length }}
                 legajos &middot; {{
@@ -782,7 +2330,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 12h.01M18 12h.01" />
                 </svg>
               </div>
-              <div class="text-sm font-semibold text-slate-800 mt-0.5">
+              <div class="text-sm font-medium text-slate-800 mt-0.5">
                 {{ formatCurrency(tenantDashboardData()?.metrics?.estimatedMonthlyPayroll || 0) }}
               </div>
               <span class="text-[10px] text-emerald-600 font-normal mt-0.5 block truncate">Sueldos básicos + Asignación
@@ -799,7 +2347,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v6m-3-3h6" />
                 </svg>
               </div>
-              <div class="text-sm font-semibold text-slate-800 mt-0.5">
+              <div class="text-sm font-medium text-slate-800 mt-0.5">
                 {{ formatCurrency(tenantDashboardData()?.metrics?.estimatedEssalud || 0) }}
               </div>
               <span class="text-[10px] text-teal-600 font-normal mt-0.5 block truncate">Contribución mensual de
@@ -815,7 +2363,7 @@
                     d="M18 20V10M12 20V4M6 20v-6M3 20h18" />
                 </svg>
               </div>
-              <div class="text-sm font-semibold text-slate-800 mt-0.5">
+              <div class="text-sm font-medium text-slate-800 mt-0.5">
                 {{ formatCurrency(tenantDashboardData()?.metrics?.estimatedTotalLaborCost || 0) }}
               </div>
               <span class="text-[10px] text-indigo-600 font-normal mt-0.5 block truncate">Planilla Bruta + Aportes
@@ -834,7 +2382,7 @@
               </svg>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-semibold text-slate-800 text-xs">Periodo Fiscal Activo: {{ currentPeriodLabel()
+                  <span class="font-medium text-slate-800 text-xs">Periodo Fiscal Activo: {{ currentPeriodLabel()
                     }}</span>
                   <span
                     class="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
@@ -1039,7 +2587,7 @@
 
                           <!-- 1. Régimen y Asignación Familiar -->
                           <div class="space-y-1.5 md:border-r md:border-slate-100 md:pr-4">
-                            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Régimen
+                            <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400">Régimen
                               Laboral</div>
                             <div class="flex items-center gap-2 pt-0.5">
                               <span
@@ -1058,7 +2606,7 @@
 
                           <!-- 2. Previsión Social (AFP / ONP) -->
                           <div class="space-y-1.5 md:border-r md:border-slate-100 md:pr-4">
-                            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Sistema
+                            <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400">Sistema
                               Previsional</div>
                             <div class="flex items-center gap-2 pt-0.5">
                               <span
@@ -1080,7 +2628,7 @@
 
                           <!-- 3. Banco y Cuentas -->
                           <div class="space-y-1.5">
-                            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Depósito de
+                            <div class="text-[10px] uppercase tracking-wider font-medium text-slate-400">Depósito de
                               Haberes</div>
                             <div class="font-medium text-slate-800 text-xs pt-0.5">
                               {{ emp.bankName || 'Banco no asignado' }}
@@ -1270,7 +2818,7 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base font-semibold text-slate-800">Enrolamiento Biométrico Facial</h3>
+            <h3 class="text-base font-medium text-slate-800">Enrolamiento Biométrico Facial</h3>
             <p class="text-xs text-slate-400">Captura de fotografía oficial para validación de asistencia en kiosko
               tablet</p>
           </div>
@@ -1291,7 +2839,7 @@
         <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div
-              class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center overflow-hidden border border-slate-300 shrink-0">
+              class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-medium text-xs flex items-center justify-center overflow-hidden border border-slate-300 shrink-0">
               @if (emp.photoUrl) {
               <img [src]="emp.photoUrl" class="w-full h-full object-cover">
               } @else {
@@ -1299,7 +2847,7 @@
               }
             </div>
             <div>
-              <h4 class="text-xs font-semibold text-slate-800">{{ emp.fullName }}</h4>
+              <h4 class="text-xs font-medium text-slate-800">{{ emp.fullName }}</h4>
               <p class="text-[11px] text-slate-500">
                 DNI: <span class="font-mono font-medium text-slate-700">{{ emp.documentNumber }}</span> • Cargo: {{
                 emp.position || 'Operaciones' }}
@@ -1309,13 +2857,13 @@
           <div>
             @if (emp.biometricEnrolled) {
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               Enrolado Previamente
             </span>
             } @else {
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               Pendiente de Enrolar
             </span>
@@ -1336,7 +2884,7 @@
               <div
                 class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent flex items-end p-3">
                 <div class="text-white text-xs">
-                  <div class="font-semibold flex items-center gap-1 text-emerald-300">
+                  <div class="font-medium flex items-center gap-1 text-emerald-300">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                     </svg>
@@ -1411,7 +2959,7 @@
           <!-- Controles de Captura -->
           <div class="mt-4 flex flex-col items-center gap-2">
             <button type="button" (click)="captureEnrollPhoto()" [disabled]="!isEnrollCameraActive()"
-              class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition cursor-pointer shadow-md flex items-center gap-2">
+              class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-xl transition cursor-pointer shadow-md flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -1440,7 +2988,7 @@
 
         <!-- Recomendaciones Biométricas -->
         <div class="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs text-amber-900 space-y-1">
-          <div class="font-semibold flex items-center gap-1.5 text-amber-800">
+          <div class="font-medium flex items-center gap-1.5 text-amber-800">
             <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1477,7 +3025,7 @@
           </button>
           <button type="button" (click)="saveBiometricEnrollment()"
             [disabled]="!enrollPhotoPreview() || isSavingEnrollment()"
-            class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-md flex items-center gap-1.5">
+            class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-medium transition cursor-pointer shadow-md flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>

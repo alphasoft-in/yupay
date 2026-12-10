@@ -1,6 +1,7 @@
 import { Component, signal, computed, inject, OnInit, effect, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import Chart from 'chart.js/auto';
 import { AuthService } from './core/services/auth.service';
 import { TenantsService, Tenant, SaaSMetrics, FALLBACK_TENANTS, FALLBACK_METRICS } from './core/services/tenants.service';
 import { LegalService, LegalParameter, FALLBACK_LEGAL_PARAMS } from './core/services/legal.service';
@@ -79,20 +80,23 @@ export class App implements OnInit {
   dniSearchResult = signal<SunatPersonResult | null>(null);
   dniSearchError = signal<string | null>(null);
 
-  // Modo de Vista: Panel Corporativo Pío Rico
+  // Modo de Vista SaaS: Consola SuperAdmin o Panel de Empresa Inquilina
   viewMode = signal<'SUPER_ADMIN' | 'TENANT_PANEL'>('TENANT_PANEL');
-  currentTenant = signal<Tenant | null>({
-    id: 'piorico-rrhh-id',
-    ruc: '20100000001',
-    businessName: 'PÍO RICO S.A.C.',
-    tradeName: 'Pío Rico',
-    plan: 'ENTERPRISE',
-    status: 'ACTIVE',
-    maxEmployees: 100,
-    address: 'Av. Nicolás de Piérola 450, Lima',
-    ubigeo: '150101',
-    createdAt: new Date().toISOString(),
-  });
+  currentTenant = signal<Tenant | null>(null);
+  authMode = signal<'LOGIN' | 'REGISTER'>('LOGIN');
+  registerForm = {
+    ruc: '',
+    businessName: '',
+    tradeName: '',
+    fullName: '',
+    email: '',
+    password: '',
+    contactPhone: '',
+    subdomain: '',
+    plan: 'STARTER' as 'STARTER' | 'PRO' | 'ENTERPRISE',
+  };
+  isRegistering = signal<boolean>(false);
+  registerError = signal<string | null>(null);
   tenantTab = signal<'dashboard' | 'employees' | 'payroll' | 'attendance' | 'advances' | 'vales' | 'warehouse' | 'control' | 'settings' | 'users' | 'audit'>(
     (() => {
       if (typeof window !== 'undefined') {
@@ -109,13 +113,13 @@ export class App implements OnInit {
   );
 
   // Identidad Corporativa y Logotipo de la Empresa
-  companyTradeName = signal<string>(localStorage.getItem('piorico_trade_name') || 'Pío Rico');
-  companyLogoUrl = signal<string>(localStorage.getItem('piorico_logo_url') || '');
+  companyTradeName = signal<string>('YupayCloud');
+  companyLogoUrl = signal<string>('');
 
   // Señales reactivas de perfil de usuario activo
   userEmail = computed(() => this.getUserEmail());
   editTradeName = signal<string>(this.companyTradeName());
-  editBusinessName = signal<string>(localStorage.getItem('piorico_business_name') || this.currentTenant()?.businessName || 'PÍO RICO S.A.C.');
+  editBusinessName = signal<string>('');
   editLogoUrl = signal<string>(this.companyLogoUrl());
   isSavingBranding = signal<boolean>(false);
 
@@ -134,14 +138,14 @@ export class App implements OnInit {
   );
 
   // 1. Datos Empresa
-  editRuc = signal<string>(localStorage.getItem('piorico_ruc') || '20100000001');
-  editAddress = signal<string>(localStorage.getItem('piorico_address') || 'Av. Nicolás de Piérola 450, Lima');
-  editPhone = signal<string>(localStorage.getItem('piorico_phone') || '959464155');
-  editContactEmail = signal<string>(localStorage.getItem('piorico_email') || 'rrhh@piorico.pe');
-  editUbigeo = signal<string>(localStorage.getItem('piorico_ubigeo') || '150101');
-  editLegalRepName = signal<string>(localStorage.getItem('piorico_rep_name') || 'Roberto Tipiani');
-  editLegalRepDni = signal<string>(localStorage.getItem('piorico_rep_dni') || '09876543');
-  editRegime = signal<string>(localStorage.getItem('piorico_regime') || 'Régimen General (D.L. 728)');
+  editRuc = signal<string>('');
+  editAddress = signal<string>('');
+  editPhone = signal<string>('');
+  editContactEmail = signal<string>('');
+  editUbigeo = signal<string>('');
+  editLegalRepName = signal<string>('');
+  editLegalRepDni = signal<string>('');
+  editRegime = signal<string>('Régimen General (D.L. 728)');
 
   // 2. Parámetros de Planilla
   editRmv = signal<number>(Number(localStorage.getItem('param_rmv')) || 1230.00);
@@ -236,7 +240,7 @@ export class App implements OnInit {
   }
 
   loadRbacMatrix(tenantIdParam?: string): void {
-    const tenantId = tenantIdParam || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.getRbacMatrix(tenantId).subscribe({
       next: (res) => {
         if (res.success && Array.isArray(res.data) && res.data.length > 0) {
@@ -311,7 +315,7 @@ export class App implements OnInit {
   }
 
   saveRbacMatrix(): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const currentMatrix = this.rbacMatrix();
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('piorico_custom_rbac_matrix', JSON.stringify(currentMatrix));
@@ -333,7 +337,7 @@ export class App implements OnInit {
   }
 
   resetRbacMatrixToDefaults(): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('piorico_custom_rbac_matrix');
     }
@@ -2668,7 +2672,7 @@ export class App implements OnInit {
     const currentTab = this.controlTab();
     const tab = targetTab || (currentTab === 'resumen' ? undefined : currentTab);
     if (!tab) return;
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const date = targetDate || this.controlDate();
     const currentRecords = this.controlRecords().filter(r => r.category === tab && r.date === date);
 
@@ -2697,7 +2701,7 @@ export class App implements OnInit {
     this.markTabLoaded('control');
     const tab = this.controlTab();
     const date = this.controlDate();
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
 
     if (this.controlRecords().length === 0) {
       this.isLoadingControl.set(true);
@@ -2973,7 +2977,7 @@ export class App implements OnInit {
   valeEmployeeId = signal<string>('');
   valeBeneficiaryDescription = signal<string>('');
   valeIsDeductible = signal<boolean>(true);
-  valeReason = signal<string>('Consumo en Local Pío Rico');
+  valeReason = signal<string>('Consumo en Local');
   valeAuthorizedBy = signal<string>('Roberto Tipiani');
   valeNotes = signal<string>('');
 
@@ -3076,7 +3080,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('advances');
-    const tenantId = tenantIdParam || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.getAdvances(tenantId).subscribe({
       next: (res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -3117,7 +3121,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('vales');
-    const tenantId = tenantIdParam || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.getVales(tenantId).subscribe({
       next: (res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -3202,7 +3206,7 @@ export class App implements OnInit {
     }
     const date = this.advanceDate() || getLocalTodayDateStr();
     const reason = (this.advanceReason() || '').trim() || 'Adelanto de sueldo';
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const editId = (this.isEditingAdvance() && this.editingAdvanceId()) ? this.editingAdvanceId()! : undefined;
 
     this.tenantPanelService.saveAdvance(tenantId, {
@@ -3247,7 +3251,7 @@ export class App implements OnInit {
       cancelButtonText: 'Cancelar'
     }).then(result => {
       if (result.isConfirmed) {
-        const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+        const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
         this.tenantPanelService.deleteAdvance(tenantId, adv.id).subscribe({
           next: () => {
             this.salaryAdvances.update(list => list.filter(a => a.id !== adv.id));
@@ -3264,7 +3268,7 @@ export class App implements OnInit {
   }
 
   toggleAdvanceStatus(adv: SalaryAdvance, newStatus: 'PENDING' | 'DEDUCTED' | 'CANCELLED'): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.updateAdvanceStatus(tenantId, adv.id, newStatus).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -3290,7 +3294,7 @@ export class App implements OnInit {
     const wb = await createExcelWorkbook();
     addStyledExcelSheet(wb, {
       sheetName: 'Adelantos de Sueldo',
-      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
+      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
       reportTitle: 'REPORTE OFICIAL DE ADELANTOS DE SUELDO Y DESCUENTOS',
       subtitle: `Fecha de emisión: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })} | Total registros: ${list.length}`,
       accentColorArgb: 'FF1E3A8A',
@@ -3326,7 +3330,7 @@ export class App implements OnInit {
         a.notes || '',
       ]),
     });
-    await downloadExcelWorkbook(wb, `PioRico_Adelantos_${getLocalTodayDateStr()}.xlsx`);
+    await downloadExcelWorkbook(wb, `Adelantos_${getLocalTodayDateStr()}.xlsx`);
     this.alertService.success('Exportación Exitosa', 'El archivo Excel corporativo de adelantos se ha descargado.');
   }
 
@@ -3341,7 +3345,7 @@ export class App implements OnInit {
     this.valeEmployeeId.set(defaultEmp ? defaultEmp.id : '');
     this.valeBeneficiaryDescription.set('');
     this.valeIsDeductible.set(true);
-    this.valeReason.set('Consumo en Local Pío Rico');
+    this.valeReason.set('Consumo en Local');
     this.valeAuthorizedBy.set(this.getDefaultValeAuthorizer());
     this.valeNotes.set('');
     this.isEditingVale.set(false);
@@ -3411,7 +3415,7 @@ export class App implements OnInit {
     };
     const typeName = typeLabels[this.valeType()] || 'Vale de Consumo';
 
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const editId = (this.isEditingVale() && this.editingValeId()) ? this.editingValeId()! : undefined;
 
     this.tenantPanelService.saveVale(tenantId, {
@@ -3460,7 +3464,7 @@ export class App implements OnInit {
       cancelButtonText: 'Cancelar'
     }).then(result => {
       if (result.isConfirmed) {
-        const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+        const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
         this.tenantPanelService.deleteVale(tenantId, vale.id).subscribe({
           next: () => {
             this.vales.update(list => list.filter(v => v.id !== vale.id));
@@ -3477,7 +3481,7 @@ export class App implements OnInit {
   }
 
   toggleValeStatus(vale: Vale, newStatus: 'PENDING' | 'DEDUCTED' | 'CANCELLED'): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.updateValeStatus(tenantId, vale.id, newStatus).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -3503,7 +3507,7 @@ export class App implements OnInit {
     const wb = await createExcelWorkbook();
     addStyledExcelSheet(wb, {
       sheetName: 'Control de Vales',
-      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
+      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
       reportTitle: 'CONTROL OFICIAL DE VALES Y CONSUMOS INTERNOS',
       subtitle: `Fecha de emisión: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })} | Total registros: ${list.length}`,
       accentColorArgb: 'FF0F766E',
@@ -3585,7 +3589,7 @@ export class App implements OnInit {
     const wb = await createExcelWorkbook();
     addStyledExcelSheet(wb, {
       sheetName: tab === 'resumen' ? 'Cuadre_General' : `Control_${tab}`,
-      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
+      companyHeader: `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
       reportTitle: `REPORTE DE CONTROL OPERATIVO DIARIO — ÁREA: ${areaLabel}`,
       subtitle: `Fecha de jornada: ${date} | Registros evaluados: ${records.length}`,
       accentColorArgb: 'FF1E3A8A',
@@ -3639,7 +3643,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('warehouse');
-    const tenantId = tenantIdParam || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.getWarehouse(tenantId).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -3794,7 +3798,7 @@ export class App implements OnInit {
 
     const cost = Number(this.movementForm.unitCost) || item.unitCost;
     const type = this.movementForm.type;
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
 
     if (type.startsWith('SALIDA') || type === 'MERMA') {
       if (item.currentStock < qty) {
@@ -3914,7 +3918,7 @@ export class App implements OnInit {
     const minStock = Number(this.itemForm.minStock) || 5;
     const idealStock = Number(this.itemForm.idealStock) || 20;
     const unitCost = Number(this.itemForm.unitCost) || 0;
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const isEdit = this.isEditItemMode();
 
     this.tenantPanelService.saveWarehouseItem(tenantId, {
@@ -3972,7 +3976,7 @@ export class App implements OnInit {
       isDestructive: true
     });
     if (confirmed) {
-      const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+      const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
       this.tenantPanelService.deleteWarehouseItem(tenantId, id).subscribe({
         next: () => {
           const updated = this.warehouseItems().filter(i => i.id !== id);
@@ -4005,7 +4009,7 @@ export class App implements OnInit {
     const movements = this.warehouseMovements();
     const today = getLocalTodayDateStr();
     const tenant = this.currentTenant();
-    const companyHeader = `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`;
+    const companyHeader = `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`;
 
     const wb = await createExcelWorkbook();
     addStyledExcelSheet(wb, {
@@ -5392,7 +5396,7 @@ export class App implements OnInit {
   }
 
   loadTenantSettings(tenantIdParam?: string): void {
-    const tenantId = tenantIdParam || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.getSettings(tenantId).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -5469,11 +5473,11 @@ export class App implements OnInit {
   }
 
   private syncAllSettingsToBackend(successToast: string): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.saveAllSettings(tenantId, {
       ruc: this.editRuc().trim() || '20100000001',
       tradeName: this.editTradeName().trim() || 'Pío Rico',
-      businessName: this.editBusinessName().trim() || 'PÍO RICO S.A.C.',
+      businessName: this.editBusinessName().trim() || 'Empresa',
       logoUrl: this.editLogoUrl().trim(),
       address: this.editAddress().trim(),
       contactPhone: this.editPhone().trim(),
@@ -5525,7 +5529,7 @@ export class App implements OnInit {
   saveCompanyBranding(): void {
     const ruc = this.editRuc().trim() || this.currentTenant()?.ruc || '20100000001';
     const tradeName = this.editTradeName().trim() || 'Pío Rico';
-    const businessName = this.editBusinessName().trim() || 'PÍO RICO S.A.C.';
+    const businessName = this.editBusinessName().trim() || 'Empresa';
     const logoUrl = this.editLogoUrl().trim();
     const address = this.editAddress().trim();
     const contactPhone = this.editPhone().trim();
@@ -5607,7 +5611,7 @@ export class App implements OnInit {
       return;
     }
 
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.biometricStatus.set('CHECKING');
     this.tenantPanelService.testBiometricConnection(tenantId, {
       type,
@@ -5697,7 +5701,7 @@ export class App implements OnInit {
   }
 
   downloadSystemBackup(): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.exportBackup(tenantId).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -5772,7 +5776,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('users');
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     if (this.tenantUsers().length === 0) {
       this.isLoadingUsers.set(true);
     }
@@ -5889,7 +5893,7 @@ export class App implements OnInit {
       return;
     }
 
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.isSavingUser.set(true);
 
     if (editId) {
@@ -5954,7 +5958,7 @@ export class App implements OnInit {
   }
 
   toggleTenantUserStatus(user: TenantUser): void {
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.toggleUserStatus(tenantId, user.id).subscribe({
       next: (res) => {
         const list = this.tenantUsers().map(u => u.id === user.id ? { ...u, isActive: !u.isActive } : u);
@@ -5979,7 +5983,7 @@ export class App implements OnInit {
       isDestructive: true
     });
     if (!confirmed) return;
-    const tenantId = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.deleteUser(tenantId, user.id).subscribe({
       next: () => {
         const list = this.tenantUsers().filter(u => u.id !== user.id);
@@ -6096,6 +6100,53 @@ export class App implements OnInit {
 
   // Modal nueva empresa
   isTenantModalOpen = signal(false);
+  showNewTenantPassword = signal(false);
+  isSuperAdminUserDropdownOpen = signal(false);
+  isSaasUserModalOpen = signal(false);
+  isSaasRoleModalOpen = signal(false);
+  isSaasPlanModalOpen = signal(false);
+  isSaasBillingConfigModalOpen = signal(false);
+  isSaasInvoiceModalOpen = signal(false);
+  isSaasNotificationModalOpen = signal(false);
+  cdtSelectedFileName = signal<string>('');
+  cdtSelectedBase64 = signal<string>('');
+  isUploadingCdt = signal<boolean>(false);
+  isSearchingBillingRuc = signal<boolean>(false);
+  showSolPassword = signal<boolean>(false);
+  showCdtPassword = signal<boolean>(false);
+  newSaasRoleName = '';
+  superAdminTab = signal<'charts' | 'bi' | 'notifications' | 'tenants' | 'settings'>('charts');
+  superAdminSettingsSubTab = signal<'users' | 'roles' | 'plans' | 'billing'>('users');
+  saasNotifications = signal<any[]>([]);
+  newSaasNotification = { title: '', message: '', severity: 'INFO', targetTenantId: 'ALL' };
+  saasUsers = signal<any[]>([]);
+  newSaasUser = { fullName: '', email: '', password: '', role: 'SUPER_ADMIN' };
+  saasRbacMatrix = signal<Record<string, Record<string, string>>>({});
+  saasRbacRoles = ['SUPER_ADMIN', 'TENANT_ADMIN', 'HR_MANAGER', 'PAYROLL_ANALYST', 'ATTENDANCE_SUPERVISOR', 'EMPLOYEE'];
+  saasRbacModules = ['dashboard', 'employees', 'payroll', 'attendance', 'advances', 'settings', 'users'];
+  saasPlans = signal<any[]>([]);
+  editingSaasPlanCode = signal<string | null>(null);
+  newSaasPlan = { code: '', name: '', badge: '', monthlyPrice: 99, annualPrice: 990, maxEmployees: 50, featuresText: '' };
+  saasBillingConfig = signal<any>({
+    emitterRuc: '20612026387',
+    emitterBusinessName: 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.',
+    emitterAddress: 'Lima, Perú',
+    provider: 'SUNAT_DIRECTO_CDT',
+    environment: 'BETA',
+    solUser: '',
+    solPassword: '',
+    cdtCertificateName: '',
+    cdtPassword: '',
+    apiUrl: '',
+    apiToken: '',
+    facturaSeries: 'F001',
+    boletaSeries: 'B001',
+    igvPercent: 18,
+    currency: 'PEN',
+    autoIssueOnPlanChange: false,
+  });
+  saasInvoices = signal<any[]>([]);
+  newSaasInvoice = { tenantId: '', documentType: 'FACTURA' as 'FACTURA' | 'BOLETA', amount: 249, description: 'Suscripción Mensual Plataforma YupayCloud SaaS' };
   newTenant = {
     ruc: '',
     businessName: '',
@@ -6106,6 +6157,9 @@ export class App implements OnInit {
     address: '',
     ubigeo: '',
     maxEmployees: 200,
+    adminEmail: '',
+    adminPassword: '',
+    adminFullName: '',
   };
 
   // Modal de Migración de Plan (Upgrade / Downgrade)
@@ -6248,7 +6302,8 @@ export class App implements OnInit {
         return;
       }
       this.checkServiceSuspensionStatus();
-      this.initPioRicoSystem();
+      const urlTenantId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tenantId') || undefined : undefined;
+      this.initWorkspace(urlTenantId);
     } else {
       this.checkServiceSuspensionStatus();
       this.initRecaptcha();
@@ -6355,7 +6410,768 @@ export class App implements OnInit {
     doRender();
   }
 
-  initPioRicoSystem(): void {
+  enterTenantPanel(tenant: Tenant): void {
+    this.currentTenant.set(tenant);
+    this.companyTradeName.set(tenant.tradeName || tenant.businessName || 'YupayCloud');
+    this.editTradeName.set(tenant.tradeName || tenant.businessName || '');
+    this.editBusinessName.set(tenant.businessName || '');
+    this.editRuc.set(tenant.ruc || '');
+    this.tenantDashboardData.set(null);
+    this.tenantEmployees.set([]);
+    this.tenantPayrollPeriods.set([]);
+    this.payrollDetails.set([]);
+    this.viewMode.set('TENANT_PANEL');
+    this.initWorkspace(tenant.id);
+  }
+
+  exitTenantPanelToSuperAdmin(): void {
+    if (!this.auth.isSuperAdmin()) return;
+    this.currentTenant.set(null);
+    this.viewMode.set('SUPER_ADMIN');
+    this.companyTradeName.set('YupayCloud');
+    this.companyLogoUrl.set('');
+    document.title = 'YupayCloud — Consola SaaS SuperAdmin';
+    this.loadAllData();
+  }
+
+  private saasChartInstances: Chart[] = [];
+
+  openSuperAdminTab(tab: 'charts' | 'bi' | 'notifications' | 'tenants'): void {
+    this.superAdminTab.set(tab);
+    if (tab === 'charts' || tab === 'bi' || tab === 'notifications') {
+      this.loadSuperAdminAnalyticsData();
+    }
+    if (tab === 'charts') {
+      setTimeout(() => this.renderSuperAdminCharts(), 80);
+    }
+  }
+
+  loadSuperAdminAnalyticsData(): void {
+    this.loadTenants();
+    this.loadMetrics();
+    this.tenantsService.getSaasPlans().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.saasPlans.set(res.data);
+        if (this.superAdminTab() === 'charts') setTimeout(() => this.renderSuperAdminCharts(), 80);
+      },
+    });
+    this.tenantsService.getSaasInvoices().subscribe({
+      next: (res) => {
+        if (res.success && res.data) this.saasInvoices.set(res.data);
+        if (this.superAdminTab() === 'charts') setTimeout(() => this.renderSuperAdminCharts(), 80);
+      },
+    });
+    this.tenantsService.getBillingConfig().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasBillingConfig.set(res.data); },
+    });
+    this.tenantsService.getSaasNotifications().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasNotifications.set(res.data); },
+    });
+  }
+
+  renderSuperAdminCharts(): void {
+    if (typeof document === 'undefined' || this.viewMode() !== 'SUPER_ADMIN' || this.superAdminTab() !== 'charts') return;
+    for (const c of this.saasChartInstances) {
+      try { c.destroy(); } catch {}
+    }
+    this.saasChartInstances = [];
+
+    const fontFamily = "'Plus Jakarta Sans', system-ui, sans-serif";
+    const tooltipCfg = {
+      backgroundColor: '#0f172a',
+      titleColor: '#f8fafc',
+      bodyColor: '#e2e8f0',
+      padding: 10,
+      cornerRadius: 10,
+      displayColors: true,
+    };
+
+    // 1. Gráfico de Área: Tendencia de Ingresos Facturados vs MRR (últimos 6 meses)
+    const revCanvas = document.getElementById('saasRevenueChart') as HTMLCanvasElement | null;
+    if (revCanvas) {
+      const ctx = revCanvas.getContext('2d');
+      const months: string[] = [];
+      const monthKeys: string[] = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        monthKeys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        months.push(d.toLocaleDateString('es-PE', { month: 'short', year: '2-digit' }).toUpperCase());
+      }
+      const invoicesByMonth = monthKeys.map((mk) =>
+        this.saasInvoices()
+          .filter((inv) => String(inv.issuedAt || '').startsWith(mk))
+          .reduce((sum, inv) => sum + Number(inv.total || 0), 0)
+      );
+      const mrrVal = this.saasBiMetrics().mrr;
+      const mrrSeries = monthKeys.map(() => mrrVal);
+
+      const grad = ctx ? ctx.createLinearGradient(0, 0, 0, 220) : undefined;
+      if (grad) {
+        grad.addColorStop(0, 'rgba(37, 99, 235, 0.22)');
+        grad.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+      }
+
+      this.saasChartInstances.push(
+        new Chart(revCanvas, {
+          type: 'line',
+          data: {
+            labels: months,
+            datasets: [
+              {
+                label: 'Facturado (S/)',
+                data: invoicesByMonth,
+                borderColor: '#2563eb',
+                backgroundColor: grad || 'rgba(37, 99, 235, 0.12)',
+                fill: true,
+                tension: 0.38,
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#2563eb',
+                pointBorderWidth: 2,
+              },
+              {
+                label: 'MRR Objetivo (S/)',
+                data: mrrSeries,
+                borderColor: '#94a3b8',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b', callback: (v) => `S/ ${v}` } },
+            },
+          },
+        })
+      );
+    }
+
+    // 2. Gráfico Donut: Distribución por Plan SaaS
+    const planCanvas = document.getElementById('saasPlanChart') as HTMLCanvasElement | null;
+    if (planCanvas) {
+      const dist = this.saasPlanDistribution();
+      this.saasChartInstances.push(
+        new Chart(planCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: dist.map((d) => d.plan),
+            datasets: [
+              {
+                data: dist.map((d) => d.count),
+                backgroundColor: dist.map((d) => d.color),
+                borderWidth: 0,
+                hoverOffset: 6,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false }, tooltip: tooltipCfg },
+          },
+        })
+      );
+    }
+
+    // 3. Gráfico Barras Verticales: Estado Operativo
+    const statusCanvas = document.getElementById('saasStatusChart') as HTMLCanvasElement | null;
+    if (statusCanvas) {
+      const st = this.saasStatusDistribution();
+      this.saasChartInstances.push(
+        new Chart(statusCanvas, {
+          type: 'bar',
+          data: {
+            labels: st.map((s) => s.label),
+            datasets: [
+              {
+                label: 'Empresas',
+                data: st.map((s) => s.count),
+                backgroundColor: st.map((s) => s.color),
+                borderRadius: 8,
+                barThickness: 28,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipCfg },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+            },
+          },
+        })
+      );
+    }
+
+    // 4. Gráfico Barras Horizontales: Ocupación de Licencias por Empresa
+    const capCanvas = document.getElementById('saasCapacityChart') as HTMLCanvasElement | null;
+    if (capCanvas) {
+      const rows = this.saasBiMetrics().rows.slice(0, 8);
+      this.saasChartInstances.push(
+        new Chart(capCanvas, {
+          type: 'bar',
+          data: {
+            labels: rows.map((r) => r.businessName.length > 22 ? r.businessName.slice(0, 22) + '…' : r.businessName),
+            datasets: [
+              {
+                label: 'Colaboradores Activos',
+                data: rows.map((r) => r.employeesCount),
+                backgroundColor: '#2563eb',
+                borderRadius: 6,
+                barThickness: 16,
+              },
+              {
+                label: 'Límite del Plan',
+                data: rows.map((r) => r.maxEmployees),
+                backgroundColor: '#e2e8f0',
+                borderRadius: 6,
+                barThickness: 16,
+              },
+            ],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
+            scales: {
+              x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              y: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#334155' } },
+            },
+          },
+        })
+      );
+    }
+  }
+
+  saasPlanDistribution = computed(() => {
+    const list = this.tenants();
+    const total = Math.max(list.length, 1);
+    const counts: Record<string, number> = { STARTER: 0, PRO: 0, ENTERPRISE: 0 };
+    for (const t of list) {
+      const p = String(t.plan || 'STARTER').toUpperCase();
+      counts[p] = (counts[p] || 0) + 1;
+    }
+    const colors: Record<string, string> = {
+      STARTER: '#0ea5e9',
+      PRO: '#2563eb',
+      ENTERPRISE: '#6366f1',
+    };
+    const circumference = 2 * Math.PI * 52; // r = 52
+    let offset = 0;
+    return Object.entries(counts).map(([plan, count]) => {
+      const pct = Math.round((count / total) * 100);
+      const ratio = list.length > 0 ? count / list.length : 0;
+      const dash = ratio * circumference;
+      const seg = {
+        plan,
+        count,
+        pct,
+        color: colors[plan] || '#64748b',
+        dashArray: `${dash} ${circumference}`,
+        dashOffset: -offset,
+      };
+      offset += dash;
+      return seg;
+    });
+  });
+
+  saasStatusDistribution = computed(() => {
+    const list = this.tenants();
+    const total = Math.max(list.length, 1);
+    const maxCount = Math.max(...['ACTIVE', 'TRIAL', 'SUSPENDED', 'CANCELLED'].map((s) => list.filter((t) => t.status === s).length), 1);
+    const meta: Record<string, { label: string; color: string }> = {
+      ACTIVE: { label: 'Activas', color: '#10b981' },
+      TRIAL: { label: 'Prueba', color: '#f59e0b' },
+      SUSPENDED: { label: 'Suspendidas', color: '#ef4444' },
+      CANCELLED: { label: 'Canceladas', color: '#94a3b8' },
+    };
+    return ['ACTIVE', 'TRIAL', 'SUSPENDED', 'CANCELLED'].map((status) => {
+      const count = list.filter((t) => t.status === status).length;
+      const barHeight = Math.max(6, Math.round((count / maxCount) * 120));
+      return {
+        status,
+        label: meta[status].label,
+        color: meta[status].color,
+        count,
+        pct: Math.round((count / total) * 100),
+        barHeight,
+        barY: 140 - barHeight,
+      };
+    });
+  });
+
+  saasBiMetrics = computed(() => {
+    const list = this.tenants();
+    const plans = this.saasPlans();
+    const priceMap: Record<string, number> = { STARTER: 99, PRO: 249, ENTERPRISE: 599 };
+    for (const p of plans) {
+      if (p?.code) priceMap[String(p.code).toUpperCase()] = Number(p.monthlyPrice || 0);
+    }
+
+    let mrr = 0;
+    let totalEmployees = 0;
+    let totalCapacity = 0;
+    const rows = list.map((t: any) => {
+      const planCode = String(t.plan || 'STARTER').toUpperCase();
+      const monthlyPrice = priceMap[planCode] ?? 0;
+      const isPaying = t.status === 'ACTIVE' || t.status === 'TRIAL';
+      if (isPaying) mrr += monthlyPrice;
+      const empCount = Number(t.employeesCount || 0);
+      const maxEmp = Number(t.maxEmployees || 100);
+      totalEmployees += empCount;
+      totalCapacity += maxEmp;
+      const usagePct = maxEmp > 0 ? Math.min(100, Math.round((empCount / maxEmp) * 100)) : 0;
+      return {
+        id: t.id,
+        businessName: t.businessName,
+        ruc: t.ruc,
+        plan: planCode,
+        status: t.status,
+        mrrContribution: isPaying ? monthlyPrice : 0,
+        employeesCount: empCount,
+        maxEmployees: maxEmp,
+        usagePct,
+      };
+    });
+
+    const activeCount = list.filter((t) => t.status === 'ACTIVE' || t.status === 'TRIAL').length;
+    const suspendedCount = list.filter((t) => t.status === 'SUSPENDED' || t.status === 'CANCELLED').length;
+    const retentionRate = list.length > 0 ? Math.round((activeCount / list.length) * 100) : 100;
+    const arpu = activeCount > 0 ? Math.round(mrr / activeCount) : 0;
+    const invoicedTotal = this.saasInvoices().reduce((acc, inv) => acc + Number(inv.total || 0), 0);
+
+    return {
+      mrr,
+      arr: mrr * 12,
+      arpu,
+      retentionRate,
+      suspendedCount,
+      totalEmployees,
+      totalCapacity,
+      capacityPct: totalCapacity > 0 ? Math.round((totalEmployees / totalCapacity) * 100) : 0,
+      invoicedTotal: Number(invoicedTotal.toFixed(2)),
+      planBreakdown: ['ENTERPRISE', 'PRO', 'STARTER'].map((code) => {
+        const planTenants = rows.filter((r) => r.plan === code && (r.status === 'ACTIVE' || r.status === 'TRIAL'));
+        const planMrr = planTenants.reduce((s, r) => s + r.mrrContribution, 0);
+        return {
+          plan: code,
+          tenantsCount: planTenants.length,
+          unitPrice: priceMap[code] ?? 0,
+          mrr: planMrr,
+          sharePct: mrr > 0 ? Math.round((planMrr / mrr) * 100) : 0,
+        };
+      }),
+      rows,
+    };
+  });
+
+  saasAutoAlerts = computed(() => {
+    const alerts: { id: string; title: string; detail: string; severity: 'WARNING' | 'CRITICAL' | 'INFO' }[] = [];
+    for (const t of this.tenants() as any[]) {
+      if (t.status === 'SUSPENDED') {
+        alerts.push({
+          id: `susp-${t.id}`,
+          title: `Empresa suspendida: ${t.businessName}`,
+          detail: `RUC ${t.ruc} tiene el acceso bloqueado actualmente.`,
+          severity: 'CRITICAL',
+        });
+      } else if (t.status === 'TRIAL') {
+        alerts.push({
+          id: `trial-${t.id}`,
+          title: `Empresa en periodo de prueba (TRIAL): ${t.businessName}`,
+          detail: `Seguimiento comercial recomendado para conversión a plan pago (${t.plan}).`,
+          severity: 'INFO',
+        });
+      }
+      const empCount = Number(t.employeesCount || 0);
+      const maxEmp = Number(t.maxEmployees || 100);
+      if (maxEmp > 0 && empCount / maxEmp >= 0.8) {
+        alerts.push({
+          id: `cap-${t.id}`,
+          title: `Uso alto de capacidad: ${t.businessName}`,
+          detail: `${empCount} de ${maxEmp} colaboradores (${Math.round((empCount / maxEmp) * 100)}%). Oportunidad de upgrade.`,
+          severity: 'WARNING',
+        });
+      }
+    }
+    const cfg = this.saasBillingConfig();
+    if (!cfg?.cdtS3Uri) {
+      alerts.push({
+        id: 'cdt-missing',
+        title: 'Certificado CDT SUNAT pendiente de carga',
+        detail: 'Sube tu certificado .pfx/.p12 en Configuración SaaS > Facturación Electrónica para emitir directo a SUNAT.',
+        severity: 'WARNING',
+      });
+    }
+    return alerts;
+  });
+
+  async onSendSaasNotification(): Promise<void> {
+    if (!this.newSaasNotification.title.trim() || !this.newSaasNotification.message.trim()) {
+      this.alertService.error('Datos incompletos', 'Ingresa el título y el mensaje del comunicado.');
+      return;
+    }
+    const confirmed = await this.alertService.confirm({
+      title: '¿Enviar Comunicado SaaS?',
+      text: `Se publicará el comunicado "${this.newSaasNotification.title.trim()}".`,
+      confirmButtonText: 'Sí, enviar',
+      isDestructive: false,
+    });
+    if (!confirmed) return;
+    this.tenantsService.createSaasNotification(this.newSaasNotification).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasNotifications.set([res.data, ...this.saasNotifications()]);
+          this.newSaasNotification = { title: '', message: '', severity: 'INFO', targetTenantId: 'ALL' };
+          this.isSaasNotificationModalOpen.set(false);
+          this.alertService.success('Comunicado Enviado', 'La notificación quedó registrada.');
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo enviar el comunicado.'),
+    });
+  }
+
+  openSuperAdminSettings(subtab: 'users' | 'roles' | 'plans' | 'billing' = 'users'): void {
+    this.superAdminTab.set('settings');
+    this.superAdminSettingsSubTab.set(subtab);
+    this.loadSuperAdminSettingsData();
+  }
+
+  loadSuperAdminSettingsData(): void {
+    this.tenantsService.getSaasUsers().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasUsers.set(res.data); },
+    });
+    this.tenantsService.getSaasRbac().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasRbacMatrix.set(res.data);
+          const keys = Object.keys(res.data);
+          if (keys.length > 0) {
+            this.saasRbacRoles = Array.from(new Set([...this.saasRbacRoles, ...keys]));
+          }
+        }
+      },
+    });
+    this.tenantsService.getSaasPlans().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasPlans.set(res.data); },
+    });
+    this.tenantsService.getBillingConfig().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasBillingConfig.set(res.data); },
+    });
+    this.tenantsService.getSaasInvoices().subscribe({
+      next: (res) => { if (res.success && res.data) this.saasInvoices.set(res.data); },
+    });
+  }
+
+  onCreateSaasUser(): void {
+    if (!this.newSaasUser.fullName.trim() || !this.newSaasUser.email.trim() || this.newSaasUser.password.length < 6) {
+      this.alertService.error('Datos incompletos', 'Ingresa nombre, correo y contraseña (mín. 6 caracteres).');
+      return;
+    }
+    this.tenantsService.createSaasUser(this.newSaasUser).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.showToast('Usuario global creado correctamente.');
+          this.newSaasUser = { fullName: '', email: '', password: '', role: 'SUPER_ADMIN' };
+          this.isSaasUserModalOpen.set(false);
+          this.loadSuperAdminSettingsData();
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo crear el usuario.'),
+    });
+  }
+
+  async onToggleSaasUser(u: any): Promise<void> {
+    const actionWord = u.isActive ? 'desactivar' : 'activar';
+    const confirmed = await this.alertService.confirm({
+      title: u.isActive ? '¿Desactivar Usuario?' : '¿Activar Usuario?',
+      text: `¿Estás seguro de ${actionWord} a ${u.fullName} (${u.email})?`,
+      confirmButtonText: `Sí, ${actionWord}`,
+      isDestructive: u.isActive,
+    });
+    if (!confirmed) return;
+    this.tenantsService.toggleSaasUserStatus(u.id).subscribe({
+      next: () => {
+        this.alertService.success('Estado Actualizado', `Usuario ${u.isActive ? 'desactivado' : 'activado'} correctamente.`);
+        this.loadSuperAdminSettingsData();
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo actualizar.'),
+    });
+  }
+
+  async onDeleteSaasUser(u: any): Promise<void> {
+    const confirmed = await this.alertService.confirm({
+      title: '¿Eliminar Usuario Global?',
+      text: `Esta acción eliminará permanentemente a ${u.fullName} (${u.email}).`,
+      confirmButtonText: 'Sí, eliminar',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+    this.tenantsService.deleteSaasUser(u.id).subscribe({
+      next: () => {
+        this.alertService.success('Usuario Eliminado', 'El usuario global fue eliminado.');
+        this.loadSuperAdminSettingsData();
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo eliminar.'),
+    });
+  }
+
+  cycleSaasRbacPermission(role: string, mod: string): void {
+    const matrix = { ...this.saasRbacMatrix() };
+    const roleMap = { ...(matrix[role] || {}) };
+    const current = roleMap[mod] || 'SIN_ACCESO';
+    const next = current === 'TOTAL' ? 'LECTURA' : current === 'LECTURA' ? 'SIN_ACCESO' : 'TOTAL';
+    roleMap[mod] = next;
+    matrix[role] = roleMap;
+    this.saasRbacMatrix.set(matrix);
+  }
+
+  onAddSaasRole(): void {
+    const clean = this.newSaasRoleName.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+    if (!clean) {
+      this.alertService.error('Nombre requerido', 'Ingresa el código del nuevo rol.');
+      return;
+    }
+    if (!this.saasRbacRoles.includes(clean)) {
+      this.saasRbacRoles = [...this.saasRbacRoles, clean];
+    }
+    const matrix = { ...this.saasRbacMatrix() };
+    if (!matrix[clean]) {
+      matrix[clean] = {};
+      for (const m of this.saasRbacModules) {
+        matrix[clean][m] = 'SIN_ACCESO';
+      }
+      this.saasRbacMatrix.set(matrix);
+    }
+    this.newSaasRoleName = '';
+    this.isSaasRoleModalOpen.set(false);
+    this.onSaveSaasRbac();
+  }
+
+  async onSaveSaasRbac(): Promise<void> {
+    const confirmed = await this.alertService.confirm({
+      title: '¿Guardar Matriz de Permisos?',
+      text: 'Se actualizarán los permisos globales de los roles SaaS.',
+      confirmButtonText: 'Sí, guardar',
+      isDestructive: false,
+    });
+    if (!confirmed) return;
+    this.tenantsService.saveSaasRbac(this.saasRbacMatrix()).subscribe({
+      next: () => this.alertService.success('Permisos Guardados', 'Matriz global de roles y permisos actualizada.'),
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo guardar.'),
+    });
+  }
+
+  openNewSaasPlanModal(): void {
+    this.editingSaasPlanCode.set(null);
+    this.newSaasPlan = { code: '', name: '', badge: '', monthlyPrice: 99, annualPrice: 990, maxEmployees: 50, featuresText: '' };
+    this.isSaasPlanModalOpen.set(true);
+  }
+
+  openEditSaasPlanModal(plan: any): void {
+    this.editingSaasPlanCode.set(plan.code);
+    this.newSaasPlan = {
+      code: plan.code || '',
+      name: plan.name || '',
+      badge: plan.badge || '',
+      monthlyPrice: Number(plan.monthlyPrice || 0),
+      annualPrice: Number(plan.annualPrice || 0),
+      maxEmployees: Number(plan.maxEmployees || 50),
+      featuresText: Array.isArray(plan.features) ? plan.features.join(', ') : '',
+    };
+    this.isSaasPlanModalOpen.set(true);
+  }
+
+  onSaveSaasPlan(): void {
+    if (!this.newSaasPlan.code.trim() || !this.newSaasPlan.name.trim()) {
+      this.alertService.error('Datos obligatorios', 'El código y nombre del plan son requeridos.');
+      return;
+    }
+    this.tenantsService.saveSaasPlan({
+      ...this.newSaasPlan,
+      features: this.newSaasPlan.featuresText,
+    }).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasPlans.set(res.data);
+          this.editingSaasPlanCode.set(null);
+          this.newSaasPlan = { code: '', name: '', badge: '', monthlyPrice: 99, annualPrice: 990, maxEmployees: 50, featuresText: '' };
+          this.isSaasPlanModalOpen.set(false);
+          this.showToast('Plan SaaS guardado correctamente.');
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo guardar el plan.'),
+    });
+  }
+
+  async onDeleteSaasPlan(code: string): Promise<void> {
+    const confirmed = await this.alertService.confirm({
+      title: '¿Eliminar Plan?',
+      text: `¿Estás seguro de eliminar el plan ${code}?`,
+      confirmButtonText: 'Sí, eliminar',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+    this.tenantsService.deleteSaasPlan(code).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasPlans.set(res.data);
+          this.showToast(`Plan ${code} eliminado.`);
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo eliminar el plan.'),
+    });
+  }
+
+  onSaveBillingConfig(): void {
+    this.tenantsService.saveBillingConfig(this.saasBillingConfig()).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasBillingConfig.set(res.data);
+          this.isSaasBillingConfigModalOpen.set(false);
+          this.alertService.success('Configuración Guardada', 'Datos del emisor SUNAT / CDT actualizados.');
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo guardar la configuración.'),
+    });
+  }
+
+  lookupBillingEmitterRuc(): void {
+    const cfg = this.saasBillingConfig();
+    const ruc = String(cfg?.emitterRuc || '').replace(/\D/g, '').slice(0, 11);
+    this.saasBillingConfig.set({ ...cfg, emitterRuc: ruc });
+    if (ruc.length !== 11) {
+      this.alertService.error('RUC inválido', 'Ingresa los 11 dígitos numéricos del RUC emisor.');
+      return;
+    }
+    this.isSearchingBillingRuc.set(true);
+    this.sunatService.lookupRuc(ruc).subscribe({
+      next: (res) => {
+        this.isSearchingBillingRuc.set(false);
+        if (res.success && res.data) {
+          this.saasBillingConfig.set({
+            ...this.saasBillingConfig(),
+            emitterRuc: ruc,
+            emitterBusinessName: res.data.businessName || this.saasBillingConfig().emitterBusinessName,
+            emitterAddress: res.data.address || this.saasBillingConfig().emitterAddress,
+          });
+          this.showToast(`Datos SUNAT actualizados: ${res.data.businessName}`);
+        }
+      },
+      error: (err) => {
+        this.isSearchingBillingRuc.set(false);
+        this.alertService.error('Consulta SUNAT', err.error?.message || 'No se pudo consultar el RUC en SUNAT.');
+      },
+    });
+  }
+
+  onCdtFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.cdtSelectedFileName.set(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.cdtSelectedBase64.set(String(reader.result || ''));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  onUploadBillingCdt(): void {
+    const pfxBase64 = this.cdtSelectedBase64();
+    const password = this.saasBillingConfig()?.cdtPassword || '';
+    if (!pfxBase64 || !password) {
+      this.alertService.error('CDT incompleto', 'Selecciona el archivo .pfx/.p12 e ingresa la contraseña del certificado.');
+      return;
+    }
+    this.isUploadingCdt.set(true);
+    this.tenantsService.uploadBillingCdt({
+      fileName: this.cdtSelectedFileName() || 'cdt_sunat.pfx',
+      pfxBase64,
+      password,
+    }).subscribe({
+      next: (res) => {
+        this.isUploadingCdt.set(false);
+        if (res.success && res.data) {
+          this.saasBillingConfig.set(res.data);
+          this.cdtSelectedBase64.set('');
+          this.showToast(res.message || 'Certificado CDT validado y guardado.');
+        }
+      },
+      error: (err) => {
+        this.isUploadingCdt.set(false);
+        this.alertService.error('Error CDT', err.error?.message || 'No se pudo validar el certificado CDT.');
+      },
+    });
+  }
+
+  downloadSaasInvoiceArtifact(inv: any, type: 'xml' | 'cdr'): void {
+    this.tenantsService.downloadInvoiceArtifact(inv.id, type).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = type === 'cdr' ? `R-${inv.number}.xml` : `${inv.number}.xml`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || `No se pudo descargar el ${type.toUpperCase()}.`),
+    });
+  }
+
+  async onIssueSaasInvoice(): Promise<void> {
+    if (!this.newSaasInvoice.tenantId || this.newSaasInvoice.amount <= 0) {
+      this.alertService.error('Datos incompletos', 'Selecciona una empresa y un monto válido.');
+      return;
+    }
+    const confirmed = await this.alertService.confirm({
+      title: `¿Emitir ${this.newSaasInvoice.documentType}?`,
+      text: `Se emitirá el comprobante electrónico por S/ ${Number(this.newSaasInvoice.amount).toFixed(2)}.`,
+      confirmButtonText: 'Sí, emitir',
+      isDestructive: false,
+    });
+    if (!confirmed) return;
+    this.tenantsService.issueSaasInvoice(this.newSaasInvoice).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.saasInvoices.set([res.data, ...this.saasInvoices()]);
+          this.isSaasInvoiceModalOpen.set(false);
+          if (res.data.sunatStatus === 'ACEPTADO') {
+            this.alertService.success(`Comprobante ${res.data.number} Aceptado`, res.data.sunatMessage || 'Aceptado por SUNAT.');
+          } else {
+            this.alertService.info(`Comprobante ${res.data.number} (${res.data.sunatStatus})`, res.data.sunatMessage || 'Comprobante registrado.');
+          }
+        }
+      },
+      error: (err) => this.alertService.error('Error', err.error?.message || 'No se pudo emitir el comprobante.'),
+    });
+  }
+
+  initWorkspace(explicitTenantId?: string): void {
+    const user = this.auth.currentUser();
+    if (user?.role === 'SUPER_ADMIN' && !explicitTenantId && !this.currentTenant()?.id) {
+      this.viewMode.set('SUPER_ADMIN');
+      this.currentTenant.set(null);
+      document.title = 'YupayCloud — Consola SaaS SuperAdmin';
+      this.loadAllData();
+      this.loadSuperAdminAnalyticsData();
+      return;
+    }
+
     this.viewMode.set('TENANT_PANEL');
     // Restaurar pestaña activa guardada en URL o localStorage
     if (typeof window !== 'undefined') {
@@ -6363,7 +7179,7 @@ export class App implements OnInit {
         const qp = new URLSearchParams(window.location.search);
         const urlTab = qp.get('tab');
         const modeParam = qp.get('mode') || qp.get('kiosk');
-        const valid = ['dashboard', 'employees', 'payroll', 'attendance', 'advances', 'vales', 'warehouse', 'control', 'settings', 'users'];
+        const valid = ['dashboard', 'employees', 'payroll', 'attendance', 'advances', 'vales', 'warehouse', 'control', 'settings', 'users', 'audit'];
         if (urlTab && valid.includes(urlTab)) {
           this.tenantTab.set(urlTab as any);
         } else {
@@ -6380,15 +7196,39 @@ export class App implements OnInit {
         }
       } catch (_) { }
     }
-    document.title = 'PÍO RICO - Sistema de Recursos Humanos y Planillas';
 
-    const tenantId = 'piorico-rrhh-id';
+    const tenantId = explicitTenantId || this.currentTenant()?.id || user?.tenant?.id || '';
+    if (!tenantId) {
+      this.showToast('No se encontró una empresa asociada a tu usuario.', 'error');
+      return;
+    }
 
-    // Hidratación instantánea desde caché local para que Resumen, Colaboradores y Planilla abran en 0ms
+    if (user?.tenant && user.tenant.id === tenantId && !this.currentTenant()) {
+      const ut = user.tenant;
+      const trade = ut.tradeName || ut.businessName || 'YupayCloud';
+      this.companyTradeName.set(trade);
+      this.editTradeName.set(trade);
+      this.editBusinessName.set(ut.businessName);
+      this.editRuc.set(ut.ruc);
+      this.currentTenant.set({
+        id: ut.id,
+        ruc: ut.ruc,
+        businessName: ut.businessName,
+        tradeName: ut.tradeName || undefined,
+        plan: ut.plan,
+        status: ut.status,
+        maxEmployees: 100,
+        createdAt: new Date().toISOString(),
+      });
+    }
+
+    document.title = `${this.companyTradeName() || 'YupayCloud'} — Sistema de Recursos Humanos y Planillas`;
+
+    // Hidratación instantánea desde caché local aislada por tenantId
     if (typeof window !== 'undefined') {
       try {
         if (!this.tenantDashboardData()) {
-          const cachedDash = localStorage.getItem('piorico_dashboard_data');
+          const cachedDash = localStorage.getItem(`yupaycloud_dashboard_${tenantId}`);
           if (cachedDash) {
             const parsedDash = JSON.parse(cachedDash);
             if (parsedDash && typeof parsedDash === 'object') {
@@ -6397,7 +7237,7 @@ export class App implements OnInit {
           }
         }
         if (this.tenantEmployees().length === 0) {
-          const cachedEmp = localStorage.getItem('piorico_employees_list');
+          const cachedEmp = localStorage.getItem(`yupaycloud_employees_${tenantId}`);
           if (cachedEmp) {
             const parsedEmp = JSON.parse(cachedEmp);
             if (Array.isArray(parsedEmp) && parsedEmp.length > 0) {
@@ -6406,7 +7246,7 @@ export class App implements OnInit {
           }
         }
         if (this.tenantPayrollPeriods().length === 0) {
-          const cachedPeriods = localStorage.getItem('piorico_payroll_periods');
+          const cachedPeriods = localStorage.getItem(`yupaycloud_periods_${tenantId}`);
           if (cachedPeriods) {
             const parsedPeriods = JSON.parse(cachedPeriods);
             if (Array.isArray(parsedPeriods) && parsedPeriods.length > 0) {
@@ -6417,7 +7257,7 @@ export class App implements OnInit {
           }
         }
         if (this.payrollDetails().length === 0) {
-          const cachedDetails = localStorage.getItem('piorico_payroll_details');
+          const cachedDetails = localStorage.getItem(`yupaycloud_details_${tenantId}`);
           if (cachedDetails) {
             const parsedDetails = JSON.parse(cachedDetails);
             if (Array.isArray(parsedDetails) && parsedDetails.length > 0) {
@@ -6433,7 +7273,7 @@ export class App implements OnInit {
     this.isLoadingPayroll.set(false);
     this.isLoadingAttendance.set(false);
 
-    // Carga inicial ligera: solo los 4 endpoints esenciales de la vista principal (el resto carga bajo demanda al abrir su pestaña)
+    // Carga inicial ligera: solo los 4 endpoints esenciales de la vista principal
     this.loadTenantSettings(tenantId);
     this.loadRbacMatrix();
     this.loadTenantEmployees(tenantId);
@@ -6444,22 +7284,26 @@ export class App implements OnInit {
         if (res.success && res.data) {
           if (res.data.tenant) {
             const t = res.data.tenant;
-            const effectiveRuc = localStorage.getItem('piorico_ruc') || t.ruc || '20100000001';
-            this.editRuc.set(effectiveRuc);
+            const trade = t.tradeName || t.businessName || 'YupayCloud';
+            this.editRuc.set(t.ruc || '');
+            this.editBusinessName.set(t.businessName || '');
+            this.editTradeName.set(trade);
+            this.companyTradeName.set(trade);
+            document.title = `${trade} — Sistema de Recursos Humanos y Planillas`;
             this.currentTenant.set({
               id: t.id,
-              ruc: effectiveRuc,
-              businessName: t.businessName || 'PÍO RICO S.A.C.',
-              tradeName: t.tradeName || 'Pío Rico',
-              plan: t.plan || 'ENTERPRISE',
-              status: 'ACTIVE',
+              ruc: t.ruc || '',
+              businessName: t.businessName || '',
+              tradeName: t.tradeName || undefined,
+              plan: t.plan || 'STARTER',
+              status: (t as any).status || 'ACTIVE',
               maxEmployees: t.maxEmployees || 100,
               createdAt: new Date().toISOString(),
             });
           }
           this.tenantDashboardData.set(res.data);
           try {
-            localStorage.setItem('piorico_dashboard_data', JSON.stringify(res.data));
+            localStorage.setItem(`yupaycloud_dashboard_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
         }
       },
@@ -6518,9 +7362,9 @@ export class App implements OnInit {
       next: (res) => {
         this.isLoading.set(false);
         if (res.success) {
-          this.initPioRicoSystem();
-          this.loadAllData();
-          this.showToast('Bienvenido al sistema Pío Rico RRHH');
+          this.initWorkspace();
+          const welcomeName = res.data?.user?.tenant?.tradeName || res.data?.user?.tenant?.businessName || 'YupayCloud SaaS';
+          this.showToast(`Bienvenido a ${welcomeName}`);
         }
       },
       error: (err) => {
@@ -6536,7 +7380,65 @@ export class App implements OnInit {
     });
   }
 
+  onRegister(): void {
+    this.registerError.set(null);
+    const f = this.registerForm;
+    if (!/^\d{11}$/.test(f.ruc.trim())) {
+      this.registerError.set('El RUC debe tener exactamente 11 dígitos numéricos.');
+      return;
+    }
+    if (!f.businessName.trim() || !f.fullName.trim() || !f.email.trim() || f.password.length < 6) {
+      this.registerError.set('Completa Razón Social, Administrador, Correo y Contraseña (mín. 6 caracteres).');
+      return;
+    }
+    const token = this.recaptchaToken();
+    if (!token && (window as any).grecaptcha) {
+      this.registerError.set('Por favor, confirma la casilla "No soy un robot" en el reCAPTCHA.');
+      return;
+    }
+
+    this.isRegistering.set(true);
+    this.auth.register({
+      ruc: f.ruc.trim(),
+      businessName: f.businessName.trim(),
+      tradeName: f.tradeName.trim() || undefined,
+      fullName: f.fullName.trim(),
+      email: f.email.trim().toLowerCase(),
+      password: f.password,
+      contactPhone: f.contactPhone.trim() || undefined,
+      subdomain: f.subdomain.trim().toLowerCase() || undefined,
+      plan: f.plan,
+      recaptchaToken: token || 'dev-bypass-token',
+    }).subscribe({
+      next: (res) => {
+        this.isRegistering.set(false);
+        if (res.success) {
+          this.authMode.set('LOGIN');
+          this.initWorkspace();
+          this.showToast('¡Empresa registrada con éxito! Bienvenido a YupayCloud.');
+        }
+      },
+      error: (err) => {
+        this.isRegistering.set(false);
+        this.registerError.set(err.error?.message || 'Error al registrar la empresa.');
+        if (this.recaptchaWidgetId !== null && (window as any).grecaptcha) {
+          try {
+            (window as any).grecaptcha.reset(this.recaptchaWidgetId);
+            this.recaptchaToken.set('');
+          } catch (_) { }
+        }
+      },
+    });
+  }
+
   onLogout(): void {
+    this.currentTenant.set(null);
+    this.tenantDashboardData.set(null);
+    this.tenantEmployees.set([]);
+    this.tenantPayrollPeriods.set([]);
+    this.payrollDetails.set([]);
+    this.companyLogoUrl.set('');
+    this.companyTradeName.set('YupayCloud');
     this.auth.logout();
     this.resetRecaptchaState();
   }
@@ -6658,6 +7560,13 @@ export class App implements OnInit {
       return;
     }
 
+    const alreadyExists = this.tenants().some((t) => t.ruc === ruc);
+    if (alreadyExists) {
+      this.sunatError.set(`El RUC ${ruc} ya se encuentra registrado en el sistema.`);
+      this.alertService.warning('Empresa ya registrada', `Ya existe una empresa con el RUC ${ruc}.`);
+      return;
+    }
+
     this.isSunatSearching.set(true);
     this.sunatError.set(null);
     this.sunatResult.set(null);
@@ -6686,16 +7595,35 @@ export class App implements OnInit {
       this.alertService.error('RUC Inválido', 'El RUC debe tener exactamente 11 dígitos numéricos.');
       return;
     }
+    if (this.tenants().some((t) => t.ruc === this.newTenant.ruc.trim())) {
+      this.alertService.warning('RUC Duplicado', `Ya existe una empresa registrada con el RUC ${this.newTenant.ruc}.`);
+      return;
+    }
     if (!this.newTenant.businessName) {
       this.alertService.error('Dato Obligatorio', 'La Razón Social es requerida.');
       return;
     }
+    const effectiveAdminEmail = (this.newTenant.adminEmail || this.newTenant.contactEmail || '').trim();
+    if (this.newTenant.adminPassword && this.newTenant.adminPassword.length < 6) {
+      this.alertService.error('Contraseña Inválida', 'La contraseña del administrador debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (this.newTenant.adminPassword && !effectiveAdminEmail) {
+      this.alertService.error('Correo Requerido', 'Ingresa un correo de contacto/acceso para crear el usuario administrador.');
+      return;
+    }
 
-    this.tenantsService.createTenant(this.newTenant).subscribe({
+    const payload = {
+      ...this.newTenant,
+      adminEmail: this.newTenant.adminPassword ? effectiveAdminEmail : '',
+    };
+
+    this.tenantsService.createTenant(payload).subscribe({
       next: (res) => {
         if (res.success) {
           this.alertService.success('Empresa Registrada', `La empresa "${res.data.businessName}" ha sido creada con éxito.`);
           this.closeTenantModal();
+          this.showNewTenantPassword.set(false);
           this.newTenant = {
             ruc: '',
             businessName: '',
@@ -6706,6 +7634,9 @@ export class App implements OnInit {
             address: '',
             ubigeo: '',
             maxEmployees: 200,
+            adminEmail: '',
+            adminPassword: '',
+            adminFullName: '',
           };
           this.sunatResult.set(null);
           this.sunatError.set(null);
@@ -6770,19 +7701,27 @@ export class App implements OnInit {
     this.targetMigrationPlan.set(plan);
   }
 
-  onConfirmPlanMigration(): void {
+  async onConfirmPlanMigration(): Promise<void> {
     const tenant = this.selectedTenantForMigration();
     if (!tenant) return;
 
     if (this.isSamePlan()) {
-      this.showToast('La empresa ya cuenta con este plan.', 'warning');
+      this.alertService.warning('Sin cambios', 'La empresa ya cuenta con este plan.');
       return;
     }
+
+    const targetPlan = this.targetMigrationPlan();
+    const confirmed = await this.alertService.confirm({
+      title: `¿Cambiar Plan a ${targetPlan}?`,
+      text: `La empresa ${tenant.businessName} pasará del plan ${tenant.plan} al plan ${targetPlan}.`,
+      confirmButtonText: 'Sí, cambiar plan',
+      isDestructive: false,
+    });
+    if (!confirmed) return;
 
     this.isMigratingPlan.set(true);
     this.migrationError.set(null);
 
-    const targetPlan = this.targetMigrationPlan();
     const isUp = this.isMigrationUpgrade();
     const reason = this.migrationReason().trim() ||
       (isUp ? 'Upgrade de plan para ampliar capacidad de nómina y módulos' : 'Downgrade de plan a solicitud del cliente');
@@ -7122,7 +8061,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('shifts');
-    const tid = tenantId || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tid = tenantId || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
 
     this.isLoadingShifts.set(true);
     this.tenantPanelService.getShifts(tid).subscribe({
@@ -7668,7 +8607,7 @@ export class App implements OnInit {
       return;
     }
     this.markTabLoaded('attendance');
-    const tid = tenantId || this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tid = tenantId || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
 
     const from = this.attendanceRangeFrom().trim();
     const to = this.attendanceRangeTo().trim();
@@ -7889,7 +8828,7 @@ export class App implements OnInit {
       const wb = await createExcelWorkbook();
       addStyledExcelSheet(wb, {
         sheetName: 'Logs Auditoría',
-        companyHeader: `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
+        companyHeader: `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
         reportTitle: 'REGISTRO DE AUDITORÍA DE MODIFICACIONES Y TRAZABILIDAD DE USUARIOS',
         subtitle: `Total en vista: ${list.length} eventos (total filtrado en BD: ${this.tenantAuditTotalCount()}) | Emitido: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })}`,
         accentColorArgb: 'FF1E3A8A',
@@ -7963,7 +8902,7 @@ export class App implements OnInit {
       const wb = await createExcelWorkbook();
       const hdr = this.attendanceTenantHeader();
       const tenant = this.currentTenant();
-      const razSoc = hdr?.businessName || this.editBusinessName() || tenant?.businessName || 'PÍO RICO S.A.C.';
+      const razSoc = hdr?.businessName || this.editBusinessName() || tenant?.businessName || 'Empresa';
       const ruc = hdr?.ruc || this.editRuc() || tenant?.ruc || '';
 
       addStyledExcelSheet(wb, {
@@ -8628,7 +9567,7 @@ export class App implements OnInit {
         if (res.success && res.data?.valid) {
           // Si abrió /kiosko desde sesión RRHH sin credencial dedicada, generar token KIOSK_TERMINAL para este equipo y cerrar sesión admin
           if (!kioskToken && res.data.mode === 'SUPERVISOR_SESSION' && res.data.tenantId) {
-            const label = this.isDesktopOrLaptop() ? 'Terminal Kiosko Web' : 'Tablet Pío Rico';
+            const label = this.isDesktopOrLaptop() ? 'Terminal Kiosko Web' : 'Tablet Kiosko';
             const detectedModel = this.tenantPanelService.getCachedKioskHardwareModel();
             this.tenantPanelService.getKioskProvisioningLink(res.data.tenantId, {
               deviceName: label,
@@ -8679,12 +9618,12 @@ export class App implements OnInit {
             if (cachedRaw) {
               this.kioskVerifiedTenant.set(JSON.parse(cachedRaw));
             } else {
-              this.kioskVerifiedTenant.set({ id: this.currentTenant()?.id || '', businessName: 'Pío Rico', tradeName: 'Pío Rico' });
+              this.kioskVerifiedTenant.set({ id: this.currentTenant()?.id || '', businessName: 'YupayCloud', tradeName: 'YupayCloud' });
             }
             const cachedLive = localStorage.getItem('piorico_kiosk_live_cache');
             if (cachedLive) this.applyKioskLiveData(JSON.parse(cachedLive));
           } catch (_) {
-            this.kioskVerifiedTenant.set({ id: '', businessName: 'Pío Rico', tradeName: 'Pío Rico' });
+            this.kioskVerifiedTenant.set({ id: '', businessName: 'YupayCloud', tradeName: 'YupayCloud' });
           }
           this.kioskTerminalAuthorized.set(true);
           this.injectKioskPwaManifest();
@@ -9729,7 +10668,7 @@ export class App implements OnInit {
     // 7. Enviar marcación online con respaldo offline automático si se corta la red durante la petición
     this.tenantPanelService.punchAttendance(tenantId, {
       documentNumber: doc,
-      device: 'KIOSKO_TABLET_PIORICO'
+      device: 'KIOSKO_TABLET'
     }).subscribe({
       next: (res) => {
         this.isKioskPunching.set(false);
@@ -11752,7 +12691,7 @@ export class App implements OnInit {
   private generateOfficialPayslipHtml(payslip: PayrollDetail, tenant: any): string {
     const fn = (v: number) => (v || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const emp = payslip.employee;
-    const businessName = this.editBusinessName() || tenant?.businessName || 'PÍO RICO S.A.C.';
+    const businessName = this.editBusinessName() || tenant?.businessName || 'Empresa';
     const ruc = this.editRuc() || tenant?.ruc || '20100000001';
     const address = this.editAddress() || tenant?.address || 'Av. Nicolás de Piérola 450, Lima';
     const logoUrl = this.companyLogoUrl() || this.editLogoUrl() || '';
@@ -12773,7 +13712,7 @@ export class App implements OnInit {
     const fd = (d: any) => this.formatDateDMY(d);
     const emp = s.employee;
     const tenant = s.tenant;
-    const businessName = this.editBusinessName() || tenant?.businessName || 'PÍO RICO S.A.C.';
+    const businessName = this.editBusinessName() || tenant?.businessName || 'Empresa';
     const ruc = this.editRuc() || tenant?.ruc || '20100000001';
     const address = this.editAddress() || tenant?.address || 'Av. Nicolás de Piérola 450, Lima';
     const regimeLabel = emp.regime === 'DL_728' ? 'Régimen General (D. Leg. 728 - 100% Beneficios)' : 'Régimen Especial MYPE (D. Leg. 1086)';
@@ -13949,12 +14888,12 @@ export class App implements OnInit {
 
     const ruc = this.editRuc() || tenant?.ruc || '20611418605';
     const periodCode = period?.periodCode || this.selectedPeriodCode() || '2026-11';
-    const businessName = tenant?.businessName || 'PÍO RICO';
+    const businessName = tenant?.businessName || 'Empresa';
     const filename = `Planilla_Oficial_DS001_${periodCode}_${ruc}.xlsx`;
 
     try {
       const workbook = await createExcelWorkbook();
-      workbook.creator = 'Pío Rico RRHH - Sistema de Nómina y Planillas';
+      workbook.creator = 'YupayCloud RRHH - Sistema de Nómina y Planillas';
       workbook.created = new Date();
 
       const sheet = workbook.addWorksheet(`Planilla ${periodCode}`, {
@@ -14702,7 +15641,7 @@ export class App implements OnInit {
   }
 
   refreshEmployeesIfActive(): void {
-    const tid = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     if (this.tenantEmployees().length > 0 && this.isTabFresh('employees')) {
       return;
     }
@@ -14721,7 +15660,7 @@ export class App implements OnInit {
   }
 
   refreshPayrollIfActive(): void {
-    const tid = this.currentTenant()?.id || 'piorico-rrhh-id';
+    const tid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     if (this.isTabFresh('payroll')) {
       return;
     }
@@ -15030,7 +15969,7 @@ export class App implements OnInit {
     try {
       const wb = await createExcelWorkbook();
       const tenant = this.currentTenant();
-      const companyHeader = `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`;
+      const companyHeader = `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`;
       const subtitle = `Fecha Límite Legal: ${run.legalDeadline} | Semestre Computable: ${run.semesterStart} al ${run.semesterEnd} | Beneficiarios: ${run.totals.eligibleEmployees}`;
 
       if (run.type === 'CTS') {
@@ -15099,7 +16038,7 @@ export class App implements OnInit {
         });
       }
 
-      await downloadExcelWorkbook(wb, `${run.periodCode}_${(tenant?.tradeName || 'PioRico').replace(/\s+/g, '_')}.xlsx`);
+      await downloadExcelWorkbook(wb, `${run.periodCode}_${(tenant?.tradeName || 'Empresa').replace(/\s+/g, '_')}.xlsx`);
       this.showToast(`Excel corporativo ${run.periodCode} descargado correctamente.`, 'success');
     } catch {
       this.showToast('No se pudo generar el archivo Excel.', 'error');
@@ -15114,7 +16053,7 @@ export class App implements OnInit {
       const tenant = this.currentTenant();
       addStyledExcelSheet(wb, {
         sheetName: 'Kárdex Vacacional',
-        companyHeader: `${tenant?.businessName || this.editBusinessName() || 'PÍO RICO S.A.C.'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
+        companyHeader: `${tenant?.businessName || this.editBusinessName() || 'Empresa'} — RUC ${tenant?.ruc || this.editRuc() || ''}`,
         reportTitle: 'KÁRDEX Y PROVISIÓN DE VACACIONES (D. LEG. N° 713 / D. LEG. 1086)',
         subtitle: `Fecha de emisión: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })} | Colaboradores activos: ${list.length}`,
         accentColorArgb: 'FF1E3A8A',
@@ -15140,7 +16079,7 @@ export class App implements OnInit {
           r.truncatedAccruedDays, r.dailyRate, r.totalLiabilityGross, r.tripleRisk ? 'RIESGO TRIPLE' : 'Al día',
         ]),
       });
-      await downloadExcelWorkbook(wb, `Kardex_Vacaciones_${(tenant?.tradeName || 'PioRico').replace(/\s+/g, '_')}.xlsx`);
+      await downloadExcelWorkbook(wb, `Kardex_Vacaciones_${(tenant?.tradeName || 'Empresa').replace(/\s+/g, '_')}.xlsx`);
       this.showToast('Kárdex vacacional exportado con formato corporativo.', 'success');
     } catch {
       this.showToast('No se pudo exportar el Kárdex vacacional.', 'error');
