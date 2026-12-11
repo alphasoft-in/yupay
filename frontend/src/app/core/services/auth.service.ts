@@ -59,6 +59,7 @@ export class AuthService {
   token = signal<string | null>(this.getStoredToken());
   isAuthenticated = computed(() => !!this.token());
   isSuperAdmin = computed(() => this.currentUser()?.role === 'SUPER_ADMIN');
+  isTenantSuspended = signal<boolean>(false);
   sessionExpiredReason = signal<string | null>(null);
 
   constructor() {
@@ -235,6 +236,8 @@ export class AuthService {
           this.sessionExpiredReason.set(null);
           this.token.set(res.data.token);
           this.currentUser.set(res.data.user);
+          const st = res.data.user?.tenant?.status;
+          this.isTenantSuspended.set(res.data.user?.role !== 'SUPER_ADMIN' && (st === 'SUSPENDED' || st === 'CANCELLED'));
           localStorage.setItem('payroll_saas_token', res.data.token);
           localStorage.setItem('payroll_saas_user', JSON.stringify(res.data.user));
           this.initActivityTracker();
@@ -262,6 +265,8 @@ export class AuthService {
           this.sessionExpiredReason.set(null);
           this.token.set(res.data.token);
           this.currentUser.set(res.data.user);
+          const st = res.data.user?.tenant?.status;
+          this.isTenantSuspended.set(res.data.user?.role !== 'SUPER_ADMIN' && (st === 'SUSPENDED' || st === 'CANCELLED'));
           localStorage.setItem('payroll_saas_token', res.data.token);
           localStorage.setItem('payroll_saas_user', JSON.stringify(res.data.user));
           this.initActivityTracker();
@@ -278,6 +283,7 @@ export class AuthService {
     this.destroyActivityTracker();
     this.token.set(null);
     this.currentUser.set(null);
+    this.isTenantSuspended.set(false);
     this.sessionExpiredReason.set(null);
     try {
       localStorage.removeItem('payroll_saas_token');
@@ -294,6 +300,7 @@ export class AuthService {
     this.destroyActivityTracker();
     this.token.set(null);
     this.currentUser.set(null);
+    this.isTenantSuspended.set(false);
     try {
       localStorage.removeItem('payroll_saas_token');
       localStorage.removeItem('payroll_saas_user');

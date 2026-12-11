@@ -13,10 +13,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 403 && err.error?.code === 'TENANT_SUSPENDED') {
-        const message =
-          err.error?.message ||
-          'El acceso de tu empresa ha sido suspendido. Contacta al administrador del SaaS.';
-        auth.logout(message);
+        if (!auth.isSuperAdmin()) {
+          auth.isTenantSuspended.set(true);
+        }
       }
 
       // Si la respuesta es 401 Unauthorized y no proviene del intento de login ni logout

@@ -100,6 +100,47 @@ app.get('/api/v1/system/service-status', (_req, res) => {
   res.json({ success: true, data: getServiceSuspensionPayload() });
 });
 
+app.get('/api/v1/system/payment-info', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const [billingRow, plansRow] = await Promise.all([
+      prisma.legalParameter.findFirst({ where: { parameterKey: 'SAAS_ELECTRONIC_BILLING_CONFIG', category: 'SYSTEM_SETTINGS' } }),
+      prisma.legalParameter.findFirst({ where: { parameterKey: 'SAAS_PLANS_CATALOG', category: 'SYSTEM_SETTINGS' } }),
+    ]);
+    const billing = billingRow?.stringValue ? JSON.parse(billingRow.stringValue) : {};
+    const plans = plansRow?.stringValue ? JSON.parse(plansRow.stringValue) : [];
+    res.json({
+      success: true,
+      data: {
+        emitterBusinessName: billing.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.',
+        emitterRuc: billing.emitterRuc || '20612026387',
+        bankName: billing.bankName || 'BCP (Banco de Crédito del Perú)',
+        bankAccountNumber: billing.bankAccountNumber || '191-00000000-0-00',
+        bankCci: billing.bankCci || '002-191-000000000000-00',
+        yapePlinPhone: billing.yapePlinPhone || '959 464 155',
+        supportPhone: billing.supportPhone || '+51 959 464 155',
+        supportEmail: billing.supportEmail || process.env.SERVICE_SUSPENDED_CONTACT || 'alphasoftinnovation@gmail.com',
+        plans,
+      },
+    });
+  } catch {
+    res.json({
+      success: true,
+      data: {
+        emitterBusinessName: 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.',
+        emitterRuc: '20612026387',
+        bankName: 'BCP (Banco de Crédito del Perú)',
+        bankAccountNumber: '191-00000000-0-00',
+        bankCci: '002-191-000000000000-00',
+        yapePlinPhone: '959 464 155',
+        supportPhone: '+51 959 464 155',
+        supportEmail: 'alphasoftinnovation@gmail.com',
+        plans: [],
+      },
+    });
+  }
+});
+
 app.use('/api/v1', (req, res, next) => {
   if (req.path === '/system/service-status' || req.path === '/auth/login' || req.path === '/auth/register') {
     next();

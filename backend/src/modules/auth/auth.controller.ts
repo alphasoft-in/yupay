@@ -145,15 +145,6 @@ router.post('/login', loginRateLimiter, async (req, res: Response): Promise<void
       return;
     }
 
-    if (user.role !== 'SUPER_ADMIN' && (user.tenant?.status === 'SUSPENDED' || user.tenant?.status === 'CANCELLED')) {
-      res.status(403).json({
-        success: false,
-        code: 'TENANT_SUSPENDED',
-        message: 'La empresa vinculada se encuentra suspendida o cancelada.',
-      });
-      return;
-    }
-
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       res.status(401).json({ success: false, message: 'Credenciales inválidas.' });
@@ -239,15 +230,6 @@ router.post('/refresh', authenticate, async (req: AuthRequest, res: Response): P
 
     if (!user || !user.isActive) {
       res.status(401).json({ success: false, message: 'Usuario no válido o inactivo.' });
-      return;
-    }
-
-    if (user.role !== 'SUPER_ADMIN' && user.tenant && (user.tenant.status === 'SUSPENDED' || user.tenant.status === 'CANCELLED')) {
-      res.status(403).json({
-        success: false,
-        code: 'TENANT_SUSPENDED',
-        message: 'La empresa vinculada se encuentra suspendida o cancelada.',
-      });
       return;
     }
 

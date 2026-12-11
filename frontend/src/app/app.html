@@ -1801,6 +1801,100 @@
   </div>
   }
 
+  <!-- ==================== PANTALLA DE SUSPENSIÓN Y PAGO (TENANT SUSPENDIDO) ==================== -->
+  @else if (!auth.isSuperAdmin() && (auth.isTenantSuspended() || currentTenant()?.status === 'SUSPENDED' || currentTenant()?.status === 'CANCELLED')) {
+  <div class="flex-1 min-h-screen flex items-center justify-center p-4 bg-[#f8fafc]">
+    <div class="max-w-lg w-full bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden text-xs">
+      <div class="px-6 py-5 border-b border-slate-100 bg-rose-50/70 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+              d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-medium text-slate-800">Servicio Suspendido Temporalmente</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            {{ currentTenant()?.businessName || auth.currentUser()?.tenant?.businessName }} · RUC {{ currentTenant()?.ruc || auth.currentUser()?.tenant?.ruc }}
+          </p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-slate-600 leading-relaxed">
+          El acceso operativo de tu empresa se encuentra suspendido. Realiza el pago de tu suscripción para restablecer el servicio de inmediato.
+        </p>
+
+        <!-- Resumen del Plan -->
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-blue-700 font-medium">Plan Contratado</div>
+            <div class="text-sm font-medium text-slate-800">{{ currentTenant()?.plan || auth.currentUser()?.tenant?.plan || 'ENTERPRISE' }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500">Monto Mensual</div>
+            <div class="text-lg font-medium text-blue-700">S/ {{ suspendedPlanPrice() | number:'1.2-2' }}</div>
+          </div>
+        </div>
+
+        <!-- Cuentas Bancarias y Medios de Pago -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="font-medium text-slate-800">Datos para Pago / Transferencia</div>
+          <div class="flex justify-between text-slate-600">
+            <span>Titular:</span>
+            <span class="font-medium text-slate-800 text-right">{{ saasPaymentInfo().emitterBusinessName }}</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Banco:</span>
+            <span class="font-medium text-slate-800">{{ saasPaymentInfo().bankName }}</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-600">
+            <span>Nro. de Cuenta:</span>
+            <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
+              class="font-mono font-medium text-blue-600 hover:underline cursor-pointer" title="Copiar cuenta">
+              {{ saasPaymentInfo().bankAccountNumber }}
+            </button>
+          </div>
+          <div class="flex justify-between items-center text-slate-600">
+            <span>CCI Interbancario:</span>
+            <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
+              class="font-mono font-medium text-blue-600 hover:underline cursor-pointer" title="Copiar CCI">
+              {{ saasPaymentInfo().bankCci }}
+            </button>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Yape / Plin:</span>
+            <span class="font-mono font-medium text-slate-800">{{ saasPaymentInfo().yapePlinPhone }}</span>
+          </div>
+        </div>
+
+        <!-- Soporte -->
+        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-medium text-slate-800">Soporte y Validación de Pago</div>
+            <div class="text-[11px] text-slate-500">Tel: {{ saasPaymentInfo().supportPhone }} · {{ saasPaymentInfo().supportEmail }}</div>
+          </div>
+          <a [href]="'https://wa.me/' + (saasPaymentInfo().supportPhone || '').replace(/\D/g, '')" target="_blank"
+            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium inline-flex items-center gap-1.5 transition">
+            <span>Pagar / Enviar Constancia</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
+        <button type="button" (click)="onLogout()"
+          class="px-4 py-2 text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-medium cursor-pointer">
+          Cerrar Sesión
+        </button>
+        <button type="button" (click)="verifyTenantReactivation()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium cursor-pointer">
+          Ya pagué, verificar acceso
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
   <!-- ==================== PANEL PRINCIPAL DE EMPRESA INQUILINA ==================== -->
   @else if (currentTenant()) {
   <div class="flex-1 flex flex-col bg-[#f8fafc]">

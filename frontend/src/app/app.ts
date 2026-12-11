@@ -6125,6 +6125,24 @@ export class App implements OnInit {
     currency: 'PEN',
     autoIssueOnPlanChange: false,
   });
+  saasPaymentInfo = signal<any>({
+    emitterBusinessName: 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.',
+    emitterRuc: '20612026387',
+    bankName: 'BCP (Banco de Crédito del Perú)',
+    bankAccountNumber: '191-00000000-0-00',
+    bankCci: '002-191-000000000000-00',
+    yapePlinPhone: '959 464 155',
+    supportPhone: '+51 959 464 155',
+    supportEmail: 'alphasoftinnovation@gmail.com',
+    plans: [],
+  });
+  suspendedPlanPrice = computed(() => {
+    const planCode = String(this.currentTenant()?.plan || this.auth.currentUser()?.tenant?.plan || 'ENTERPRISE').toUpperCase();
+    const plans: any[] = this.saasPaymentInfo()?.plans || [];
+    const found = plans.find((p) => String(p.code).toUpperCase() === planCode);
+    if (found?.monthlyPrice) return Number(found.monthlyPrice);
+    return planCode === 'STARTER' ? 99 : planCode === 'PRO' ? 249 : 599;
+  });
   saasInvoices = signal<any[]>([]);
   newSaasInvoice = { tenantId: '', documentType: 'FACTURA' as 'FACTURA' | 'BOLETA', amount: 249, description: 'Suscripción Mensual Plataforma YupayCloud SaaS' };
   newTenant = {
@@ -6378,6 +6396,41 @@ export class App implements OnInit {
 
   private tenantStatusCheckTimer: any = null;
 
+  loadSaasPaymentInfo(): void {
+    if (typeof window === 'undefined') return;
+    const apiBase = ((window as any).__PIORICO_API_URL__ || '').replace(/\/+$/, '');
+    fetch(`${apiBase}/api/v1/system/payment-info`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (res?.success && res?.data) {
+          this.saasPaymentInfo.set(res.data);
+        }
+      })
+      .catch(() => {});
+  }
+
+  verifyTenantReactivation(): void {
+    const tid = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
+    if (!tid) return;
+    this.tenantPanelService.getSettings(tid).subscribe({
+      next: (res) => {
+        const st = res?.data?.tenant?.status;
+        if (st === 'ACTIVE' || st === 'TRIAL') {
+          this.auth.isTenantSuspended.set(false);
+          const cur = this.currentTenant();
+          if (cur) this.currentTenant.set({ ...cur, status: st });
+          this.initWorkspace(tid);
+          this.showToast('¡Servicio reactivado! Bienvenido de nuevo.');
+        } else {
+          this.alertService.info('Aún suspendido', 'Tu cuenta sigue pendiente de regularización. Si ya realizaste el pago, contáctanos por soporte.');
+        }
+      },
+      error: () => {
+        this.alertService.info('Aún suspendido', 'Tu cuenta sigue pendiente de regularización. Si ya realizaste el pago, contáctanos por soporte.');
+      },
+    });
+  }
+
   startTenantStatusWatcher(): void {
     this.stopTenantStatusWatcher();
     if (typeof window === 'undefined' || this.auth.isSuperAdmin()) return;
@@ -6388,7 +6441,20 @@ export class App implements OnInit {
       }
       const tid = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
       if (!tid) return;
-      this.tenantPanelService.getSettings(tid).subscribe({ error: () => {} });
+      this.tenantPanelService.getSettings(tid).subscribe({
+        next: (res) => {
+          const st = res?.data?.tenant?.status;
+          if (this.auth.isTenantSuspended() && (st === 'ACTIVE' || st === 'TRIAL')) {
+            this.auth.isTenantSuspended.set(false);
+            this.initWorkspace(tid);
+          }
+        },
+        error: () => {
+          if (this.auth.isTenantSuspended()) {
+            this.loadSaasPaymentInfo();
+          }
+        },
+      });
     }, 15_000);
   }
 
@@ -7210,6 +7276,13 @@ export class App implements OnInit {
         maxEmployees: 100,
         createdAt: new Date().toISOString(),
       });
+    }
+
+    if (user?.role !== 'SUPER_ADMIN' && (user?.tenant?.status === 'SUSPENDED' || user?.tenant?.status === 'CANCELLED')) {
+      this.auth.isTenantSuspended.set(true);
+      this.loadSaasPaymentInfo();
+      this.startTenantStatusWatcher();
+      return;
     }
 
     document.title = `${this.companyTradeName() || 'YupayCloud'} — Sistema de Recursos Humanos y Planillas`;
