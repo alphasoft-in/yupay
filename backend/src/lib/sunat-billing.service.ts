@@ -74,6 +74,61 @@ export interface SunatInvoiceInput {
   igvPercent: number;
 }
 
+function numberToWordsEs(n: number): string {
+  const units = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+  const teens = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+  const tens = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+  const hundreds = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+  if (n === 0) return 'CERO';
+  if (n === 100) return 'CIEN';
+
+  const convertGroup = (num: number): string => {
+    if (num === 0) return '';
+    if (num === 100) return 'CIEN';
+    let out = '';
+    const c = Math.floor(num / 100);
+    const rem = num % 100;
+    if (c > 0) out += hundreds[c] + (rem > 0 ? ' ' : '');
+    if (rem > 0) {
+      if (rem < 10) out += units[rem];
+      else if (rem < 20) out += teens[rem - 10];
+      else if (rem === 20) out += 'VEINTE';
+      else if (rem < 30) out += 'VEINTI' + units[rem - 20];
+      else {
+        const d = Math.floor(rem / 10);
+        const u = rem % 10;
+        out += tens[d] + (u > 0 ? ' Y ' + units[u] : '');
+      }
+    }
+    return out;
+  };
+
+  const millions = Math.floor(n / 1_000_000);
+  const thousands = Math.floor((n % 1_000_000) / 1000);
+  const rest = n % 1000;
+  const parts: string[] = [];
+
+  if (millions > 0) {
+    parts.push(millions === 1 ? 'UN MILLÓN' : `${convertGroup(millions)} MILLONES`);
+  }
+  if (thousands > 0) {
+    parts.push(thousands === 1 ? 'MIL' : `${convertGroup(thousands)} MIL`);
+  }
+  if (rest > 0) {
+    parts.push(convertGroup(rest));
+  }
+  return parts.join(' ').trim();
+}
+
+export function amountToSpanishLegend(amount: number, currency: string): string {
+  const fixed = Math.max(0, amount).toFixed(2);
+  const [intStr, decStr] = fixed.split('.');
+  const intVal = parseInt(intStr, 10) || 0;
+  const currencyName = currency === 'USD' ? 'DÓLARES AMERICANOS' : 'SOLES';
+  return `SON ${numberToWordsEs(intVal)} CON ${decStr}/100 ${currencyName}`;
+}
+
 export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   const invoiceId = `${input.series}-${input.correlative}`;
   const sub = input.subtotal.toFixed(2);
@@ -81,6 +136,7 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   const tot = input.total.toFixed(2);
   const igvPct = input.igvPercent.toFixed(2);
   const cur = escapeXml(input.currency || 'PEN');
+  const legend = amountToSpanishLegend(input.total, input.currency || 'PEN');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -97,8 +153,9 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   <cbc:ID>${escapeXml(invoiceId)}</cbc:ID>
   <cbc:IssueDate>${escapeXml(input.issueDate)}</cbc:IssueDate>
   <cbc:IssueTime>${escapeXml(input.issueTime)}</cbc:IssueTime>
-  <cbc:InvoiceTypeCode listID="0101">${input.documentTypeCode}</cbc:InvoiceTypeCode>
-  <cbc:DocumentCurrencyCode>${cur}</cbc:DocumentCurrencyCode>
+  <cbc:InvoiceTypeCode listID="0101" listAgencyName="PE:SUNAT" listName="Tipo de Documento" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo01">${input.documentTypeCode}</cbc:InvoiceTypeCode>
+  <cbc:Note languageLocaleID="1000"><![CDATA[${legend}]]></cbc:Note>
+  <cbc:DocumentCurrencyCode listID="ISO 4217 Alpha" listName="Currency" listAgencyName="United Nations Economic Commission for Europe">${cur}</cbc:DocumentCurrencyCode>
   <cac:Signature>
     <cbc:ID>SignSUNAT</cbc:ID>
     <cac:SignatoryParty>
@@ -118,18 +175,21 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   <cac:AccountingSupplierParty>
     <cac:Party>
       <cac:PartyIdentification>
-        <cbc:ID schemeID="6">${escapeXml(input.emitterRuc)}</cbc:ID>
+        <cbc:ID schemeID="6" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">${escapeXml(input.emitterRuc)}</cbc:ID>
       </cac:PartyIdentification>
+      <cac:PartyName>
+        <cbc:Name><![CDATA[${input.emitterBusinessName}]]></cbc:Name>
+      </cac:PartyName>
       <cac:PartyLegalEntity>
         <cbc:RegistrationName><![CDATA[${input.emitterBusinessName}]]></cbc:RegistrationName>
         <cac:RegistrationAddress>
-          <cbc:ID>${escapeXml(input.emitterUbigeo || '150101')}</cbc:ID>
-          <cbc:AddressTypeCode>0000</cbc:AddressTypeCode>
+          <cbc:ID schemeName="Ubigeos" schemeAgencyName="PE:INEI">${escapeXml(input.emitterUbigeo || '150101')}</cbc:ID>
+          <cbc:AddressTypeCode listAgencyName="PE:SUNAT" listName="Establecimientos anexos">0000</cbc:AddressTypeCode>
           <cac:AddressLine>
             <cbc:Line><![CDATA[${input.emitterAddress || 'Lima, Perú'}]]></cbc:Line>
           </cac:AddressLine>
           <cac:Country>
-            <cbc:IdentificationCode>PE</cbc:IdentificationCode>
+            <cbc:IdentificationCode listID="ISO 3166-1" listAgencyName="United Nations Economic Commission for Europe" listName="Country">PE</cbc:IdentificationCode>
           </cac:Country>
         </cac:RegistrationAddress>
       </cac:PartyLegalEntity>
@@ -138,13 +198,17 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   <cac:AccountingCustomerParty>
     <cac:Party>
       <cac:PartyIdentification>
-        <cbc:ID schemeID="${input.customerDocType}">${escapeXml(input.customerDocNumber)}</cbc:ID>
+        <cbc:ID schemeID="${input.customerDocType}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">${escapeXml(input.customerDocNumber)}</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyLegalEntity>
         <cbc:RegistrationName><![CDATA[${input.customerBusinessName}]]></cbc:RegistrationName>
       </cac:PartyLegalEntity>
     </cac:Party>
   </cac:AccountingCustomerParty>
+  <cac:PaymentTerms>
+    <cbc:ID>FormaPago</cbc:ID>
+    <cbc:PaymentMeansID>Contado</cbc:PaymentMeansID>
+  </cac:PaymentTerms>
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="${cur}">${igv}</cbc:TaxAmount>
     <cac:TaxSubtotal>
@@ -152,7 +216,7 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
       <cbc:TaxAmount currencyID="${cur}">${igv}</cbc:TaxAmount>
       <cac:TaxCategory>
         <cac:TaxScheme>
-          <cbc:ID>1000</cbc:ID>
+          <cbc:ID schemeID="UN/ECE 5153" schemeAgencyID="6">1000</cbc:ID>
           <cbc:Name>IGV</cbc:Name>
           <cbc:TaxTypeCode>VAT</cbc:TaxTypeCode>
         </cac:TaxScheme>
@@ -166,12 +230,12 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
   </cac:LegalMonetaryTotal>
   <cac:InvoiceLine>
     <cbc:ID>1</cbc:ID>
-    <cbc:InvoicedQuantity unitCode="ZZ">1</cbc:InvoicedQuantity>
+    <cbc:InvoicedQuantity unitCode="ZZ" unitCodeListID="UN/ECE rec 20" unitCodeListAgencyName="United Nations Economic Commission for Europe">1</cbc:InvoicedQuantity>
     <cbc:LineExtensionAmount currencyID="${cur}">${sub}</cbc:LineExtensionAmount>
     <cac:PricingReference>
       <cac:AlternativeConditionPrice>
         <cbc:PriceAmount currencyID="${cur}">${tot}</cbc:PriceAmount>
-        <cbc:PriceTypeCode>01</cbc:PriceTypeCode>
+        <cbc:PriceTypeCode listName="Tipo de Precio" listAgencyName="PE:SUNAT" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo16">01</cbc:PriceTypeCode>
       </cac:AlternativeConditionPrice>
     </cac:PricingReference>
     <cac:TaxTotal>
@@ -181,9 +245,9 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
         <cbc:TaxAmount currencyID="${cur}">${igv}</cbc:TaxAmount>
         <cac:TaxCategory>
           <cbc:Percent>${igvPct}</cbc:Percent>
-          <cbc:TaxExemptionReasonCode>10</cbc:TaxExemptionReasonCode>
+          <cbc:TaxExemptionReasonCode listAgencyName="PE:SUNAT" listName="Afectacion del IGV" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo07">10</cbc:TaxExemptionReasonCode>
           <cac:TaxScheme>
-            <cbc:ID>1000</cbc:ID>
+            <cbc:ID schemeID="UN/ECE 5153" schemeAgencyID="6">1000</cbc:ID>
             <cbc:Name>IGV</cbc:Name>
             <cbc:TaxTypeCode>VAT</cbc:TaxTypeCode>
           </cac:TaxScheme>
@@ -192,6 +256,9 @@ export function buildSunatInvoiceXml(input: SunatInvoiceInput): string {
     </cac:TaxTotal>
     <cac:Item>
       <cbc:Description><![CDATA[${input.description}]]></cbc:Description>
+      <cac:CommodityClassification>
+        <cbc:ItemClassificationCode listID="UNSPSC" listAgencyName="GS1 US" listName="Item Classification">81112500</cbc:ItemClassificationCode>
+      </cac:CommodityClassification>
     </cac:Item>
     <cac:Price>
       <cbc:PriceAmount currencyID="${cur}">${sub}</cbc:PriceAmount>

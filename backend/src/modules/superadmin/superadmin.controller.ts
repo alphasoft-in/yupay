@@ -783,6 +783,7 @@ router.post('/invoices', async (req: AuthRequest, res: Response): Promise<void> 
       emitterRuc,
       emitterBusinessName: cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.',
       emitterAddress: cfg.emitterAddress || 'Lima, Perú',
+      emitterUbigeo: (cfg as any).emitterUbigeo || '150101',
       customerDocType: tenant.ruc.length === 11 ? '6' : '1',
       customerDocNumber: tenant.ruc,
       customerBusinessName: tenant.businessName,
