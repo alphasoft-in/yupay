@@ -142,28 +142,28 @@
 
   <!-- ==================== PANTALLA DE LOGIN ==================== -->
   @if (!auth.isAuthenticated() && !isKioskStandaloneRoute()) {
-  <div class="flex-1 min-h-screen flex items-center justify-center p-3 sm:p-6 bg-[#f8fafc] safe-pt safe-pb">
-    <div class="w-full max-w-[420px] bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-10">
+  <div class="flex-1 min-h-screen flex items-center justify-center p-3 sm:p-4 bg-[#f8fafc] safe-pt safe-pb">
+    <div class="w-full max-w-[420px] bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6">
 
       <!-- Header -->
-      <div class="text-center mb-8">
+      <div class="text-center mb-4">
         @if (editLogoUrl()) {
         <img [src]="editLogoUrl()" alt="YupayCloud"
-          class="h-14 w-auto max-w-[220px] object-contain mx-auto mb-2.5" />
+          class="h-12 w-auto max-w-[200px] object-contain mx-auto mb-2" />
         } @else {
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white shadow-xs mb-3">
-          <svg width="24" height="24" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white shadow-xs mb-2">
+          <svg width="20" height="20" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
         </div>
-        <h1 class="text-xl font-medium text-slate-800 tracking-tight">YupayCloud RRHH</h1>
+        <h1 class="text-lg font-medium text-slate-800 tracking-tight">YupayCloud RRHH</h1>
         }
-        <p class="text-slate-500 text-xs mt-1">Plataforma SaaS de Planillas y Asistencia</p>
+        <p class="text-slate-500 text-xs mt-0.5">Plataforma SaaS de Planillas y Asistencia</p>
       </div>
 
       <!-- Selector Login / Registro SaaS -->
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-4">
         <button type="button" (click)="authMode.set('LOGIN'); loginError.set(null)"
           [class]="authMode() === 'LOGIN' ? 'bg-white text-slate-800 shadow-xs font-medium' : 'text-slate-500 hover:text-slate-700 font-medium'"
           class="py-1.5 text-xs rounded-lg transition cursor-pointer">
@@ -255,9 +255,9 @@
       </form>
       } @else {
       <!-- Formulario de Registro SaaS de Empresa (Prueba Completa Enterprise) -->
-      <form (ngSubmit)="onRegister()" class="space-y-3.5">
+      <form (ngSubmit)="onRegister()" class="space-y-2.5">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1.5">RUC (11 dígitos) *</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">RUC (11 dígitos) *</label>
           <div class="relative">
             <input type="text" maxlength="11" [(ngModel)]="registerForm.ruc" name="regRuc" required
               placeholder="20601234567"
@@ -325,7 +325,7 @@
       </form>
       }
 
-      <div class="mt-8 pt-5 border-t border-slate-100 text-center text-[11px] text-slate-400">
+      <div class="mt-4 pt-3.5 border-t border-slate-100 text-center text-[11px] text-slate-400">
         &copy; 2026 Alphasoft Innovation - RUC 20612026387. Todos los derechos reservados.
       </div>
     </div>
