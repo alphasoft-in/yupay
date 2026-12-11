@@ -254,73 +254,73 @@
         </button>
       </form>
       } @else {
-      <!-- Formulario de Registro SaaS de Empresa -->
-      <form (ngSubmit)="onRegister()" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-1">RUC (11 dígitos) *</label>
+      <!-- Formulario de Registro SaaS de Empresa (Prueba Completa Enterprise) -->
+      <form (ngSubmit)="onRegister()" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">RUC (11 dígitos) *</label>
+          <div class="relative">
             <input type="text" maxlength="11" [(ngModel)]="registerForm.ruc" name="regRuc" required
               placeholder="20601234567"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-1">Plan Inicial</label>
-            <select [(ngModel)]="registerForm.plan" name="regPlan"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-              <option value="STARTER">Starter (25 colab.)</option>
-              <option value="PRO">Pro (200 colab.)</option>
-              <option value="ENTERPRISE">Enterprise (1000 colab.)</option>
-            </select>
+              class="w-full pl-3 pr-24 py-2 bg-white border border-slate-300 rounded-lg font-mono text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            <button type="button" (click)="lookupRegisterRuc()" [disabled]="isSearchingRegisterRuc() || registerForm.ruc.length !== 11"
+              class="absolute right-0 inset-y-0 px-3.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-r-lg text-[11px] font-medium inline-flex items-center gap-1 transition cursor-pointer">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>{{ isSearchingRegisterRuc() ? '...' : 'Buscar' }}</span>
+            </button>
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-slate-600 mb-1">Razón Social *</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Razón Social *</label>
           <input type="text" [(ngModel)]="registerForm.businessName" name="regBusinessName" required
             placeholder="MI EMPRESA S.A.C."
-            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre Comercial</label>
-            <input type="text" [(ngModel)]="registerForm.tradeName" name="regTradeName"
-              placeholder="Mi Empresa"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-1">Subdominio</label>
-            <input type="text" [(ngModel)]="registerForm.subdomain" name="regSubdomain"
-              placeholder="miempresa"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-          </div>
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-slate-600 mb-1">Nombre del Administrador *</label>
-          <input type="text" [(ngModel)]="registerForm.fullName" name="regFullName" required
-            placeholder="Ana García"
-            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-slate-600 mb-1">Correo Corporativo *</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Correo Corporativo *</label>
           <input type="email" [(ngModel)]="registerForm.email" name="regEmail" required
             placeholder="admin@miempresa.pe"
-            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-slate-600 mb-1">Contraseña (mín. 6 caracteres) *</label>
-          <input type="password" [(ngModel)]="registerForm.password" name="regPassword" required
-            placeholder="••••••••••••"
-            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Contraseña (mín. 6 caracteres) *</label>
+          <div class="relative">
+            <input [type]="showRegisterPassword() ? 'text' : 'password'" [(ngModel)]="registerForm.password" name="regPassword" required
+              placeholder="••••••••••••"
+              class="w-full pl-3 pr-10 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            <button type="button" (click)="showRegisterPassword.set(!showRegisterPassword())"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+              @if (showRegisterPassword()) {
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18" />
+              </svg>
+              } @else {
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-400 text-center">
+          Prueba gratuita completa con todas las funciones habilitadas
         </div>
 
         @if (registerError()) {
-        <div class="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
+        <div class="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs">
           {{ registerError() }}
         </div>
         }
 
         <button type="submit" [disabled]="isRegistering()"
           class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-medium rounded-xl shadow-xs transition text-xs cursor-pointer">
-          {{ isRegistering() ? 'Creando cuenta...' : 'Crear Cuenta de Empresa (Trial)' }}
+          {{ isRegistering() ? 'Creando cuenta...' : 'Comenzar Prueba Gratuita' }}
         </button>
       </form>
       }

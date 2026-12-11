@@ -87,15 +87,12 @@ export class App implements OnInit {
   registerForm = {
     ruc: '',
     businessName: '',
-    tradeName: '',
-    fullName: '',
     email: '',
     password: '',
-    contactPhone: '',
-    subdomain: '',
-    plan: 'STARTER' as 'STARTER' | 'PRO' | 'ENTERPRISE',
   };
   isRegistering = signal<boolean>(false);
+  isSearchingRegisterRuc = signal<boolean>(false);
+  showRegisterPassword = signal<boolean>(false);
   registerError = signal<string | null>(null);
   tenantTab = signal<'dashboard' | 'employees' | 'payroll' | 'attendance' | 'advances' | 'vales' | 'warehouse' | 'control' | 'settings' | 'users' | 'audit'>(
     (() => {
@@ -7359,6 +7356,29 @@ export class App implements OnInit {
     });
   }
 
+  lookupRegisterRuc(): void {
+    const ruc = String(this.registerForm.ruc || '').replace(/\D/g, '').slice(0, 11);
+    this.registerForm.ruc = ruc;
+    if (ruc.length !== 11) {
+      this.registerError.set('El RUC debe tener exactamente 11 dígitos numéricos.');
+      return;
+    }
+    this.registerError.set(null);
+    this.isSearchingRegisterRuc.set(true);
+    this.sunatService.lookupRuc(ruc).subscribe({
+      next: (res) => {
+        this.isSearchingRegisterRuc.set(false);
+        if (res.success && res.data?.businessName) {
+          this.registerForm.businessName = res.data.businessName;
+        }
+      },
+      error: (err) => {
+        this.isSearchingRegisterRuc.set(false);
+        this.registerError.set(err.error?.message || 'No se pudo consultar el RUC en SUNAT.');
+      },
+    });
+  }
+
   async onRegister(): Promise<void> {
     this.registerError.set(null);
     const f = this.registerForm;
@@ -7366,8 +7386,8 @@ export class App implements OnInit {
       this.registerError.set('El RUC debe tener exactamente 11 dígitos numéricos.');
       return;
     }
-    if (!f.businessName.trim() || !f.fullName.trim() || !f.email.trim() || f.password.length < 6) {
-      this.registerError.set('Completa Razón Social, Administrador, Correo y Contraseña (mín. 6 caracteres).');
+    if (!f.businessName.trim() || !f.email.trim() || f.password.length < 6) {
+      this.registerError.set('Completa RUC, Razón Social, Correo y Contraseña (mín. 6 caracteres).');
       return;
     }
 
@@ -7382,13 +7402,10 @@ export class App implements OnInit {
     this.auth.register({
       ruc: f.ruc.trim(),
       businessName: f.businessName.trim(),
-      tradeName: f.tradeName.trim() || undefined,
-      fullName: f.fullName.trim(),
+      fullName: `Administrador ${f.businessName.trim()}`,
       email: f.email.trim().toLowerCase(),
       password: f.password,
-      contactPhone: f.contactPhone.trim() || undefined,
-      subdomain: f.subdomain.trim().toLowerCase() || undefined,
-      plan: f.plan,
+      plan: 'ENTERPRISE',
       recaptchaToken: token || 'dev-bypass-token',
     }).subscribe({
       next: (res) => {

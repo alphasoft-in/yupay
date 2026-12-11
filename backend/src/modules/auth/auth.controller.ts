@@ -31,7 +31,7 @@ const registerSchema = z.object({
   ruc: z.string().regex(/^\d{11}$/, 'El RUC debe tener exactamente 11 dígitos numéricos'),
   businessName: z.string().min(2, 'La Razón Social es obligatoria'),
   tradeName: z.string().optional(),
-  fullName: z.string().min(2, 'El nombre del administrador es obligatorio'),
+  fullName: z.string().optional(),
   email: z.string().email('Formato de correo electrónico inválido'),
   password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
   contactPhone: z.string().optional(),
@@ -447,9 +447,10 @@ router.post('/register', registerRateLimiter, async (req, res: Response): Promis
       return;
     }
 
-    const plan = input.plan || 'STARTER';
+    const plan = input.plan || 'ENTERPRISE';
     const maxEmployees = plan === 'ENTERPRISE' ? 1000 : plan === 'PRO' ? 200 : 25;
     const passwordHash = await bcrypt.hash(input.password, 10);
+    const adminName = input.fullName?.trim() || `Administrador ${input.tradeName?.trim() || input.businessName.trim()}`;
 
     const { tenant, user } = await prisma.$transaction(async (tx) => {
       const createdTenant = await tx.tenant.create({
@@ -471,7 +472,7 @@ router.post('/register', registerRateLimiter, async (req, res: Response): Promis
         data: {
           email: normalizedEmail,
           passwordHash,
-          fullName: input.fullName.trim(),
+          fullName: adminName,
           role: 'TENANT_ADMIN',
           isActive: true,
           tenantId: createdTenant.id,

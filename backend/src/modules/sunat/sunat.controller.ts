@@ -15,9 +15,6 @@ router.use(
   })
 );
 
-// Todas las consultas SUNAT/RENIEC requieren sesión autenticada
-router.use(authenticate);
-
 /**
  * GET /api/v1/sunat/ruc/:ruc
  * Consulta de RUC con auto-guardado en base de datos local
@@ -43,6 +40,9 @@ router.get('/ruc/:ruc', async (req: Request, res: Response): Promise<void> => {
     });
   }
 });
+
+// Todas las demás consultas SUNAT/RENIEC requieren sesión autenticada
+router.use(authenticate);
 
 /**
  * GET /api/v1/sunat/dni/:dni
