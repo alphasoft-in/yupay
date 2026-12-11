@@ -6305,12 +6305,13 @@ export class App implements OnInit {
       const urlTenantId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tenantId') || undefined : undefined;
       this.initWorkspace(urlTenantId);
     } else {
-      this.checkServiceSuspensionStatus();
-      this.initRecaptcha();
+      this.checkServiceSuspensionStatus(true);
     }
   }
 
-  checkServiceSuspensionStatus(): void {
+  recaptchaSiteKey = signal<string>('');
+
+  checkServiceSuspensionStatus(renderCaptchaAfter = false): void {
     if (typeof window === 'undefined') return;
     this.isCheckingServiceStatus.set(true);
     const apiBase = ((window as any).__PIORICO_API_URL__ || '').replace(/\/+$/, '');
@@ -6319,6 +6320,9 @@ export class App implements OnInit {
       .then((res) => {
         this.isCheckingServiceStatus.set(false);
         const data = res?.data;
+        if (data?.recaptchaSiteKey) {
+          this.recaptchaSiteKey.set(String(data.recaptchaSiteKey).trim());
+        }
         if (data?.suspended) {
           this.serviceSuspendedInfo.set({
             title: data.title || 'Servicio Suspendido Temporalmente',
@@ -6330,9 +6334,15 @@ export class App implements OnInit {
         } else if (data && data.suspended === false) {
           this.isServiceSuspended.set(false);
         }
+        if (renderCaptchaAfter) {
+          this.initRecaptcha();
+        }
       })
       .catch(() => {
         this.isCheckingServiceStatus.set(false);
+        if (renderCaptchaAfter) {
+          this.initRecaptcha();
+        }
       });
   }
 
@@ -6377,7 +6387,7 @@ export class App implements OnInit {
       if (g && typeof g.render === 'function') {
         try {
           this.recaptchaWidgetId = g.render(container, {
-            sitekey: '6Lcf9S8uAAAAAJYaiFmjWIj4fdV-2syZ8v5UTywo',
+            sitekey: this.recaptchaSiteKey() || '6Lcf9S8uAAAAAJYaiFmjWIj4fdV-2syZ8v5UTywo',
             callback: (token: string) => {
               this.recaptchaToken.set(token);
               this.loginError.set(null);

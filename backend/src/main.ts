@@ -91,6 +91,7 @@ function getServiceSuspensionPayload() {
       'El acceso al sistema y a las terminales de marcación se encuentra temporalmente suspendido por falta de pago. Regularice su facturación para restablecer el servicio de inmediato.',
     contactEmail: process.env.SERVICE_SUSPENDED_CONTACT || 'alphasoftinnovation@gmail.com',
     contactPhone: process.env.SERVICE_SUSPENDED_PHONE || '',
+    recaptchaSiteKey: process.env.RECAPTCHA_SITE_KEY || '',
   };
 }
 
