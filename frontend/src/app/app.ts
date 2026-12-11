@@ -6376,6 +6376,29 @@ export class App implements OnInit {
     });
   }
 
+  private tenantStatusCheckTimer: any = null;
+
+  startTenantStatusWatcher(): void {
+    this.stopTenantStatusWatcher();
+    if (typeof window === 'undefined' || this.auth.isSuperAdmin()) return;
+    this.tenantStatusCheckTimer = setInterval(() => {
+      if (!this.auth.isAuthenticated() || this.auth.isSuperAdmin()) {
+        this.stopTenantStatusWatcher();
+        return;
+      }
+      const tid = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
+      if (!tid) return;
+      this.tenantPanelService.getSettings(tid).subscribe({ error: () => {} });
+    }, 15_000);
+  }
+
+  stopTenantStatusWatcher(): void {
+    if (this.tenantStatusCheckTimer) {
+      clearInterval(this.tenantStatusCheckTimer);
+      this.tenantStatusCheckTimer = null;
+    }
+  }
+
   enterTenantPanel(tenant: Tenant): void {
     this.currentTenant.set(tenant);
     this.companyTradeName.set(tenant.tradeName || tenant.businessName || 'YupayCloud');
@@ -7244,6 +7267,7 @@ export class App implements OnInit {
     this.loadTenantSettings(tenantId);
     this.loadRbacMatrix();
     this.loadTenantEmployees(tenantId);
+    this.startTenantStatusWatcher();
 
     this.tenantPanelService.getDashboard(tenantId).subscribe({
       next: (res) => {
@@ -7408,6 +7432,7 @@ export class App implements OnInit {
   }
 
   onLogout(): void {
+    this.stopTenantStatusWatcher();
     this.currentTenant.set(null);
     this.tenantDashboardData.set(null);
     this.tenantEmployees.set([]);
@@ -7628,7 +7653,8 @@ export class App implements OnInit {
   }
 
   async onToggleTenantStatus(tenant: Tenant): Promise<void> {
-    const nextStatus = tenant.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    const isEnabled = tenant.status === 'ACTIVE' || tenant.status === 'TRIAL';
+    const nextStatus = isEnabled ? 'SUSPENDED' : 'ACTIVE';
     const actionWord = nextStatus === 'ACTIVE' ? 'reactivar' : 'suspender';
     const confirmed = await this.alertService.confirm({
       title: nextStatus === 'ACTIVE' ? '¿Reactivar Empresa?' : '¿Suspender Empresa?',

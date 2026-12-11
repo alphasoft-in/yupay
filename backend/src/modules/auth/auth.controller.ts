@@ -146,7 +146,11 @@ router.post('/login', loginRateLimiter, async (req, res: Response): Promise<void
     }
 
     if (user.role !== 'SUPER_ADMIN' && (user.tenant?.status === 'SUSPENDED' || user.tenant?.status === 'CANCELLED')) {
-      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida o cancelada.' });
+      res.status(403).json({
+        success: false,
+        code: 'TENANT_SUSPENDED',
+        message: 'La empresa vinculada se encuentra suspendida o cancelada.',
+      });
       return;
     }
 
@@ -239,7 +243,11 @@ router.post('/refresh', authenticate, async (req: AuthRequest, res: Response): P
     }
 
     if (user.role !== 'SUPER_ADMIN' && user.tenant && (user.tenant.status === 'SUSPENDED' || user.tenant.status === 'CANCELLED')) {
-      res.status(403).json({ success: false, message: 'La empresa vinculada se encuentra suspendida o cancelada.' });
+      res.status(403).json({
+        success: false,
+        code: 'TENANT_SUSPENDED',
+        message: 'La empresa vinculada se encuentra suspendida o cancelada.',
+      });
       return;
     }
 
