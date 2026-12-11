@@ -450,7 +450,7 @@ router.post('/register', registerRateLimiter, async (req, res: Response): Promis
     const plan = input.plan || 'ENTERPRISE';
     const maxEmployees = plan === 'ENTERPRISE' ? 1000 : plan === 'PRO' ? 200 : 25;
     const passwordHash = await bcrypt.hash(input.password, 10);
-    const adminName = input.fullName?.trim() || `Administrador ${input.tradeName?.trim() || input.businessName.trim()}`;
+    const adminName = input.fullName?.trim() || 'Administrador';
 
     const { tenant, user } = await prisma.$transaction(async (tx) => {
       const createdTenant = await tx.tenant.create({

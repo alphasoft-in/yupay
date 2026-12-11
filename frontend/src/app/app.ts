@@ -7386,7 +7386,7 @@ export class App implements OnInit {
     this.auth.register({
       ruc: f.ruc.trim(),
       businessName: f.businessName.trim(),
-      fullName: `Administrador ${f.businessName.trim()}`,
+      fullName: 'Administrador',
       email: f.email.trim().toLowerCase(),
       password: f.password,
       plan: 'ENTERPRISE',
