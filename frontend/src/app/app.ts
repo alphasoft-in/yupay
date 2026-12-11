@@ -6348,76 +6348,52 @@ export class App implements OnInit {
 
   initRecaptcha(): void {
     if (typeof window === 'undefined') return;
+    const siteKey = this.recaptchaSiteKey();
+    if (!siteKey) return;
 
-    // Si ya está renderizado y el widget existe en el DOM con elementos hijos, no hacer nada
-    const existingContainer = document.getElementById('recaptcha-container');
-    if (this.isRecaptchaRendered && existingContainer && existingContainer.children.length > 0) {
-      return;
-    }
-
-    // Asegurar que el script oficial de Google reCAPTCHA esté presente
-    const grecaptcha = (window as any).grecaptcha;
-    if (!grecaptcha && !document.querySelector('script[src*="recaptcha/api.js"]')) {
+    const existingScript = document.querySelector('script[src*="recaptcha/api.js"]') as HTMLScriptElement | null;
+    if (!existingScript) {
       const script = document.createElement('script');
-      script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
       script.async = true;
       script.defer = true;
+      script.onload = () => this.isRecaptchaLoaded.set(true);
       document.head.appendChild(script);
+    } else {
+      this.isRecaptchaLoaded.set(true);
+    }
+    this.isRecaptchaRendered = true;
+  }
+
+  private async executeRecaptchaV3(action: 'login' | 'register'): Promise<string> {
+    if (typeof window === 'undefined') return '';
+    const siteKey = this.recaptchaSiteKey();
+    if (!siteKey) return 'dev-bypass-token';
+
+    const g = (window as any).grecaptcha;
+    if (!g || typeof g.ready !== 'function' || typeof g.execute !== 'function') {
+      return '';
     }
 
-    const doRender = () => {
-      if (this.auth.isAuthenticated()) return;
-
-      const container = document.getElementById('recaptcha-container');
-      const g = (window as any).grecaptcha;
-
-      if (!container) {
-        if (this.recaptchaRenderTimer) clearTimeout(this.recaptchaRenderTimer);
-        this.recaptchaRenderTimer = setTimeout(doRender, 150);
-        return;
+    return await new Promise<string>((resolve) => {
+      const timeout = setTimeout(() => resolve(''), 5000);
+      try {
+        g.ready(() => {
+          g.execute(siteKey, { action })
+            .then((token: string) => {
+              clearTimeout(timeout);
+              resolve(token || '');
+            })
+            .catch(() => {
+              clearTimeout(timeout);
+              resolve('');
+            });
+        });
+      } catch {
+        clearTimeout(timeout);
+        resolve('');
       }
-
-      // Si ya tiene elementos (iframe de Google), marcar como renderizado y finalizar
-      if (container.children && container.children.length > 0) {
-        this.isRecaptchaRendered = true;
-        this.isRecaptchaLoaded.set(true);
-        return;
-      }
-
-      if (g && typeof g.render === 'function') {
-        try {
-          this.recaptchaWidgetId = g.render(container, {
-            sitekey: this.recaptchaSiteKey() || '6Lcf9S8uAAAAAJYaiFmjWIj4fdV-2syZ8v5UTywo',
-            callback: (token: string) => {
-              this.recaptchaToken.set(token);
-              this.loginError.set(null);
-            },
-            'expired-callback': () => {
-              this.recaptchaToken.set('');
-            },
-            'error-callback': () => {
-              this.recaptchaToken.set('');
-            }
-          });
-          this.isRecaptchaRendered = true;
-          this.isRecaptchaLoaded.set(true);
-        } catch (e: any) {
-          console.warn('reCAPTCHA render:', e);
-          if (container.children && container.children.length > 0) {
-            this.isRecaptchaRendered = true;
-            this.isRecaptchaLoaded.set(true);
-          }
-        }
-      } else if (g && typeof g.ready === 'function') {
-        g.ready(doRender);
-      } else {
-        if (this.recaptchaRenderTimer) clearTimeout(this.recaptchaRenderTimer);
-        this.recaptchaRenderTimer = setTimeout(doRender, 200);
-      }
-    };
-
-    (window as any).onRecaptchaLoaded = doRender;
-    doRender();
+    });
   }
 
   enterTenantPanel(tenant: Tenant): void {
@@ -7339,7 +7315,7 @@ export class App implements OnInit {
     }
   }
 
-  onLogin(): void {
+  async onLogin(): Promise<void> {
     this.loginError.set(null);
     this.auth.sessionExpiredReason.set(null);
 
@@ -7355,14 +7331,13 @@ export class App implements OnInit {
       return;
     }
 
-    // Si el widget cargó pero no ha sido resuelto
-    const token = this.recaptchaToken();
-    if (!token && (window as any).grecaptcha) {
-      this.loginError.set('Por favor, confirma la casilla "No soy un robot" en el reCAPTCHA.');
+    this.isLoading.set(true);
+    const token = await this.executeRecaptchaV3('login');
+    if (!token && this.recaptchaSiteKey()) {
+      this.isLoading.set(false);
+      this.loginError.set('No se pudo validar reCAPTCHA v3. Recarga la página e intenta nuevamente.');
       return;
     }
-
-    this.isLoading.set(true);
 
     this.auth.login({
       email,
@@ -7380,17 +7355,11 @@ export class App implements OnInit {
       error: (err) => {
         this.isLoading.set(false);
         this.loginError.set(err.error?.message || 'Error al conectar con el servidor.');
-        if (this.recaptchaWidgetId !== null && (window as any).grecaptcha) {
-          try {
-            (window as any).grecaptcha.reset(this.recaptchaWidgetId);
-            this.recaptchaToken.set('');
-          } catch (_) { }
-        }
       }
     });
   }
 
-  onRegister(): void {
+  async onRegister(): Promise<void> {
     this.registerError.set(null);
     const f = this.registerForm;
     if (!/^\d{11}$/.test(f.ruc.trim())) {
@@ -7401,13 +7370,15 @@ export class App implements OnInit {
       this.registerError.set('Completa Razón Social, Administrador, Correo y Contraseña (mín. 6 caracteres).');
       return;
     }
-    const token = this.recaptchaToken();
-    if (!token && (window as any).grecaptcha) {
-      this.registerError.set('Por favor, confirma la casilla "No soy un robot" en el reCAPTCHA.');
+
+    this.isRegistering.set(true);
+    const token = await this.executeRecaptchaV3('register');
+    if (!token && this.recaptchaSiteKey()) {
+      this.isRegistering.set(false);
+      this.registerError.set('No se pudo validar reCAPTCHA v3. Recarga la página e intenta nuevamente.');
       return;
     }
 
-    this.isRegistering.set(true);
     this.auth.register({
       ruc: f.ruc.trim(),
       businessName: f.businessName.trim(),
@@ -7431,12 +7402,6 @@ export class App implements OnInit {
       error: (err) => {
         this.isRegistering.set(false);
         this.registerError.set(err.error?.message || 'Error al registrar la empresa.');
-        if (this.recaptchaWidgetId !== null && (window as any).grecaptcha) {
-          try {
-            (window as any).grecaptcha.reset(this.recaptchaWidgetId);
-            this.recaptchaToken.set('');
-          } catch (_) { }
-        }
       },
     });
   }

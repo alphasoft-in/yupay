@@ -83,6 +83,13 @@ async function verifyRecaptcha(token?: string, remoteIp?: string): Promise<{ suc
 
     const data: any = await res.json();
     if (data.success) {
+      if (typeof data.score === 'number' && data.score < 0.3) {
+        console.warn('[reCAPTCHA v3] Puntuación sospechosa:', data.score, data.action);
+        return {
+          success: false,
+          message: 'Actividad sospechosa detectada por reCAPTCHA v3. Intenta nuevamente.',
+        };
+      }
       return { success: true };
     }
 
