@@ -5744,28 +5744,7 @@ export class App implements OnInit {
   }
 
   initStoredUsers(): TenantUser[] {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const stored = localStorage.getItem('piorico_users_list');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
-        }
-      }
-    } catch (_) { }
-    return [
-      {
-        id: 'u-1',
-        email: 'rtipiani@gmail.com',
-        fullName: 'Ruben Tipiani (Administrador)',
-        role: 'SUPER_ADMIN',
-        isActive: true,
-        lastLoginAt: new Date().toISOString(),
-        createdAt: '2026-01-15T08:00:00Z',
-      }
-    ];
+    return [];
   }
 
   loadTenantUsers(force = true): void {
@@ -5774,6 +5753,10 @@ export class App implements OnInit {
     }
     this.markTabLoaded('users');
     const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    if (!tenantId) {
+      this.tenantUsers.set([]);
+      return;
+    }
     if (this.tenantUsers().length === 0) {
       this.isLoadingUsers.set(true);
     }
@@ -5783,7 +5766,7 @@ export class App implements OnInit {
         if (res.success && Array.isArray(res.data)) {
           this.tenantUsers.set(res.data);
           try {
-            localStorage.setItem('piorico_users_list', JSON.stringify(res.data));
+            localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
         }
       },
@@ -6401,6 +6384,7 @@ export class App implements OnInit {
     this.editRuc.set(tenant.ruc || '');
     this.tenantDashboardData.set(null);
     this.tenantEmployees.set([]);
+    this.tenantUsers.set([]);
     this.tenantPayrollPeriods.set([]);
     this.payrollDetails.set([]);
     this.viewMode.set('TENANT_PANEL');
@@ -7427,6 +7411,7 @@ export class App implements OnInit {
     this.currentTenant.set(null);
     this.tenantDashboardData.set(null);
     this.tenantEmployees.set([]);
+    this.tenantUsers.set([]);
     this.tenantPayrollPeriods.set([]);
     this.payrollDetails.set([]);
     this.companyLogoUrl.set('');
