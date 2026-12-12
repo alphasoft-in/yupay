@@ -3696,7 +3696,8 @@ export class App implements OnInit {
       { id: 'sup-6', ruc: '20554819201', name: 'Envases y Cartones Peruanos S.A.C.', category: 'Cajas Pollo & Descartables', phone: '981-204-512', contactName: 'Jorge Villanueva', email: 'ventas@envasesperuanos.com', address: 'Jr. Huancavelica 1420, Cercado de Lima', leadTimeDays: 3, status: 'ACTIVO' }
     ];
     this.warehouseSuppliers.set(defaultSuppliers);
-    localStorage.setItem('piorico_warehouse_suppliers', JSON.stringify(defaultSuppliers));
+    const supTid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    if (supTid) localStorage.setItem(`yupaycloud_warehouse_suppliers_${supTid}`, JSON.stringify(defaultSuppliers));
   }
 
   warehouseResponsibleOptions = computed<string[]>(() => {
@@ -3822,8 +3823,10 @@ export class App implements OnInit {
 
           this.warehouseItems.set(updatedItems);
           this.warehouseMovements.set(updatedMovements);
-          localStorage.setItem('piorico_warehouse_items', JSON.stringify(updatedItems));
-          localStorage.setItem('piorico_warehouse_movements', JSON.stringify(updatedMovements));
+          if (tenantId) {
+            localStorage.setItem(`yupaycloud_warehouse_items_${tenantId}`, JSON.stringify(updatedItems));
+            localStorage.setItem(`yupaycloud_warehouse_movements_${tenantId}`, JSON.stringify(updatedMovements));
+          }
 
           this.isMovementModalOpen.set(false);
           const actionDesc = type === 'ENTRADA' ? 'Entrada registrada' : (type.startsWith('SALIDA') ? 'Despacho registrado' : 'Movimiento guardado');
@@ -3934,7 +3937,7 @@ export class App implements OnInit {
           if (isEdit) {
             const updated = this.warehouseItems().map(item => item.id === savedItem.id ? savedItem : item);
             this.warehouseItems.set(updated);
-            localStorage.setItem('piorico_warehouse_items', JSON.stringify(updated));
+            if (tenantId) localStorage.setItem(`yupaycloud_warehouse_items_${tenantId}`, JSON.stringify(updated));
             this.showToast(`Insumo "${savedItem.name}" actualizado correctamente.`);
 
             if (this.returnToDetailModal()) {
@@ -3948,7 +3951,7 @@ export class App implements OnInit {
           } else {
             const updated = [...this.warehouseItems(), savedItem];
             this.warehouseItems.set(updated);
-            localStorage.setItem('piorico_warehouse_items', JSON.stringify(updated));
+            if (tenantId) localStorage.setItem(`yupaycloud_warehouse_items_${tenantId}`, JSON.stringify(updated));
             this.showToast(`Insumo "${savedItem.name}" creado correctamente.`);
           }
           this.loadTenantDashboard(tenantId);
@@ -3976,7 +3979,7 @@ export class App implements OnInit {
         next: () => {
           const updated = this.warehouseItems().filter(i => i.id !== id);
           this.warehouseItems.set(updated);
-          localStorage.setItem('piorico_warehouse_items', JSON.stringify(updated));
+          if (tenantId) localStorage.setItem(`yupaycloud_warehouse_items_${tenantId}`, JSON.stringify(updated));
           this.loadTenantDashboard(tenantId);
           this.alertService.toast(`Insumo "${item.name}" eliminado del catálogo.`);
         },
@@ -4079,7 +4082,7 @@ export class App implements OnInit {
       ]),
     });
 
-    await downloadExcelWorkbook(wb, `PioRico_Almacen_Kardex_${today}.xlsx`);
+    await downloadExcelWorkbook(wb, `YupayCloud_Almacen_Kardex_${today}.xlsx`);
     this.showToast('Kárdex completo de almacén exportado con formato corporativo.');
   }
 
@@ -5786,7 +5789,7 @@ export class App implements OnInit {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `backup_piorico_rrhh_${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `backup_yupaycloud_rrhh_${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           URL.revokeObjectURL(url);
           this.showToast('Copia de seguridad descargada con éxito.');
@@ -5804,7 +5807,7 @@ export class App implements OnInit {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `backup_piorico_rrhh_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `backup_yupaycloud_rrhh_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         this.showToast('Copia de respaldo descargada localmente.');
@@ -6567,27 +6570,42 @@ export class App implements OnInit {
     }
   }
 
-  enterTenantPanel(tenant: Tenant): void {
-    this.currentTenant.set(tenant);
-    this.companyTradeName.set(tenant.tradeName || tenant.businessName || 'YupayCloud');
-    this.editTradeName.set(tenant.tradeName || tenant.businessName || '');
-    this.editBusinessName.set(tenant.businessName || '');
-    this.editRuc.set(tenant.ruc || '');
+  private resetTenantWorkspaceState(): void {
+    this.tabLastLoadedAt = {};
     this.tenantDashboardData.set(null);
     this.tenantEmployees.set([]);
     this.tenantUsers.set([]);
     this.tenantPayrollPeriods.set([]);
     this.payrollDetails.set([]);
+    this.attendanceRecords.set([]);
+    this.salaryAdvances.set([]);
+    this.vales.set([]);
+    this.warehouseItems.set([]);
+    this.warehouseMovements.set([]);
+    this.controlRecords.set([]);
+    this.officialShifts.set([]);
+    this.shiftRoster.set([]);
+    this.rbacMatrix.set(this.initRbacMatrix());
+    this.companyLogoUrl.set('');
+  }
+
+  enterTenantPanel(tenant: Tenant): void {
+    this.resetTenantWorkspaceState();
+    this.currentTenant.set(tenant);
+    this.companyTradeName.set(tenant.tradeName || tenant.businessName || 'YupayCloud');
+    this.editTradeName.set(tenant.tradeName || tenant.businessName || '');
+    this.editBusinessName.set(tenant.businessName || '');
+    this.editRuc.set(tenant.ruc || '');
     this.viewMode.set('TENANT_PANEL');
     this.initWorkspace(tenant.id);
   }
 
   exitTenantPanelToSuperAdmin(): void {
     if (!this.auth.isSuperAdmin()) return;
+    this.resetTenantWorkspaceState();
     this.currentTenant.set(null);
     this.viewMode.set('SUPER_ADMIN');
     this.companyTradeName.set('YupayCloud');
-    this.companyLogoUrl.set('');
     document.title = 'YupayCloud — Consola SaaS SuperAdmin';
     this.loadAllData();
   }
@@ -8023,13 +8041,8 @@ export class App implements OnInit {
 
   onLogout(): void {
     this.stopTenantStatusWatcher();
+    this.resetTenantWorkspaceState();
     this.currentTenant.set(null);
-    this.tenantDashboardData.set(null);
-    this.tenantEmployees.set([]);
-    this.tenantUsers.set([]);
-    this.tenantPayrollPeriods.set([]);
-    this.payrollDetails.set([]);
-    this.companyLogoUrl.set('');
     this.companyTradeName.set('YupayCloud');
     this.auth.logout();
     this.resetRecaptchaState();
