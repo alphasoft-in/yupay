@@ -7356,6 +7356,10 @@ export class App implements OnInit {
           ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;margin:4px auto;display:block;" />` : ''}
           <div style="font-size:10px;">Estado SUNAT: ${inv.sunatStatus || 'EMITIDO'}</div>
           <div style="font-size:9px;margin-top:3px;">Representación impresa de la ${inv.docTitle}. Consulte su comprobante en www.sunat.gob.pe</div>
+          <div style="border-top:1px dashed #cbd5e1;margin-top:8px;padding-top:6px;font-size:9px;color:#475569;">
+            <div style="font-weight:700;color:#0f172a;">ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.</div>
+            <div>Emitido por: YupayCloud · alphasoftinnovation.com</div>
+          </div>
         </div>
         </body></html>`
       : `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - PDF A4</title>
@@ -7482,7 +7486,13 @@ export class App implements OnInit {
           </tbody>
         </table>
         ${inv.yapePlinPhone ? `<div style="margin-top:6px;font-size:10px;color:#475569;">Yape / Plin autorizado: <strong>${inv.yapePlinPhone}</strong></div>` : ''}
-        <div class="footer">Emitido desde YupayCloud · SEE del Contribuyente SUNAT · ${inv.emitterName}</div>
+        <div class="footer">
+          <div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#0f172a;color:#fff;font-size:8.5px;font-weight:600;font-style:normal;">AS</span>
+            <span style="font-style:normal;font-weight:600;color:#334155;font-size:10px;">ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.</span>
+          </div>
+          <div>Emitido por: YupayCloud · https://alphasoftinnovation.com</div>
+        </div>
         </body></html>`;
 
     const iframe = document.createElement('iframe');

@@ -1521,6 +1521,10 @@
                 }
                 <div class="text-[10px] text-slate-500">Estado SUNAT: {{ invPrev.sunatStatus }}</div>
                 <div class="text-[9px] text-slate-400">Consulte en www.sunat.gob.pe</div>
+                <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-200 text-[9px] text-slate-500">
+                  <div class="font-medium text-slate-700">ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.</div>
+                  <div>Emitido por: YupayCloud · alphasoftinnovation.com</div>
+                </div>
               </div>
             </div>
             } @else {
@@ -1642,6 +1646,13 @@
               @if (invPrev.yapePlinPhone) {
               <div class="text-[10px] text-slate-500">Yape / Plin autorizado: <span class="font-medium text-slate-700">{{ invPrev.yapePlinPhone }}</span></div>
               }
+              <div class="pt-3 mt-2 border-t border-slate-200 flex flex-col items-center text-center gap-1">
+                <div class="inline-flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-slate-900 text-white text-[9px] font-medium inline-flex items-center justify-center">AS</span>
+                  <span class="text-[10.5px] font-medium text-slate-700 tracking-wide">ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.</span>
+                </div>
+                <div class="text-[9.5px] text-slate-400 italic">Emitido por: YupayCloud · https://alphasoftinnovation.com</div>
+              </div>
             </div>
             }
           </div>
