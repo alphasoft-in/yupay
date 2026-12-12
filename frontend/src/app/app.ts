@@ -225,26 +225,26 @@ export class App implements OnInit {
   rbacMatrix = signal<ModulePermissionRow[]>(this.initRbacMatrix());
 
   initRbacMatrix(): ModulePermissionRow[] {
-    if (typeof localStorage !== 'undefined') {
-      try {
-        const stored = localStorage.getItem('piorico_custom_rbac_matrix');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (_) { }
-    }
     return JSON.parse(JSON.stringify(DEFAULT_RBAC_MATRIX));
   }
 
   loadRbacMatrix(tenantIdParam?: string): void {
     const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    if (tenantId && typeof localStorage !== 'undefined') {
+      try {
+        const stored = localStorage.getItem(`yupaycloud_rbac_matrix_${tenantId}`);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) this.rbacMatrix.set(parsed);
+        }
+      } catch (_) { }
+    }
     this.tenantPanelService.getRbacMatrix(tenantId).subscribe({
       next: (res) => {
         if (res.success && Array.isArray(res.data) && res.data.length > 0) {
           this.rbacMatrix.set(res.data);
           try {
-            localStorage.setItem('piorico_custom_rbac_matrix', JSON.stringify(res.data));
+            if (tenantId) localStorage.setItem(`yupaycloud_rbac_matrix_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
         }
       },
@@ -315,14 +315,14 @@ export class App implements OnInit {
   saveRbacMatrix(): void {
     const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     const currentMatrix = this.rbacMatrix();
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('piorico_custom_rbac_matrix', JSON.stringify(currentMatrix));
+    if (typeof localStorage !== 'undefined' && tenantId) {
+      localStorage.setItem(`yupaycloud_rbac_matrix_${tenantId}`, JSON.stringify(currentMatrix));
     }
     this.tenantPanelService.saveRbacMatrix(tenantId, currentMatrix).subscribe({
       next: (res) => {
         if (res.success && Array.isArray(res.data)) {
           this.rbacMatrix.set(res.data);
-          localStorage.setItem('piorico_custom_rbac_matrix', JSON.stringify(res.data));
+          if (tenantId) localStorage.setItem(`yupaycloud_rbac_matrix_${tenantId}`, JSON.stringify(res.data));
         }
         this.isEditingRbacMatrix.set(false);
         this.showToast('Matriz RBAC guardada y aplicada correctamente.', 'success');
@@ -336,8 +336,8 @@ export class App implements OnInit {
 
   resetRbacMatrixToDefaults(): void {
     const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('piorico_custom_rbac_matrix');
+    if (typeof localStorage !== 'undefined' && tenantId) {
+      localStorage.removeItem(`yupaycloud_rbac_matrix_${tenantId}`);
     }
     this.tenantPanelService.resetRbacMatrix(tenantId).subscribe({
       next: (res) => {
@@ -2619,7 +2619,8 @@ export class App implements OnInit {
     }
 
     this.controlRecords.set(records);
-    try { localStorage.setItem('piorico_control_records_v2', JSON.stringify(records)); } catch (_) { }
+    const controlTid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    try { if (controlTid) localStorage.setItem(`yupaycloud_control_records_${controlTid}`, JSON.stringify(records)); } catch (_) { }
 
     this.saveControlRecordsToBackend(tab, newRecord.date);
     if (cascadedNextDate) {
@@ -2666,7 +2667,8 @@ export class App implements OnInit {
   deleteControlRecord(id: string): void {
     const records = this.controlRecords().filter(r => r.id !== id);
     this.controlRecords.set(records);
-    try { localStorage.setItem('piorico_control_records_v2', JSON.stringify(records)); } catch (_) { }
+    const controlTid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    try { if (controlTid) localStorage.setItem(`yupaycloud_control_records_${controlTid}`, JSON.stringify(records)); } catch (_) { }
     this.saveControlRecordsToBackend();
     this.showToast('Registro eliminado con éxito.');
   }
@@ -2718,7 +2720,7 @@ export class App implements OnInit {
           this.controlRecords.set(allRes.data);
           try {
             localStorage.removeItem('piorico_control_records');
-            localStorage.setItem('piorico_control_records_v2', JSON.stringify(allRes.data));
+            if (tenantId) localStorage.setItem(`yupaycloud_control_records_${tenantId}`, JSON.stringify(allRes.data));
           } catch (_) { }
           if (this.isControlModalOpen() && !this.editingRecordId()) {
             this.loadPreviousShiftForModal(true);
@@ -2751,7 +2753,7 @@ export class App implements OnInit {
           this.controlRecords.set(merged);
           try {
             localStorage.removeItem('piorico_control_records');
-            localStorage.setItem('piorico_control_records_v2', JSON.stringify(merged));
+            if (tenantId) localStorage.setItem(`yupaycloud_control_records_${tenantId}`, JSON.stringify(merged));
           } catch (_) { }
           if (res.data?.notes) this.controlNotes.set(res.data.notes);
           if (res.data?.supervisor) this.controlSupervisor.set(res.data.supervisor);
@@ -2827,7 +2829,8 @@ export class App implements OnInit {
 
     if (addedOrUpdated > 0) {
       this.controlRecords.set(records);
-      try { localStorage.setItem('piorico_control_records_v2', JSON.stringify(records)); } catch (_) { }
+      const controlTid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+      try { if (controlTid) localStorage.setItem(`yupaycloud_control_records_${controlTid}`, JSON.stringify(records)); } catch (_) { }
       this.saveControlRecordsToBackend();
       this.showToast(`Se sincronizaron ${addedOrUpdated} despachos de Almacén al Control Diario (${tab.toUpperCase()}).`, 'success');
     }
@@ -2889,7 +2892,8 @@ export class App implements OnInit {
     }
 
     this.controlRecords.set(allRecords);
-    try { localStorage.setItem('piorico_control_records_v2', JSON.stringify(allRecords)); } catch (_) { }
+    const controlTid = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    try { if (controlTid) localStorage.setItem(`yupaycloud_control_records_${controlTid}`, JSON.stringify(allRecords)); } catch (_) { }
     this.saveControlRecordsToBackend();
     this.showToast(`Se trasladaron los saldos de ${copiedCount} productos a Turno Noche.`);
   }
@@ -3053,28 +3057,10 @@ export class App implements OnInit {
 
   // Inicialización de datos por defecto de Adelantos y Vales
   initStoredAdvances(): SalaryAdvance[] {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = localStorage.getItem('piorico_advances');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      }
-    } catch (_) { }
     return [];
   }
 
   initStoredVales(): Vale[] {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = localStorage.getItem('piorico_vales');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      }
-    } catch (_) { }
     return [];
   }
 
@@ -3552,7 +3538,7 @@ export class App implements OnInit {
         v.notes || '',
       ]),
     });
-    await downloadExcelWorkbook(wb, `PioRico_Vales_${getLocalTodayDateStr()}.xlsx`);
+    await downloadExcelWorkbook(wb, `YupayCloud_Vales_${getLocalTodayDateStr()}.xlsx`);
     this.alertService.success('Exportación Exitosa', 'El archivo Excel corporativo de vales se ha descargado.');
   }
 
