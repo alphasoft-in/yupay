@@ -6409,6 +6409,21 @@ export class App implements OnInit {
       .catch(() => {});
   }
 
+  private applyTenantStatusUpdate(status: string): void {
+    const cur = this.currentTenant();
+    if (cur) {
+      this.currentTenant.set({ ...cur, status });
+    }
+    const u = this.auth.currentUser();
+    if (u?.tenant) {
+      const updatedUser = { ...u, tenant: { ...u.tenant, status } };
+      this.auth.currentUser.set(updatedUser);
+      try {
+        localStorage.setItem('payroll_saas_user', JSON.stringify(updatedUser));
+      } catch (_) {}
+    }
+  }
+
   verifyTenantReactivation(): void {
     const tid = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
     if (!tid) return;
@@ -6417,8 +6432,7 @@ export class App implements OnInit {
         const st = res?.data?.tenant?.status;
         if (st === 'ACTIVE' || st === 'TRIAL') {
           this.auth.isTenantSuspended.set(false);
-          const cur = this.currentTenant();
-          if (cur) this.currentTenant.set({ ...cur, status: st });
+          this.applyTenantStatusUpdate(st);
           this.initWorkspace(tid);
           this.showToast('¡Servicio reactivado! Bienvenido de nuevo.');
         } else {
@@ -6434,6 +6448,7 @@ export class App implements OnInit {
   startTenantStatusWatcher(): void {
     this.stopTenantStatusWatcher();
     if (typeof window === 'undefined' || this.auth.isSuperAdmin()) return;
+    const intervalMs = this.auth.isTenantSuspended() ? 5_000 : 10_000;
     this.tenantStatusCheckTimer = setInterval(() => {
       if (!this.auth.isAuthenticated() || this.auth.isSuperAdmin()) {
         this.stopTenantStatusWatcher();
@@ -6444,9 +6459,11 @@ export class App implements OnInit {
       this.tenantPanelService.getSettings(tid).subscribe({
         next: (res) => {
           const st = res?.data?.tenant?.status;
-          if (this.auth.isTenantSuspended() && (st === 'ACTIVE' || st === 'TRIAL')) {
+          if ((this.auth.isTenantSuspended() || this.currentTenant()?.status === 'SUSPENDED' || this.currentTenant()?.status === 'CANCELLED') && (st === 'ACTIVE' || st === 'TRIAL')) {
             this.auth.isTenantSuspended.set(false);
+            this.applyTenantStatusUpdate(st);
             this.initWorkspace(tid);
+            this.showToast('¡Servicio reactivado! Bienvenido de nuevo.');
           }
         },
         error: () => {
@@ -6455,7 +6472,7 @@ export class App implements OnInit {
           }
         },
       });
-    }, 15_000);
+    }, intervalMs);
   }
 
   stopTenantStatusWatcher(): void {
