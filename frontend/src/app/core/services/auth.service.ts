@@ -291,6 +291,8 @@ export class AuthService {
       localStorage.removeItem('piorico_last_activity');
       localStorage.removeItem('piorico_active_tenant');
       localStorage.removeItem('piorico_active_view_mode');
+      localStorage.removeItem('yupaycloud_active_tenant');
+      localStorage.removeItem('yupaycloud_active_view_mode');
       localStorage.removeItem('piorico_kiosk_open_flag');
     } catch (_) {}
   }

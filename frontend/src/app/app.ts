@@ -9932,6 +9932,8 @@ export class App implements OnInit {
       this.tenantPanelService.removePersistentKioskValue('piorico_kiosk_terminal_token');
       localStorage.removeItem('piorico_kiosk_tenant_cache');
       localStorage.removeItem('piorico_kiosk_live_cache');
+      localStorage.removeItem('piorico_kiosk_offline_queue');
+      localStorage.removeItem('piorico_kiosk_exit_pin_cache');
     }
     this.removeKioskPwaManifest();
     this.closeAttendanceKiosk(true);
