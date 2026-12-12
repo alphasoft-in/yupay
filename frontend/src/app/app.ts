@@ -53,11 +53,12 @@ import { AttendanceTabComponent } from './features/attendance/attendance-tab.com
 import { AttendanceModalsComponent } from './features/attendance/attendance-modals.component';
 import { SettingsUsersTabComponent } from './features/settings/settings-users-tab.component';
 import { UserModalComponent } from './features/settings/user-modal.component';
+import { BiometricEnrollModalComponent } from './features/employees/biometric-enroll-modal.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, KioskScreenComponent, KioskProvisionModalComponent, WarehouseTabComponent, WarehouseModalsComponent, DailyControlTabComponent, DailyControlModalComponent, PayrollTabComponent, PayrollModalsComponent, AdvancesValesTabComponent, AdvancesValesModalsComponent, EmployeesTabComponent, EmployeesModalsComponent, AttendanceTabComponent, AttendanceModalsComponent, SettingsUsersTabComponent, UserModalComponent],
+  imports: [CommonModule, FormsModule, KioskScreenComponent, KioskProvisionModalComponent, WarehouseTabComponent, WarehouseModalsComponent, DailyControlTabComponent, DailyControlModalComponent, PayrollTabComponent, PayrollModalsComponent, AdvancesValesTabComponent, AdvancesValesModalsComponent, EmployeesTabComponent, EmployeesModalsComponent, AttendanceTabComponent, AttendanceModalsComponent, SettingsUsersTabComponent, UserModalComponent, BiometricEnrollModalComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
