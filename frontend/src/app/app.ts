@@ -6628,10 +6628,10 @@ export class App implements OnInit {
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { top: 10, right: 10 } },
-            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
+            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 8, usePointStyle: true, font: { family: fontFamily, size: 10 } } }, tooltip: tooltipCfg },
             scales: {
-              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
-              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b', callback: (v) => `S/ ${v}` } },
+              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 10 }, color: '#64748b' } },
+              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFamily, size: 10 }, color: '#64748b', callback: (v) => `S/ ${v}` } },
             },
           },
         })
@@ -6692,8 +6692,8 @@ export class App implements OnInit {
             layout: { padding: { top: 8 } },
             plugins: { legend: { display: false }, tooltip: tooltipCfg },
             scales: {
-              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
-              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 10 }, color: '#64748b' } },
+              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, precision: 0, font: { family: fontFamily, size: 10 }, color: '#64748b' } },
             },
           },
         })
@@ -6730,10 +6730,10 @@ export class App implements OnInit {
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
+            plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 8, usePointStyle: true, font: { family: fontFamily, size: 10 } } }, tooltip: tooltipCfg },
             scales: {
-              x: { beginAtZero: true, grace: '10%', grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
-              y: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#334155' } },
+              x: { beginAtZero: true, grace: '10%', grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { family: fontFamily, size: 10 }, color: '#64748b' } },
+              y: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 10 }, color: '#334155' } },
             },
           },
         })

@@ -541,56 +541,56 @@
 
     @if (superAdminTab() === 'charts') {
     <!-- ==================== GRÁFICOS SAAS (Chart.js) ==================== -->
-    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
       <!-- KPIs Ejecutivos con Iconos -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs font-medium text-slate-500">Empresas Activas</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ metrics().activeTenants }} <span class="text-xs font-normal text-slate-400">/ {{ metrics().totalTenants }}</span></div>
-            <div class="text-[11px] text-emerald-600 font-medium mt-1">{{ saasBiMetrics().retentionRate }}% retención activa</div>
+            <div class="text-[11px] font-medium text-slate-500">Empresas Activas</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">{{ metrics().activeTenants }} <span class="text-[11px] font-normal text-slate-400">/ {{ metrics().totalTenants }}</span></div>
+            <div class="text-[10px] text-emerald-600 font-medium mt-0.5">{{ saasBiMetrics().retentionRate }}% retención activa</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs font-medium text-slate-500">MRR Recurrente</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().mrr }}</div>
-            <div class="text-[11px] text-blue-600 font-medium mt-1">ARR: S/ {{ saasBiMetrics().arr }}</div>
+            <div class="text-[11px] font-medium text-slate-500">MRR Recurrente</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">S/ {{ saasBiMetrics().mrr }}</div>
+            <div class="text-[10px] text-blue-600 font-medium mt-0.5">ARR: S/ {{ saasBiMetrics().arr }}</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs font-medium text-slate-500">Colaboradores Activos</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ saasBiMetrics().totalEmployees }} <span class="text-xs font-normal text-slate-400">/ {{ saasBiMetrics().totalCapacity }}</span></div>
-            <div class="text-[11px] text-slate-400 mt-1">Cupos contratados totales</div>
+            <div class="text-[11px] font-medium text-slate-500">Colaboradores Activos</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">{{ saasBiMetrics().totalEmployees }} <span class="text-[11px] font-normal text-slate-400">/ {{ saasBiMetrics().totalCapacity }}</span></div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Cupos contratados totales</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs font-medium text-slate-500">Facturación Emitida</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().invoicedTotal }}</div>
-            <div class="text-[11px] text-amber-600 font-medium mt-1">{{ saasInvoices().length }} comprobantes SUNAT</div>
+            <div class="text-[11px] font-medium text-slate-500">Facturación Emitida</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">S/ {{ saasBiMetrics().invoicedTotal }}</div>
+            <div class="text-[10px] text-amber-600 font-medium mt-0.5">{{ saasInvoices().length }} comprobantes SUNAT</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
             </svg>
           </div>
@@ -598,34 +598,34 @@
       </div>
 
       <!-- Fila 1: Tendencia Ingresos (2/3) + Donut Planes (1/3) -->
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
-          <div class="mb-4">
-            <h3 class="text-sm font-medium text-slate-800">Tendencia de Facturación vs MRR Objetivo</h3>
-            <p class="text-xs text-slate-400">Evolución mensual de comprobantes emitidos (últimos 6 meses)</p>
+      <div class="grid lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
+          <div class="mb-3">
+            <h3 class="text-xs font-medium text-slate-800">Tendencia de Facturación vs MRR Objetivo</h3>
+            <p class="text-[11px] text-slate-400">Evolución mensual de comprobantes emitidos (últimos 6 meses)</p>
           </div>
-          <div class="h-64 relative">
+          <div class="h-52 relative">
             <canvas id="saasRevenueChart"></canvas>
           </div>
         </div>
 
-        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           <div>
-            <h3 class="text-sm font-medium text-slate-800">Distribución por Plan</h3>
-            <p class="text-xs text-slate-400">Suscripciones activas por nivel</p>
+            <h3 class="text-xs font-medium text-slate-800">Distribución por Plan</h3>
+            <p class="text-[11px] text-slate-400">Suscripciones activas por nivel</p>
           </div>
-          <div class="h-44 relative my-3">
+          <div class="h-40 relative my-2">
             <canvas id="saasPlanChart"></canvas>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span class="text-2xl font-medium text-slate-800">{{ tenants().length }}</span>
-              <span class="text-[11px] text-slate-400">Empresas</span>
+              <span class="text-lg font-medium text-slate-800">{{ tenants().length }}</span>
+              <span class="text-[10px] text-slate-400">Empresas</span>
             </div>
           </div>
-          <div class="space-y-1.5">
+          <div class="space-y-1">
             @for (seg of saasPlanDistribution(); track seg.plan) {
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center justify-between text-[11px]">
               <span class="flex items-center gap-2 text-slate-600 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full" [style.background-color]="seg.color"></span>
+                <span class="w-2 h-2 rounded-full" [style.background-color]="seg.color"></span>
                 {{ seg.plan }}
               </span>
               <span class="font-medium text-slate-800">{{ seg.count }} ({{ seg.pct }}%)</span>
@@ -636,26 +636,26 @@
       </div>
 
       <!-- Fila 2: Estado Operativo (1/2) + Ocupación Licencias (1/2) -->
-      <div class="grid lg:grid-cols-2 gap-6">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
-          <div class="flex items-center justify-between mb-4">
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-sm font-medium text-slate-800">Estado Operativo de Inquilinos</h3>
-              <p class="text-xs text-slate-400">Activas, en prueba, suspendidas y canceladas</p>
+              <h3 class="text-xs font-medium text-slate-800">Estado Operativo de Inquilinos</h3>
+              <p class="text-[11px] text-slate-400">Activas, en prueba, suspendidas y canceladas</p>
             </div>
-            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[11px] font-medium">{{ saasBiMetrics().retentionRate }}% retención</span>
+            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-lg text-[10px] font-medium">{{ saasBiMetrics().retentionRate }}% retención</span>
           </div>
-          <div class="h-56 relative">
+          <div class="h-48 relative">
             <canvas id="saasStatusChart"></canvas>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
-          <div class="mb-4">
-            <h3 class="text-sm font-medium text-slate-800">Adopción de Licencias por Empresa</h3>
-            <p class="text-xs text-slate-400">Colaboradores activos frente al límite de su plan</p>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
+          <div class="mb-3">
+            <h3 class="text-xs font-medium text-slate-800">Adopción de Licencias por Empresa</h3>
+            <p class="text-[11px] text-slate-400">Colaboradores activos frente al límite de su plan</p>
           </div>
-          <div class="h-56 relative">
+          <div class="h-48 relative">
             <canvas id="saasCapacityChart"></canvas>
           </div>
         </div>
