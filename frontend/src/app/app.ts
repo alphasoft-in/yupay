@@ -7221,11 +7221,23 @@ export class App implements OnInit {
     const emitterAddress = cfg.emitterAddress || 'Lima, Perú';
     const docTypeCode = inv.documentType === 'BOLETA' ? '03' : '01';
     const docTitle = inv.documentType === 'BOLETA' ? 'BOLETA DE VENTA ELECTRÓNICA' : 'FACTURA ELECTRÓNICA';
-    const clientDocType = String(inv.tenantRuc || '').length === 11 ? '6' : '1';
+    const rawRuc = String(inv.tenantRuc || '').trim();
+    const clientDocType = rawRuc.length === 11 ? '6' : '1';
+    const clientDocLabel = rawRuc.length === 11 ? 'RUC' : 'DNI';
+    const tenantObj = this.tenants().find((t) => t.id === inv.tenantId);
+    const clientAddress = inv.tenantAddress || tenantObj?.address || '';
     const issuedDate = inv.issuedAt ? new Date(inv.issuedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const subtotal = Number(inv.subtotal ?? (Number(inv.total || 0) / 1.18)).toFixed(2);
-    const igv = Number(inv.igv ?? (Number(inv.total || 0) - Number(subtotal))).toFixed(2);
-    const total = Number(inv.total || 0).toFixed(2);
+    const [numSeries, numCorrelative] = String(inv.number || '').split('-');
+    const series = inv.series || numSeries || (docTypeCode === '03' ? 'B001' : 'F001');
+    const correlative = inv.correlative || numCorrelative || '00000001';
+    const totalNum = Number(inv.total || 0);
+    const subtotalNum = inv.subtotal !== undefined ? Number(inv.subtotal) : Number((totalNum / 1.18).toFixed(2));
+    const igvNum = inv.igv !== undefined ? Number(inv.igv) : Number((totalNum - subtotalNum).toFixed(2));
+    const subtotal = subtotalNum.toFixed(2);
+    const igv = igvNum.toFixed(2);
+    const total = totalNum.toFixed(2);
+    const amountInWords = `SON: ${this.numberToWords(totalNum)}`;
+    const paymentMethod = inv.paymentMethod || 'Contado';
 
     this.saasInvoicePreviewFormat.set(format);
     this.saasInvoicePreviewData.set({
@@ -7234,15 +7246,19 @@ export class App implements OnInit {
       emitterRuc,
       emitterAddress,
       docTitle,
+      clientDocLabel,
+      clientAddress,
       issuedDate,
       subtotal,
       igv,
       total,
+      amountInWords,
+      paymentMethod,
     });
     this.saasInvoicePreviewQr.set('');
     this.isSaasInvoicePreviewOpen.set(true);
 
-    const qrText = `${emitterRuc}|${docTypeCode}|${inv.series || 'F001'}|${inv.correlative || '00000001'}|${igv}|${total}|${issuedDate}|${clientDocType}|${inv.tenantRuc || ''}|`;
+    const qrText = `${emitterRuc}|${docTypeCode}|${series}|${correlative}|${igv}|${total}|${issuedDate}|${clientDocType}|${rawRuc}|`;
     try {
       const qrMod: any = await import('qrcode');
       const QRCode = qrMod.default || qrMod;
@@ -7278,28 +7294,31 @@ export class App implements OnInit {
         <div class="c">
           <div class="b">${inv.docTitle}</div>
           <div class="b" style="font-size:13px;">${inv.number}</div>
-          <div>Fecha: ${inv.issuedDate}</div>
+          <div>Fecha Emisión: ${inv.issuedDate}</div>
+          <div>Forma de Pago: ${inv.paymentMethod || 'Contado'}</div>
         </div>
         <div class="sep"></div>
         <div><span class="b">Cliente:</span> ${inv.tenantBusinessName || ''}</div>
-        <div><span class="b">RUC/Doc:</span> ${inv.tenantRuc || ''}</div>
-        <div><span class="b">Moneda:</span> ${inv.currency || 'PEN'}</div>
+        <div><span class="b">${inv.clientDocLabel || 'RUC'}:</span> ${inv.tenantRuc || ''}</div>
+        ${inv.clientAddress ? `<div><span class="b">Dirección:</span> ${inv.clientAddress}</div>` : ''}
+        <div><span class="b">Moneda:</span> ${inv.currency || 'PEN'} (Soles)</div>
         <div class="sep"></div>
         <table>
-          <thead><tr><td class="b">Descripción</td><td class="r b">Importe</td></tr></thead>
-          <tbody><tr><td>1 x ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${inv.total}</td></tr></tbody>
+          <thead><tr><td class="b">Cant. / Descripción</td><td class="r b">Importe</td></tr></thead>
+          <tbody><tr><td>1 ZZ · ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${inv.total}</td></tr></tbody>
         </table>
         <div class="sep"></div>
         <table>
           <tr><td>OP. GRAVADA</td><td class="r">S/ ${inv.subtotal}</td></tr>
           <tr><td>IGV (18%)</td><td class="r">S/ ${inv.igv}</td></tr>
-          <tr class="b" style="font-size:13px;"><td>TOTAL A PAGAR</td><td class="r">S/ ${inv.total}</td></tr>
+          <tr class="b" style="font-size:13px;"><td>IMPORTE TOTAL</td><td class="r">S/ ${inv.total}</td></tr>
         </table>
+        <div style="font-size:9.5px;margin-top:4px;"><span class="b">${inv.amountInWords || ''}</span></div>
         <div class="sep"></div>
         <div class="c">
           ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;margin:4px auto;display:block;" />` : ''}
           <div style="font-size:10px;">Estado SUNAT: ${inv.sunatStatus || 'EMITIDO'}</div>
-          <div style="font-size:9px;margin-top:3px;">Representación impresa del Comprobante Electrónico.</div>
+          <div style="font-size:9px;margin-top:3px;">Representación impresa de la ${inv.docTitle}. Consulte su comprobante en www.sunat.gob.pe</div>
         </div>
         </body></html>`
       : `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - PDF A4</title>
@@ -7307,12 +7326,13 @@ export class App implements OnInit {
           @page { size: A4; margin: 14mm; }
           body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; }
           .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; }
-          .box { border: 1.5px solid #1e293b; border-radius: 10px; padding: 12px 18px; text-align: center; min-width: 220px; }
-          .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: #f8fafc; }
+          .box { border: 1.5px solid #1e293b; border-radius: 10px; padding: 12px 18px; text-align: center; min-width: 230px; }
+          .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: #f8fafc; line-height: 1.5; }
           table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
           table.items th { background: #0f172a; color: #fff; text-align: left; padding: 8px 10px; font-size: 11px; }
           table.items td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; }
-          .totals { margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+          .words { margin-top: 12px; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11px; font-weight: 700; }
+          .totals { margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
           .totals table { width: 260px; border-collapse: collapse; }
           .totals td { padding: 5px 8px; }
         </style></head><body>
@@ -7330,18 +7350,20 @@ export class App implements OnInit {
         </div>
         <div class="card">
           <div><strong>Señor(es):</strong> ${inv.tenantBusinessName || ''}</div>
-          <div style="margin-top:4px;"><strong>RUC / Documento:</strong> ${inv.tenantRuc || ''} &nbsp;|&nbsp; <strong>Fecha Emisión:</strong> ${inv.issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'}</div>
+          <div><strong>${inv.clientDocLabel || 'RUC'}:</strong> ${inv.tenantRuc || ''}${inv.clientAddress ? ` &nbsp;|&nbsp; <strong>Dirección:</strong> ${inv.clientAddress}` : ''}</div>
+          <div><strong>Fecha de Emisión:</strong> ${inv.issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'} (Soles) &nbsp;|&nbsp; <strong>Forma de Pago:</strong> ${inv.paymentMethod || 'Contado'}</div>
         </div>
         <table class="items">
-          <thead><tr><th>Cant.</th><th>Unidad</th><th>Descripción</th><th style="text-align:right;">V. Unit</th><th style="text-align:right;">Total</th></tr></thead>
-          <tbody><tr><td>1</td><td>NIU</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${inv.subtotal}</td><td style="text-align:right;">S/ ${inv.total}</td></tr></tbody>
+          <thead><tr><th>Cant.</th><th>Und.</th><th>Descripción</th><th style="text-align:right;">V. Unit</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Importe</th></tr></thead>
+          <tbody><tr><td>1.00</td><td>ZZ</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${inv.subtotal}</td><td style="text-align:right;">S/ ${inv.total}</td><td style="text-align:right;">S/ ${inv.total}</td></tr></tbody>
         </table>
+        <div class="words">${inv.amountInWords || ''}</div>
         <div class="totals">
           <div style="display:flex;align-items:center;gap:12px;">
             ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;border:1px solid #e2e8f0;border-radius:6px;padding:4px;" />` : ''}
-            <div style="font-size:11px;color:#475569;max-width:300px;">
+            <div style="font-size:11px;color:#475569;max-width:320px;">
               <div><strong>Estado SUNAT:</strong> ${inv.sunatStatus || 'EMITIDO'}</div>
-              <div style="margin-top:4px;">Representación impresa del Comprobante de Pago Electrónico emitido bajo normativa SUNAT UBL 2.1.</div>
+              <div style="margin-top:4px;">Representación impresa de la ${inv.docTitle} emitida bajo normativa SUNAT UBL 2.1. Consulte su comprobante en www.sunat.gob.pe.</div>
             </div>
           </div>
           <table>

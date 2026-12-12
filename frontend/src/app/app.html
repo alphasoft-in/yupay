@@ -1484,21 +1484,24 @@
               <div class="text-center space-y-0.5">
                 <div class="font-bold">{{ invPrev.docTitle }}</div>
                 <div class="font-bold text-xs">{{ invPrev.number }}</div>
-                <div class="text-[10px] text-slate-500">Fecha: {{ invPrev.issuedDate }}</div>
+                <div class="text-[10px] text-slate-500">Fecha: {{ invPrev.issuedDate }} · Pago: {{ invPrev.paymentMethod }}</div>
               </div>
               <div class="border-t border-dashed border-slate-300"></div>
               <div class="space-y-0.5 text-[10px]">
                 <div><span class="font-bold">Cliente:</span> {{ invPrev.tenantBusinessName }}</div>
-                <div><span class="font-bold">RUC/Doc:</span> {{ invPrev.tenantRuc }}</div>
-                <div><span class="font-bold">Moneda:</span> {{ invPrev.currency || 'PEN' }}</div>
+                <div><span class="font-bold">{{ invPrev.clientDocLabel }}:</span> {{ invPrev.tenantRuc }}</div>
+                @if (invPrev.clientAddress) {
+                <div><span class="font-bold">Dirección:</span> {{ invPrev.clientAddress }}</div>
+                }
+                <div><span class="font-bold">Moneda:</span> {{ invPrev.currency || 'PEN' }} (Soles)</div>
               </div>
               <div class="border-t border-dashed border-slate-300"></div>
               <div class="flex justify-between gap-2 text-[10px] font-bold">
-                <span>Descripción</span>
+                <span>Cant. / Descripción</span>
                 <span>Importe</span>
               </div>
               <div class="flex justify-between gap-2 text-[10px]">
-                <span>1 x {{ invPrev.description }}</span>
+                <span>1 ZZ · {{ invPrev.description }}</span>
                 <span class="shrink-0">S/ {{ invPrev.total }}</span>
               </div>
               <div class="border-t border-dashed border-slate-300"></div>
@@ -1507,12 +1510,14 @@
                 <div class="flex justify-between"><span>IGV (18%)</span><span>S/ {{ invPrev.igv }}</span></div>
                 <div class="flex justify-between font-bold text-xs pt-1"><span>TOTAL</span><span>S/ {{ invPrev.total }}</span></div>
               </div>
+              <div class="text-[9.5px] font-medium text-slate-700">{{ invPrev.amountInWords }}</div>
               <div class="border-t border-dashed border-slate-300"></div>
               <div class="text-center space-y-1">
                 @if (saasInvoicePreviewQr()) {
                 <img [src]="saasInvoicePreviewQr()" class="w-24 h-24 mx-auto" alt="QR SUNAT" />
                 }
                 <div class="text-[10px] text-slate-500">Estado SUNAT: {{ invPrev.sunatStatus }}</div>
+                <div class="text-[9px] text-slate-400">Consulte en www.sunat.gob.pe</div>
               </div>
             </div>
             } @else {
@@ -1532,31 +1537,40 @@
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
                 <div><span class="text-slate-500">Señor(es):</span> <span class="font-medium">{{ invPrev.tenantBusinessName }}</span></div>
                 <div class="flex flex-wrap gap-x-5 gap-y-1 text-slate-600">
-                  <span>RUC / Doc: {{ invPrev.tenantRuc }}</span>
+                  <span>{{ invPrev.clientDocLabel }}: {{ invPrev.tenantRuc }}</span>
+                  @if (invPrev.clientAddress) {
+                  <span>Dirección: {{ invPrev.clientAddress }}</span>
+                  }
                   <span>Fecha: {{ invPrev.issuedDate }}</span>
-                  <span>Moneda: {{ invPrev.currency || 'PEN' }}</span>
+                  <span>Moneda: {{ invPrev.currency || 'PEN' }} (Soles)</span>
+                  <span>Forma de Pago: {{ invPrev.paymentMethod }}</span>
                 </div>
               </div>
               <table class="w-full text-xs border-collapse">
                 <thead>
                   <tr class="bg-slate-900 text-white">
                     <th class="px-3 py-2 text-left rounded-l-lg">Cant.</th>
-                    <th class="px-3 py-2 text-left">Unidad</th>
+                    <th class="px-3 py-2 text-left">Und.</th>
                     <th class="px-3 py-2 text-left">Descripción</th>
                     <th class="px-3 py-2 text-right">V. Unit</th>
-                    <th class="px-3 py-2 text-right rounded-r-lg">Total</th>
+                    <th class="px-3 py-2 text-right">P. Unit</th>
+                    <th class="px-3 py-2 text-right rounded-r-lg">Importe</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="border-b border-slate-100">
-                    <td class="px-3 py-2.5">1</td>
-                    <td class="px-3 py-2.5">NIU</td>
+                    <td class="px-3 py-2.5">1.00</td>
+                    <td class="px-3 py-2.5">ZZ</td>
                     <td class="px-3 py-2.5">{{ invPrev.description }}</td>
                     <td class="px-3 py-2.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                    <td class="px-3 py-2.5 text-right">S/ {{ invPrev.total }}</td>
                     <td class="px-3 py-2.5 text-right font-medium">S/ {{ invPrev.total }}</td>
                   </tr>
                 </tbody>
               </table>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-700">
+                {{ invPrev.amountInWords }}
+              </div>
               <div class="flex items-end justify-between gap-4 pt-2">
                 <div class="flex items-center gap-3">
                   @if (saasInvoicePreviewQr()) {
@@ -1564,7 +1578,7 @@
                   }
                   <div class="text-[11px] text-slate-500 max-w-xs space-y-1">
                     <div>Estado SUNAT: <span class="font-medium text-slate-700">{{ invPrev.sunatStatus }}</span></div>
-                    <div>Representación impresa del Comprobante Electrónico SUNAT UBL 2.1.</div>
+                    <div>Representación impresa de la {{ invPrev.docTitle }} SUNAT UBL 2.1. Consulte su comprobante en www.sunat.gob.pe.</div>
                   </div>
                 </div>
                 <div class="w-56 space-y-1.5 text-xs">
