@@ -12305,7 +12305,6 @@ export class App implements OnInit {
                       if (shift2Min < 0) shift2Min += 24 * 60;
                       spanMin = shift1Min + shift2Min;
                     }
-
                     const lunchM = (punches.length === 2 && spanMin >= 360) ? 30 : ((lunchOut !== '-' && lunchReturn !== '-') ? 30 : 0);
                     const netMin = Math.max(0, spanMin - (punches.length >= 4 ? 0 : lunchM));
                     const effectiveHours = parseFloat((netMin / 60).toFixed(2));
