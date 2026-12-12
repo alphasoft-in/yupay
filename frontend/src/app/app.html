@@ -1803,93 +1803,148 @@
 
   <!-- ==================== PANTALLA DE SUSPENSIÓN Y PAGO (TENANT SUSPENDIDO) ==================== -->
   @else if (!auth.isSuperAdmin() && (auth.isTenantSuspended() || currentTenant()?.status === 'SUSPENDED' || currentTenant()?.status === 'CANCELLED')) {
-  <div class="flex-1 min-h-screen flex items-center justify-center p-4 bg-[#f8fafc]">
-    <div class="max-w-lg w-full bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden text-xs">
-      <div class="px-6 py-5 border-b border-slate-100 bg-rose-50/70 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-              d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
+  <div class="flex-1 min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#f8fafc]">
+    <div class="max-w-3xl w-full bg-white border border-slate-200/90 rounded-2xl shadow-lg overflow-hidden text-xs">
+      <!-- Top Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-medium text-sm shrink-0">YC</div>
+          <div>
+            <div class="text-sm font-medium text-slate-800">{{ currentTenant()?.businessName || auth.currentUser()?.tenant?.businessName }}</div>
+            <div class="text-[11px] text-slate-400">RUC {{ currentTenant()?.ruc || auth.currentUser()?.tenant?.ruc }} · Portal de Facturación</div>
+          </div>
         </div>
-        <div>
-          <h2 class="text-base font-medium text-slate-800">Servicio Suspendido Temporalmente</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            {{ currentTenant()?.businessName || auth.currentUser()?.tenant?.businessName }} · RUC {{ currentTenant()?.ruc || auth.currentUser()?.tenant?.ruc }}
-          </p>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-medium inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            Servicio Suspendido
+          </span>
+          <button type="button" (click)="onLogout()"
+            class="px-3 py-1.5 text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg font-medium transition cursor-pointer">
+            Cerrar Sesión
+          </button>
         </div>
       </div>
 
-      <div class="p-6 space-y-4">
-        <p class="text-slate-600 leading-relaxed">
-          El acceso operativo de tu empresa se encuentra suspendido. Realiza el pago de tu suscripción para restablecer el servicio de inmediato.
-        </p>
-
-        <!-- Resumen del Plan -->
-        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] text-blue-700 font-medium">Plan Contratado</div>
-            <div class="text-sm font-medium text-slate-800">{{ currentTenant()?.plan || auth.currentUser()?.tenant?.plan || 'ENTERPRISE' }}</div>
+      <!-- Main 2-Column Content -->
+      <div class="p-6 grid lg:grid-cols-12 gap-6 bg-slate-50/40">
+        <!-- Columna Izquierda: Resumen y Soporte -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-4 rounded-xl bg-white border border-slate-200/90 space-y-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Resumen de Suscripción</div>
+            <div class="flex items-baseline justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-medium">
+                {{ currentTenant()?.plan || auth.currentUser()?.tenant?.plan || 'ENTERPRISE' }}
+              </span>
+              <div class="text-right">
+                <div class="text-xl font-medium text-slate-900">S/ {{ suspendedPlanPrice() | number:'1.2-2' }}</div>
+                <div class="text-[10px] text-slate-400">Facturación mensual</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+              Tus colaboradores, planillas y marcaciones están resguardados. Regulariza el pago para reactivar el acceso al instante.
+            </p>
           </div>
-          <div class="text-right">
-            <div class="text-[11px] text-slate-500">Monto Mensual</div>
-            <div class="text-lg font-medium text-blue-700">S/ {{ suspendedPlanPrice() | number:'1.2-2' }}</div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200/90 space-y-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Soporte y Activación</div>
+            <div class="space-y-1.5 text-[11px] text-slate-600">
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <span>{{ saasPaymentInfo().supportPhone }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span class="truncate">{{ saasPaymentInfo().supportEmail }}</span>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <a [href]="'https://wa.me/' + (saasPaymentInfo().supportPhone || '').replace(/\D/g, '')" target="_blank"
+                class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <span>Enviar Constancia por WhatsApp</span>
+              </a>
+              <button type="button" (click)="verifyTenantReactivation()"
+                class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Ya pagué, verificar acceso</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Cuentas Bancarias y Medios de Pago -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-          <div class="font-medium text-slate-800">Datos para Pago / Transferencia</div>
-          <div class="flex justify-between text-slate-600">
-            <span>Titular:</span>
-            <span class="font-medium text-slate-800 text-right">{{ saasPaymentInfo().emitterBusinessName }}</span>
-          </div>
-          <div class="flex justify-between text-slate-600">
-            <span>Banco:</span>
-            <span class="font-medium text-slate-800">{{ saasPaymentInfo().bankName }}</span>
-          </div>
-          <div class="flex justify-between items-center text-slate-600">
-            <span>Nro. de Cuenta:</span>
-            <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
-              class="font-mono font-medium text-blue-600 hover:underline cursor-pointer" title="Copiar cuenta">
-              {{ saasPaymentInfo().bankAccountNumber }}
-            </button>
-          </div>
-          <div class="flex justify-between items-center text-slate-600">
-            <span>CCI Interbancario:</span>
-            <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
-              class="font-mono font-medium text-blue-600 hover:underline cursor-pointer" title="Copiar CCI">
-              {{ saasPaymentInfo().bankCci }}
-            </button>
-          </div>
-          <div class="flex justify-between text-slate-600">
-            <span>Yape / Plin:</span>
-            <span class="font-mono font-medium text-slate-800">{{ saasPaymentInfo().yapePlinPhone }}</span>
+        <!-- Columna Derecha: Cuentas Bancarias -->
+        <div class="lg:col-span-7">
+          <div class="p-5 rounded-xl bg-white border border-slate-200/90 h-full flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div>
+                <div class="text-sm font-medium text-slate-800">Medios de Pago Autorizados</div>
+                <div class="text-[11px] text-slate-400">Realiza la transferencia o depósito y comparte tu constancia para activación inmediata</div>
+              </div>
+
+              <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
+                  <span class="text-slate-500">Titular</span>
+                  <span class="font-medium text-slate-800 text-right">{{ saasPaymentInfo().emitterBusinessName }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">RUC Emisor</span>
+                  <span class="font-mono text-slate-800">{{ saasPaymentInfo().emitterRuc }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
+                  <span class="text-slate-500">Entidad Bancaria</span>
+                  <span class="font-medium text-slate-800">{{ saasPaymentInfo().bankName }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Nro. de Cuenta</span>
+                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
+                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar cuenta">
+                    <span>{{ saasPaymentInfo().bankAccountNumber }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
+                  <span class="text-slate-500">CCI Interbancario</span>
+                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
+                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar CCI">
+                    <span>{{ saasPaymentInfo().bankCci }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Yape / Plin</span>
+                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().yapePlinPhone)"
+                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar número">
+                    <span>{{ saasPaymentInfo().yapePlinPhone }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-500 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Conexión segura · Al confirmar tu pago emitiremos tu comprobante electrónico SUNAT.</span>
+            </div>
           </div>
         </div>
-
-        <!-- Soporte -->
-        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-medium text-slate-800">Soporte y Validación de Pago</div>
-            <div class="text-[11px] text-slate-500">Tel: {{ saasPaymentInfo().supportPhone }} · {{ saasPaymentInfo().supportEmail }}</div>
-          </div>
-          <a [href]="'https://wa.me/' + (saasPaymentInfo().supportPhone || '').replace(/\D/g, '')" target="_blank"
-            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium inline-flex items-center gap-1.5 transition">
-            <span>Pagar / Enviar Constancia</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
-        <button type="button" (click)="onLogout()"
-          class="px-4 py-2 text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-medium cursor-pointer">
-          Cerrar Sesión
-        </button>
-        <button type="button" (click)="verifyTenantReactivation()"
-          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium cursor-pointer">
-          Ya pagué, verificar acceso
-        </button>
       </div>
     </div>
   </div>
