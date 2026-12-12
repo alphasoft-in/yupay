@@ -586,7 +586,7 @@ export class SettlementService {
       },
       tenant: {
         id: tenant.id,
-        businessName: tenant.businessName || 'PÍO RICO S.A.C.',
+        businessName: tenant.businessName || 'Empresa',
         ruc: tenant.ruc || '20100000001',
         address: tenant.address || 'Domicilio Fiscal Registrado en T-Registro SUNAT',
       },

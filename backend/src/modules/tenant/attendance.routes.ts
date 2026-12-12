@@ -207,7 +207,7 @@ attendanceRouter.get('/attendance', requireModuleAccess('attendance', 'OWN'), as
           totalRecords,
           devicesConnected,
           deviceLabel,
-          deviceLocation: 'Sede Principal - Pío Rico',
+          deviceLocation: 'Sede Principal',
           punctualityRate,
           totalLateCount: lateRecords,
           totalAbsentCount: absentRecords,

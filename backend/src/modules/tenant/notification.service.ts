@@ -208,7 +208,7 @@ export class NotificationService {
   ): Promise<{ status: 'SENT' | 'SIMULATED' | 'FAILED'; error?: string }> {
     const html = this.generateEmailHtml(employeeName, periodCode, grossSalary, deductions, netSalary, businessName, ruc, portalUrl);
     const subject = `Boleta de Pago Electrónica - ${periodCode} - ${businessName}`;
-    const from = process.env.SMTP_FROM || `"${businessName} RRHH" <no-reply@piorico.pe>`;
+    const from = process.env.SMTP_FROM || `"${businessName} RRHH" <no-reply@yupaycloud.com>`;
 
     if (this.isConfigured && this.transporter) {
       try {

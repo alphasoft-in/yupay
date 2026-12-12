@@ -546,7 +546,7 @@ router.get('/backup/export', requireModuleAccess('settings', 'TOTAL'), async (re
       success: true,
       data: {
         exportDate: new Date().toISOString(),
-        system: 'Pío Rico RRHH - Respaldo Integral Cross-Module',
+        system: 'YupayCloud RRHH - Respaldo Integral Cross-Module',
         tenant: safeBackupTenant,
         settings: safeBackupSettings,
         rbacMatrix,

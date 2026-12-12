@@ -1522,7 +1522,7 @@ payrollBenefitsRouter.post('/payroll/details/:id/send-email', requireModuleAcces
       detail.grossSalary,
       detail.totalDeductions,
       detail.netSalary,
-      tenant?.businessName || 'PÍO RICO',
+      tenant?.businessName || 'YupayCloud',
       tenant?.ruc || '20100000001',
       resolveRequestPortalUrl(req)
     );
@@ -1580,7 +1580,7 @@ payrollBenefitsRouter.get('/payroll/details/:id/whatsapp-link', requireModuleAcc
       detail.employee.fullName,
       detail.payrollPeriod.periodCode,
       detail.netSalary,
-      tenant?.businessName || 'PÍO RICO',
+      tenant?.businessName || 'YupayCloud',
       resolveRequestPortalUrl(req)
     );
 

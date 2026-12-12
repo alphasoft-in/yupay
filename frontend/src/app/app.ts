@@ -5557,7 +5557,7 @@ export class App implements OnInit {
     const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
     this.tenantPanelService.saveAllSettings(tenantId, {
       ruc: this.editRuc().trim() || '20100000001',
-      tradeName: this.editTradeName().trim() || 'Pío Rico',
+      tradeName: this.editTradeName().trim() || this.editBusinessName().trim() || 'YupayCloud',
       businessName: this.editBusinessName().trim() || 'Empresa',
       logoUrl: this.editLogoUrl().trim(),
       address: this.editAddress().trim(),
@@ -5609,7 +5609,7 @@ export class App implements OnInit {
 
   saveCompanyBranding(): void {
     const ruc = this.editRuc().trim() || this.currentTenant()?.ruc || '20100000001';
-    const tradeName = this.editTradeName().trim() || 'Pío Rico';
+    const tradeName = this.editTradeName().trim() || this.editBusinessName().trim() || 'YupayCloud';
     const businessName = this.editBusinessName().trim() || 'Empresa';
     const logoUrl = this.editLogoUrl().trim();
     const address = this.editAddress().trim();
@@ -5887,7 +5887,7 @@ export class App implements OnInit {
     if (emp) {
       this.selectedEmployeeForUser.set(emp.documentNumber);
       this.userModalFullName.set(emp.fullName);
-      this.userModalEmail.set(emp.email || `${emp.documentNumber}@piorico.pe`);
+      this.userModalEmail.set(emp.email || `${emp.documentNumber}@yupaycloud.com`);
       this.userModalPassword.set(emp.documentNumber);
     } else {
       this.selectedEmployeeForUser.set('');
@@ -5905,7 +5905,7 @@ export class App implements OnInit {
     if (emp) {
       this.userModalFullName.set(emp.fullName);
       const cleanEmail = emp.email?.trim().toLowerCase();
-      this.userModalEmail.set(cleanEmail || `${emp.documentNumber}@piorico.pe`);
+      this.userModalEmail.set(cleanEmail || `${emp.documentNumber}@yupaycloud.com`);
       this.userModalPassword.set(emp.documentNumber);
       this.userModalRole.set('EMPLOYEE');
     }
@@ -9957,7 +9957,7 @@ export class App implements OnInit {
     });
     window.addEventListener('appinstalled', () => {
       this.kioskInstallPromptEvent.set(null);
-      this.showToast('App Kiosko Pío Rico instalada en el dispositivo.', 'success');
+      this.showToast('App Kiosko instalada en el dispositivo.', 'success');
     });
   }
 

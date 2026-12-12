@@ -697,7 +697,7 @@ employeesRouter.post('/employees/:id/terminate', requireModuleAccess('directory'
       const calculatedSettlement = SettlementService.calculateSettlement({
         tenant: {
           id: tenantId,
-          businessName: tenant?.businessName || 'PÍO RICO S.A.C.',
+          businessName: tenant?.businessName || 'Empresa',
           ruc: tenant?.ruc || '20100000001',
           address: (tenant as any)?.address || 'Domicilio Fiscal Registrado en T-Registro SUNAT',
         },
@@ -809,7 +809,7 @@ employeesRouter.get('/employees/:id/settlement', requireModuleAccess('payroll', 
       emp,
       {
         id: tenantId,
-        businessName: tenant?.businessName || 'PÍO RICO S.A.C.',
+        businessName: tenant?.businessName || 'Empresa',
         ruc: tenant?.ruc || '20100000001',
         address: (tenant as any)?.address,
       },
@@ -898,7 +898,7 @@ employeesRouter.post('/employees/:id/settlement', requireModuleAccess('payroll',
     const settlement = SettlementService.calculateSettlement({
       tenant: {
         id: tenantId,
-        businessName: tenant?.businessName || 'PÍO RICO S.A.C.',
+        businessName: tenant?.businessName || 'Empresa',
         ruc: tenant?.ruc || '20100000001',
         address: (tenant as any)?.address,
       },
