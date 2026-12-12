@@ -1379,38 +1379,50 @@
                 <td class="px-4 py-3">
                   <div class="flex items-center justify-end gap-1.5 flex-wrap">
                     <button type="button" (click)="downloadSaasInvoiceArtifact(inv, 'xml')" [disabled]="!inv.xmlS3Uri"
-                      [class]="inv.xmlS3Uri ? 'px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer' : 'px-2 py-1 bg-slate-50 text-slate-300 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-not-allowed'"
+                      [class]="inv.xmlS3Uri ? 'px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition' : 'px-2.5 py-1.5 bg-slate-50 text-slate-300 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-not-allowed'"
                       [title]="inv.xmlS3Uri ? 'Descargar XML firmado' : 'XML no disponible'">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                      </svg>
                       <span>XML</span>
                     </button>
                     <button type="button" (click)="downloadSaasInvoiceArtifact(inv, 'cdr')" [disabled]="!inv.cdrS3Uri"
-                      [class]="inv.cdrS3Uri ? 'px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer' : 'px-2 py-1 bg-slate-50 text-slate-300 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-not-allowed'"
+                      [class]="inv.cdrS3Uri ? 'px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition' : 'px-2.5 py-1.5 bg-slate-50 text-slate-300 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-not-allowed'"
                       [title]="inv.cdrS3Uri ? 'Descargar CDR SUNAT' : 'CDR disponible solo tras aceptación de SUNAT'">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                      </svg>
                       <span>CDR</span>
                     </button>
-                    <button type="button" (click)="printSaasInvoice(inv, 'A4')"
-                      class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                      title="Imprimir / Guardar PDF A4">
+                    <button type="button" (click)="openSaasInvoicePreview(inv, 'A4')"
+                      class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
+                      title="Ver / Descargar PDF A4">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                      </svg>
                       <span>PDF</span>
                     </button>
-                    <button type="button" (click)="printSaasInvoice(inv, 'TICKET_80')"
-                      class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                      title="Imprimir Ticket térmico 80x80mm">
-                      <span>80mm</span>
+                    <button type="button" (click)="openSaasInvoicePreview(inv, 'TICKET_80')"
+                      class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
+                      title="Ver / Imprimir Ticket 80x80mm">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                      </svg>
+                      <span>80x80</span>
                     </button>
                     <button type="button" (click)="sendSaasInvoiceByEmail(inv)"
-                      class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                      class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
                       title="Enviar por Correo Electrónico">
-                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                       </svg>
                       <span>Correo</span>
                     </button>
                     <button type="button" (click)="sendSaasInvoiceByWhatsApp(inv)"
-                      class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                      class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
                       title="Enviar por WhatsApp">
-                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.422 1.344-1.984 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.047-.344-1.781-.656-3.125-1.344-5.156-4.5-5.313-4.703-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.594.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.625.172.297.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.734-.172 1.438z"/>
                       </svg>
                       <span>WhatsApp</span>
                     </button>
@@ -1426,6 +1438,147 @@
           </table>
         </div>
       </div>
+
+      <!-- Modal Vista Previa PDF A4 / Ticket 80x80mm -->
+      @if (isSaasInvoicePreviewOpen() && saasInvoicePreviewData(); as invPrev) {
+      <div class="fixed inset-0 z-50 !m-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden text-xs max-h-[92vh] flex flex-col">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span class="font-medium text-slate-800 text-sm">{{ invPrev.number }}</span>
+              <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5">
+                <button type="button" (click)="saasInvoicePreviewFormat.set('A4')"
+                  [class]="saasInvoicePreviewFormat() === 'A4' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs text-[11px] font-medium cursor-pointer' : 'px-2.5 py-1 text-slate-500 text-[11px] cursor-pointer'">
+                  PDF A4
+                </button>
+                <button type="button" (click)="saasInvoicePreviewFormat.set('TICKET_80')"
+                  [class]="saasInvoicePreviewFormat() === 'TICKET_80' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs text-[11px] font-medium cursor-pointer' : 'px-2.5 py-1 text-slate-500 text-[11px] cursor-pointer'">
+                  Ticket 80x80mm
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="printSaasInvoiceFromPreview()"
+                class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+                <span>Imprimir / Guardar PDF</span>
+              </button>
+              <button type="button" (click)="isSaasInvoicePreviewOpen.set(false)"
+                class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium cursor-pointer">
+                Cerrar
+              </button>
+            </div>
+          </div>
+
+          <div class="p-6 overflow-y-auto bg-slate-100/70 flex justify-center">
+            @if (saasInvoicePreviewFormat() === 'TICKET_80') {
+            <div class="w-[302px] bg-white border border-slate-200 rounded-xl shadow-sm p-4 font-mono text-[11px] text-slate-800 space-y-2.5">
+              <div class="text-center space-y-0.5">
+                <div class="font-bold text-xs">{{ invPrev.emitterName }}</div>
+                <div>RUC: {{ invPrev.emitterRuc }}</div>
+                <div class="text-[10px] text-slate-500">{{ invPrev.emitterAddress }}</div>
+              </div>
+              <div class="border-t border-dashed border-slate-300"></div>
+              <div class="text-center space-y-0.5">
+                <div class="font-bold">{{ invPrev.docTitle }}</div>
+                <div class="font-bold text-xs">{{ invPrev.number }}</div>
+                <div class="text-[10px] text-slate-500">Fecha: {{ invPrev.issuedDate }}</div>
+              </div>
+              <div class="border-t border-dashed border-slate-300"></div>
+              <div class="space-y-0.5 text-[10px]">
+                <div><span class="font-bold">Cliente:</span> {{ invPrev.tenantBusinessName }}</div>
+                <div><span class="font-bold">RUC/Doc:</span> {{ invPrev.tenantRuc }}</div>
+                <div><span class="font-bold">Moneda:</span> {{ invPrev.currency || 'PEN' }}</div>
+              </div>
+              <div class="border-t border-dashed border-slate-300"></div>
+              <div class="flex justify-between gap-2 text-[10px] font-bold">
+                <span>Descripción</span>
+                <span>Importe</span>
+              </div>
+              <div class="flex justify-between gap-2 text-[10px]">
+                <span>1 x {{ invPrev.description }}</span>
+                <span class="shrink-0">S/ {{ invPrev.total }}</span>
+              </div>
+              <div class="border-t border-dashed border-slate-300"></div>
+              <div class="space-y-0.5 text-[10px]">
+                <div class="flex justify-between"><span>OP. GRAVADA</span><span>S/ {{ invPrev.subtotal }}</span></div>
+                <div class="flex justify-between"><span>IGV (18%)</span><span>S/ {{ invPrev.igv }}</span></div>
+                <div class="flex justify-between font-bold text-xs pt-1"><span>TOTAL</span><span>S/ {{ invPrev.total }}</span></div>
+              </div>
+              <div class="border-t border-dashed border-slate-300"></div>
+              <div class="text-center space-y-1">
+                @if (saasInvoicePreviewQr()) {
+                <img [src]="saasInvoicePreviewQr()" class="w-24 h-24 mx-auto" alt="QR SUNAT" />
+                }
+                <div class="text-[10px] text-slate-500">Estado SUNAT: {{ invPrev.sunatStatus }}</div>
+              </div>
+            </div>
+            } @else {
+            <div class="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5 text-slate-800">
+              <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                  <div class="text-base font-semibold text-slate-900">{{ invPrev.emitterName }}</div>
+                  <div class="text-xs text-slate-500 mt-1">{{ invPrev.emitterAddress }}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Plataforma SaaS YupayCloud</div>
+                </div>
+                <div class="border border-slate-800 rounded-xl px-4 py-3 text-center min-w-[200px]">
+                  <div class="text-xs font-medium">RUC {{ invPrev.emitterRuc }}</div>
+                  <div class="text-xs font-semibold text-blue-600 my-1">{{ invPrev.docTitle }}</div>
+                  <div class="text-sm font-semibold text-slate-900">{{ invPrev.number }}</div>
+                </div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
+                <div><span class="text-slate-500">Señor(es):</span> <span class="font-medium">{{ invPrev.tenantBusinessName }}</span></div>
+                <div class="flex flex-wrap gap-x-5 gap-y-1 text-slate-600">
+                  <span>RUC / Doc: {{ invPrev.tenantRuc }}</span>
+                  <span>Fecha: {{ invPrev.issuedDate }}</span>
+                  <span>Moneda: {{ invPrev.currency || 'PEN' }}</span>
+                </div>
+              </div>
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white">
+                    <th class="px-3 py-2 text-left rounded-l-lg">Cant.</th>
+                    <th class="px-3 py-2 text-left">Unidad</th>
+                    <th class="px-3 py-2 text-left">Descripción</th>
+                    <th class="px-3 py-2 text-right">V. Unit</th>
+                    <th class="px-3 py-2 text-right rounded-r-lg">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-slate-100">
+                    <td class="px-3 py-2.5">1</td>
+                    <td class="px-3 py-2.5">NIU</td>
+                    <td class="px-3 py-2.5">{{ invPrev.description }}</td>
+                    <td class="px-3 py-2.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                    <td class="px-3 py-2.5 text-right font-medium">S/ {{ invPrev.total }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="flex items-end justify-between gap-4 pt-2">
+                <div class="flex items-center gap-3">
+                  @if (saasInvoicePreviewQr()) {
+                  <img [src]="saasInvoicePreviewQr()" class="w-24 h-24 border border-slate-200 rounded-lg p-1" alt="QR SUNAT" />
+                  }
+                  <div class="text-[11px] text-slate-500 max-w-xs space-y-1">
+                    <div>Estado SUNAT: <span class="font-medium text-slate-700">{{ invPrev.sunatStatus }}</span></div>
+                    <div>Representación impresa del Comprobante Electrónico SUNAT UBL 2.1.</div>
+                  </div>
+                </div>
+                <div class="w-56 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-slate-600"><span>Op. Gravada</span><span>S/ {{ invPrev.subtotal }}</span></div>
+                  <div class="flex justify-between text-slate-600"><span>IGV (18%)</span><span>S/ {{ invPrev.igv }}</span></div>
+                  <div class="flex justify-between font-semibold text-sm text-slate-900 border-t border-slate-300 pt-1.5"><span>Total</span><span>S/ {{ invPrev.total }}</span></div>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+      }
 
       <!-- Modal Configurar SUNAT / CDT -->
       @if (isSaasBillingConfigModalOpen()) {

@@ -6148,6 +6148,10 @@ export class App implements OnInit {
     return planCode === 'STARTER' ? 99 : planCode === 'PRO' ? 249 : 599;
   });
   saasInvoices = signal<any[]>([]);
+  isSaasInvoicePreviewOpen = signal(false);
+  saasInvoicePreviewFormat = signal<'A4' | 'TICKET_80'>('A4');
+  saasInvoicePreviewData = signal<any>(null);
+  saasInvoicePreviewQr = signal<string>('');
   newSaasInvoice = { tenantId: '', documentType: 'FACTURA' as 'FACTURA' | 'BOLETA', amount: 249, description: 'Suscripción Mensual Plataforma YupayCloud SaaS' };
   newTenant = {
     ruc: '',
@@ -7210,8 +7214,7 @@ export class App implements OnInit {
     });
   }
 
-  async printSaasInvoice(inv: any, format: 'A4' | 'TICKET_80'): Promise<void> {
-    if (typeof window === 'undefined') return;
+  async openSaasInvoicePreview(inv: any, format: 'A4' | 'TICKET_80'): Promise<void> {
     const cfg = this.saasBillingConfig() || {};
     const emitterName = cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.';
     const emitterRuc = cfg.emitterRuc || '20612026387';
@@ -7224,22 +7227,38 @@ export class App implements OnInit {
     const igv = Number(inv.igv ?? (Number(inv.total || 0) - Number(subtotal))).toFixed(2);
     const total = Number(inv.total || 0).toFixed(2);
 
+    this.saasInvoicePreviewFormat.set(format);
+    this.saasInvoicePreviewData.set({
+      ...inv,
+      emitterName,
+      emitterRuc,
+      emitterAddress,
+      docTitle,
+      issuedDate,
+      subtotal,
+      igv,
+      total,
+    });
+    this.saasInvoicePreviewQr.set('');
+    this.isSaasInvoicePreviewOpen.set(true);
+
     const qrText = `${emitterRuc}|${docTypeCode}|${inv.series || 'F001'}|${inv.correlative || '00000001'}|${igv}|${total}|${issuedDate}|${clientDocType}|${inv.tenantRuc || ''}|`;
-    let qrDataUrl = '';
     try {
       const qrMod: any = await import('qrcode');
       const QRCode = qrMod.default || qrMod;
-      qrDataUrl = await QRCode.toDataURL(qrText, { width: format === 'TICKET_80' ? 140 : 120, margin: 1 });
+      const qrUrl = await QRCode.toDataURL(qrText, { width: 160, margin: 1 });
+      this.saasInvoicePreviewQr.set(qrUrl);
     } catch { }
+  }
 
-    const win = window.open('', '_blank', format === 'TICKET_80' ? 'width=380,height=720' : 'width=900,height=760');
-    if (!win) {
-      this.alertService.warning('Ventana bloqueada', 'Permite las ventanas emergentes para generar el PDF / Ticket.');
-      return;
-    }
+  printSaasInvoiceFromPreview(): void {
+    const inv = this.saasInvoicePreviewData();
+    if (!inv || typeof document === 'undefined') return;
+    const format = this.saasInvoicePreviewFormat();
+    const qrDataUrl = this.saasInvoicePreviewQr();
 
     const html = format === 'TICKET_80'
-      ? `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - Ticket 80mm</title>
+      ? `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - Ticket 80x80mm</title>
         <style>
           @page { size: 80mm auto; margin: 3mm; }
           body { font-family: 'Courier New', monospace; width: 74mm; margin: 0 auto; padding: 6px 2px; color: #111827; font-size: 11px; line-height: 1.35; }
@@ -7251,15 +7270,15 @@ export class App implements OnInit {
           td { padding: 2px 0; vertical-align: top; }
         </style></head><body>
         <div class="c">
-          <div class="b" style="font-size:12px;">${emitterName}</div>
-          <div>RUC: ${emitterRuc}</div>
-          <div style="font-size:10px;">${emitterAddress}</div>
+          <div class="b" style="font-size:12px;">${inv.emitterName}</div>
+          <div>RUC: ${inv.emitterRuc}</div>
+          <div style="font-size:10px;">${inv.emitterAddress}</div>
         </div>
         <div class="sep"></div>
         <div class="c">
-          <div class="b">${docTitle}</div>
+          <div class="b">${inv.docTitle}</div>
           <div class="b" style="font-size:13px;">${inv.number}</div>
-          <div>Fecha: ${issuedDate}</div>
+          <div>Fecha: ${inv.issuedDate}</div>
         </div>
         <div class="sep"></div>
         <div><span class="b">Cliente:</span> ${inv.tenantBusinessName || ''}</div>
@@ -7268,13 +7287,13 @@ export class App implements OnInit {
         <div class="sep"></div>
         <table>
           <thead><tr><td class="b">Descripción</td><td class="r b">Importe</td></tr></thead>
-          <tbody><tr><td>1 x ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${total}</td></tr></tbody>
+          <tbody><tr><td>1 x ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${inv.total}</td></tr></tbody>
         </table>
         <div class="sep"></div>
         <table>
-          <tr><td>OP. GRAVADA</td><td class="r">S/ ${subtotal}</td></tr>
-          <tr><td>IGV (18%)</td><td class="r">S/ ${igv}</td></tr>
-          <tr class="b" style="font-size:13px;"><td>TOTAL A PAGAR</td><td class="r">S/ ${total}</td></tr>
+          <tr><td>OP. GRAVADA</td><td class="r">S/ ${inv.subtotal}</td></tr>
+          <tr><td>IGV (18%)</td><td class="r">S/ ${inv.igv}</td></tr>
+          <tr class="b" style="font-size:13px;"><td>TOTAL A PAGAR</td><td class="r">S/ ${inv.total}</td></tr>
         </table>
         <div class="sep"></div>
         <div class="c">
@@ -7282,7 +7301,6 @@ export class App implements OnInit {
           <div style="font-size:10px;">Estado SUNAT: ${inv.sunatStatus || 'EMITIDO'}</div>
           <div style="font-size:9px;margin-top:3px;">Representación impresa del Comprobante Electrónico.</div>
         </div>
-        <script>window.onload = function(){ window.print(); };</script>
         </body></html>`
       : `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - PDF A4</title>
         <style>
@@ -7300,23 +7318,23 @@ export class App implements OnInit {
         </style></head><body>
         <div class="head">
           <div>
-            <div style="font-size:16px;font-weight:700;">${emitterName}</div>
-            <div style="color:#475569;margin-top:4px;">${emitterAddress}</div>
+            <div style="font-size:16px;font-weight:700;">${inv.emitterName}</div>
+            <div style="color:#475569;margin-top:4px;">${inv.emitterAddress}</div>
             <div style="color:#475569;margin-top:2px;">Plataforma SaaS YupayCloud</div>
           </div>
           <div class="box">
-            <div style="font-weight:700;">RUC ${emitterRuc}</div>
-            <div style="font-size:13px;font-weight:700;margin:4px 0;color:#2563eb;">${docTitle}</div>
+            <div style="font-weight:700;">RUC ${inv.emitterRuc}</div>
+            <div style="font-size:13px;font-weight:700;margin:4px 0;color:#2563eb;">${inv.docTitle}</div>
             <div style="font-size:15px;font-weight:700;">${inv.number}</div>
           </div>
         </div>
         <div class="card">
           <div><strong>Señor(es):</strong> ${inv.tenantBusinessName || ''}</div>
-          <div style="margin-top:4px;"><strong>RUC / Documento:</strong> ${inv.tenantRuc || ''} &nbsp;|&nbsp; <strong>Fecha Emisión:</strong> ${issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'}</div>
+          <div style="margin-top:4px;"><strong>RUC / Documento:</strong> ${inv.tenantRuc || ''} &nbsp;|&nbsp; <strong>Fecha Emisión:</strong> ${inv.issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'}</div>
         </div>
         <table class="items">
           <thead><tr><th>Cant.</th><th>Unidad</th><th>Descripción</th><th style="text-align:right;">V. Unit</th><th style="text-align:right;">Total</th></tr></thead>
-          <tbody><tr><td>1</td><td>NIU</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${subtotal}</td><td style="text-align:right;">S/ ${total}</td></tr></tbody>
+          <tbody><tr><td>1</td><td>NIU</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${inv.subtotal}</td><td style="text-align:right;">S/ ${inv.total}</td></tr></tbody>
         </table>
         <div class="totals">
           <div style="display:flex;align-items:center;gap:12px;">
@@ -7327,17 +7345,38 @@ export class App implements OnInit {
             </div>
           </div>
           <table>
-            <tr><td>Op. Gravada</td><td style="text-align:right;">S/ ${subtotal}</td></tr>
-            <tr><td>IGV (18%)</td><td style="text-align:right;">S/ ${igv}</td></tr>
-            <tr style="border-top:2px solid #0f172a;font-weight:700;font-size:14px;"><td>Importe Total</td><td style="text-align:right;">S/ ${total}</td></tr>
+            <tr><td>Op. Gravada</td><td style="text-align:right;">S/ ${inv.subtotal}</td></tr>
+            <tr><td>IGV (18%)</td><td style="text-align:right;">S/ ${inv.igv}</td></tr>
+            <tr style="border-top:2px solid #0f172a;font-weight:700;font-size:14px;"><td>Importe Total</td><td style="text-align:right;">S/ ${inv.total}</td></tr>
           </table>
         </div>
-        <script>window.onload = function(){ window.print(); };</script>
         </body></html>`;
 
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      iframe.remove();
+      return;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => iframe.remove(), 1500);
+      }
+    }, 200);
   }
 
   async sendSaasInvoiceByEmail(inv: any): Promise<void> {
