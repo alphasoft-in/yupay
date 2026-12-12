@@ -9,6 +9,8 @@ import {
   getUserModulePermission,
   requireModuleAccess,
   getEffectiveTenantSettings,
+  getEmployeesPrior5thMap,
+  saveEmployeePrior5th,
 } from '../../lib/system-config.js';
 import { getTenantId, normalizeEmployeeDocType } from './tenant-context.js';
 import { uploadDataUrlToS3, resolveStoredPhotoUrl } from '../../lib/s3-storage.js';
@@ -17,16 +19,19 @@ export const employeesRouter = Router();
 
 // ==========================================
 // 2. GESTIÓN DE COLABORADORES (T-REGISTRO)
-async function mapEmployeeWithBiometric(emp: any) {
+async function mapEmployeeWithBiometric(emp: any, priorMap?: Map<string, { priorIncome5th: number; priorTaxWithheld5th: number }>) {
   if (!emp) return emp;
   const { biometric, ...rest } = emp;
   const hasBio = Boolean(biometric?.isActive && biometric?.faceDescriptor);
   const resolvedPhotoUrl = hasBio ? await resolveStoredPhotoUrl(biometric.faceDescriptor) : undefined;
+  const prior = priorMap?.get(emp.id);
   return {
     ...rest,
     photoUrl: resolvedPhotoUrl,
     biometricEnrolled: hasBio,
     biometricEnrolledAt: hasBio && biometric?.deviceSyncDate ? biometric.deviceSyncDate.toISOString() : undefined,
+    priorIncome5th: prior?.priorIncome5th ?? 0,
+    priorTaxWithheld5th: prior?.priorTaxWithheld5th ?? 0,
   };
 }
 
@@ -54,7 +59,8 @@ employeesRouter.get('/employees', async (req: AuthRequest, res: Response): Promi
           },
         },
       });
-      res.json({ success: true, data: await Promise.all(own.map(mapEmployeeWithBiometric)) });
+      const priorMap = await getEmployeesPrior5thMap(own.map((e) => e.id));
+      res.json({ success: true, data: await Promise.all(own.map((e) => mapEmployeeWithBiometric(e, priorMap))) });
       return;
     }
     if (level === 'NONE') {
@@ -98,9 +104,10 @@ employeesRouter.get('/employees', async (req: AuthRequest, res: Response): Promi
       orderBy: { fullName: 'asc' },
     });
 
+    const priorMap = await getEmployeesPrior5thMap(employees.map((e) => e.id));
     res.json({
       success: true,
-      data: await Promise.all(employees.map(mapEmployeeWithBiometric)),
+      data: await Promise.all(employees.map((e) => mapEmployeeWithBiometric(e, priorMap))),
     });
   } catch (error: any) {
     res.status(500).json({ success: false, message: 'Error al listar colaboradores.' });
@@ -149,6 +156,8 @@ const createEmployeeSchema = z.object({
   ctsBankName: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   ctsAccountNumber: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   ctsCci: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
+  priorIncome5th: z.coerce.number().min(0).default(0),
+  priorTaxWithheld5th: z.coerce.number().min(0).default(0),
 }).superRefine((data, ctx) => {
   if (data.documentType === '01' && !/^\d{8}$/.test(data.documentNumber)) {
     ctx.addIssue({
@@ -303,10 +312,12 @@ employeesRouter.post('/employees', requireModuleAccess('directory', 'TOTAL'), as
       },
     });
 
+    const savedPrior = await saveEmployeePrior5th(tenantId, employee.id, d.priorIncome5th, d.priorTaxWithheld5th);
+
     res.status(201).json({
       success: true,
       message: `Colaborador ${employee.fullName} registrado correctamente.`,
-      data: employee,
+      data: { ...employee, ...savedPrior },
     });
   } catch (error: any) {
     console.error('Error al registrar colaborador:', error);
@@ -358,6 +369,8 @@ const updateEmployeeSchema = z.object({
   ctsBankName: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   ctsAccountNumber: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   ctsCci: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
+  priorIncome5th: z.coerce.number().min(0).optional(),
+  priorTaxWithheld5th: z.coerce.number().min(0).optional(),
 });
 
 // PUT /api/v1/tenant/employees/:id (Editar colaborador)
@@ -494,10 +507,21 @@ employeesRouter.put('/employees/:id', requireModuleAccess('directory', 'TOTAL'),
       },
     });
 
+    if (d.priorIncome5th !== undefined || d.priorTaxWithheld5th !== undefined) {
+      const existingPrior = (await getEmployeesPrior5thMap([updated.id])).get(updated.id);
+      await saveEmployeePrior5th(
+        tenantId,
+        updated.id,
+        d.priorIncome5th ?? existingPrior?.priorIncome5th ?? 0,
+        d.priorTaxWithheld5th ?? existingPrior?.priorTaxWithheld5th ?? 0
+      );
+    }
+    const priorMap = await getEmployeesPrior5thMap([updated.id]);
+
     res.json({
       success: true,
       message: `Colaborador ${updated.fullName} actualizado correctamente.`,
-      data: await mapEmployeeWithBiometric(updated),
+      data: await mapEmployeeWithBiometric(updated, priorMap),
     });
   } catch (error: any) {
     console.error('Error al actualizar colaborador:', error);

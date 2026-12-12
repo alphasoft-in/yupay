@@ -58,6 +58,8 @@ export interface Employee {
   ctsBankName?: string;
   ctsAccountNumber?: string;
   ctsCci?: string;
+  priorIncome5th?: number;
+  priorTaxWithheld5th?: number;
   photoUrl?: string;
   biometricEnrolled?: boolean;
   biometricEnrolledAt?: string;

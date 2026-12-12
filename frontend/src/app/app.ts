@@ -4834,6 +4834,8 @@ export class App implements OnInit {
     ctsBankName: 'BCP',
     ctsAccountNumber: '',
     ctsCci: '',
+    priorIncome5th: 0,
+    priorTaxWithheld5th: 0,
     phone: '',
     email: '',
     shiftId: '',
@@ -13946,6 +13948,8 @@ export class App implements OnInit {
       ctsBankName: 'BCP',
       ctsAccountNumber: '',
       ctsCci: '',
+      priorIncome5th: 0,
+      priorTaxWithheld5th: 0,
       phone: '',
       email: '',
       shiftId: this.officialShifts().length > 0 ? this.officialShifts()[0].id : '',
@@ -14029,6 +14033,8 @@ export class App implements OnInit {
       ctsBankName: emp.ctsBankName || emp.bankName || 'BCP',
       ctsAccountNumber: emp.ctsAccountNumber || '',
       ctsCci: emp.ctsCci || '',
+      priorIncome5th: Number(emp.priorIncome5th) || 0,
+      priorTaxWithheld5th: Number(emp.priorTaxWithheld5th) || 0,
       phone: emp.phone || '',
       email: emp.email || '',
       shiftId: currentRoster?.shift?.id || (this.officialShifts().length > 0 ? this.officialShifts()[0].id : ''),
@@ -15063,6 +15069,8 @@ export class App implements OnInit {
       ctsBankName: this.newEmployee.ctsBankName || 'BCP',
       ctsAccountNumber: (this.newEmployee.ctsAccountNumber || '').trim(),
       ctsCci: (this.newEmployee.ctsCci || '').trim(),
+      priorIncome5th: Math.max(0, Number(this.newEmployee.priorIncome5th) || 0),
+      priorTaxWithheld5th: Math.max(0, Number(this.newEmployee.priorTaxWithheld5th) || 0),
     };
 
     const editId = this.editingEmployeeId();

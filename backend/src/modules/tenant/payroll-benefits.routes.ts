@@ -9,6 +9,7 @@ import {
   requireModuleAccess,
   getEffectiveTenantSettings,
   getPensionRatesDecimalMap,
+  getEmployeesPrior5thMap,
   TenantOperationalSettings,
 } from '../../lib/system-config.js';
 import { getTenantId } from './tenant-context.js';
@@ -116,16 +117,18 @@ export function computeTax5thCategoryMonthly(params: {
   uit: number;
   isQuincenal: boolean;
   priorMonthsData: Map<number, { computable: number; taxWithheld: number }>;
+  priorExternalIncome?: number;
+  priorExternalTax?: number;
 }): number {
-  const { emp, year, month, monthlyHabitual, uit, isQuincenal, priorMonthsData } = params;
+  const { emp, year, month, monthlyHabitual, uit, isQuincenal, priorMonthsData, priorExternalIncome = 0, priorExternalTax = 0 } = params;
   const empRegime = String(emp.regime || 'DL_728').toUpperCase();
   const isMicro = empRegime === 'REMYPE_MICRO';
   const isSmall = empRegime === 'REMYPE_PEQUENA' || empRegime === 'REMYPE';
   const isAgrarian = empRegime === 'AGRARIO_LEY_31110' || empRegime.includes('AGRAR');
   const hire = emp.hireDate ? new Date(emp.hireDate) : new Date(Date.UTC(year, 0, 1));
 
-  let accumulatedIncome = 0;
-  let accumulatedTax = 0;
+  let accumulatedIncome = Math.max(0, Number(priorExternalIncome) || 0);
+  let accumulatedTax = Math.max(0, Number(priorExternalTax) || 0);
   for (let m = 1; m < month; m++) {
     const rec = priorMonthsData.get(m);
     if (rec) {
@@ -272,7 +275,7 @@ payrollBenefitsRouter.post('/payroll/calculate', requireModuleAccess('payroll', 
     const periodStartIso = periodStart.toISOString().slice(0, 10);
     const periodEndIso = periodEnd.toISOString().slice(0, 10);
 
-    const [allAttendance, allVacRecords] = await Promise.all([
+    const [allAttendance, allVacRecords, priorExternal5thMap] = await Promise.all([
       prisma.attendanceRecord.findMany({
         where: {
           tenantId,
@@ -280,6 +283,7 @@ payrollBenefitsRouter.post('/payroll/calculate', requireModuleAccess('payroll', 
         },
       }),
       BenefitsService.getVacationRecords(tenantId).catch(() => []),
+      getEmployeesPrior5thMap(employees.map((e) => e.id)),
     ]);
 
     // Consultar adelantos pendientes o previamente amortizados en ESTE periodo (sin borrar datos antes de concluir cálculo)
@@ -495,6 +499,7 @@ payrollBenefitsRouter.post('/payroll/calculate', requireModuleAccess('payroll', 
         + (emp.hasFamilyAllowance ? ASIGNACION_FAMILIAR_VALOR : 0)
         + (Number((emp as any).fixedBonus) || 0)
         + (Number((emp as any).fixedCommission) || 0);
+      const ext5th = priorExternal5thMap.get(emp.id);
       const tax5th = computeTax5thCategoryMonthly({
         emp,
         year,
@@ -503,6 +508,8 @@ payrollBenefitsRouter.post('/payroll/calculate', requireModuleAccess('payroll', 
         uit: UIT_2026,
         isQuincenal,
         priorMonthsData: priorByEmployee.get(emp.id) || new Map(),
+        priorExternalIncome: ext5th?.priorIncome5th || 0,
+        priorExternalTax: ext5th?.priorTaxWithheld5th || 0,
       });
 
       // Cruce con Adelantos de Sueldo y Vales pendientes de amortizar

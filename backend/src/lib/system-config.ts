@@ -640,6 +640,71 @@ export async function getEffectiveTenantSettings(tenantId: string): Promise<Tena
   return settings;
 }
 
+export interface EmployeePrior5thData {
+  priorIncome5th: number;
+  priorTaxWithheld5th: number;
+}
+
+export async function getEmployeesPrior5thMap(employeeIds: string[]): Promise<Map<string, EmployeePrior5thData>> {
+  const result = new Map<string, EmployeePrior5thData>();
+  if (!employeeIds || employeeIds.length === 0) return result;
+  try {
+    const keys = employeeIds.map((id) => `EMP_PRIOR_5TA_${id}`);
+    const rows = await prisma.legalParameter.findMany({
+      where: { category: 'SYSTEM_SETTINGS', parameterKey: { in: keys } },
+    });
+    for (const r of rows) {
+      if (!r.stringValue) continue;
+      try {
+        const parsed = JSON.parse(r.stringValue);
+        const empId = r.parameterKey.replace('EMP_PRIOR_5TA_', '');
+        result.set(empId, {
+          priorIncome5th: Math.max(0, Number(parsed?.priorIncome5th) || 0),
+          priorTaxWithheld5th: Math.max(0, Number(parsed?.priorTaxWithheld5th) || 0),
+        });
+      } catch { }
+    }
+  } catch { }
+  return result;
+}
+
+export async function saveEmployeePrior5th(
+  tenantId: string,
+  employeeId: string,
+  priorIncome5th: number,
+  priorTaxWithheld5th: number
+): Promise<EmployeePrior5thData> {
+  const cleanData: EmployeePrior5thData = {
+    priorIncome5th: Math.max(0, Math.round((Number(priorIncome5th) || 0) * 100) / 100),
+    priorTaxWithheld5th: Math.max(0, Math.round((Number(priorTaxWithheld5th) || 0) * 100) / 100),
+  };
+  const key = `EMP_PRIOR_5TA_${employeeId}`;
+  const serialized = JSON.stringify(cleanData);
+  const existing = await prisma.legalParameter.findFirst({
+    where: { parameterKey: key, category: 'SYSTEM_SETTINGS' },
+  });
+  if (existing) {
+    await prisma.legalParameter.update({
+      where: { id: existing.id },
+      data: { stringValue: serialized, referenceLaw: tenantId },
+    });
+  } else if (cleanData.priorIncome5th > 0 || cleanData.priorTaxWithheld5th > 0) {
+    await prisma.legalParameter.create({
+      data: {
+        parameterKey: key,
+        category: 'SYSTEM_SETTINGS',
+        name: `Rentas Previas 5ta (${employeeId})`,
+        numericValue: cleanData.priorIncome5th,
+        stringValue: serialized,
+        effectiveStartDate: new Date('2026-01-01'),
+        referenceLaw: tenantId,
+        description: 'Certificado de Rentas y Retenciones previas de otros empleadores (5ta Categoría)',
+      },
+    });
+  }
+  return cleanData;
+}
+
 export async function saveTenantOperationalSettings(
   tenantId: string,
   partial: Partial<TenantOperationalSettings>
