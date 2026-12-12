@@ -6627,10 +6627,11 @@ export class App implements OnInit {
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 10, right: 10 } },
             plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
             scales: {
               x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
-              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b', callback: (v) => `S/ ${v}` } },
+              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b', callback: (v) => `S/ ${v}` } },
             },
           },
         })
@@ -6688,10 +6689,11 @@ export class App implements OnInit {
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 8 } },
             plugins: { legend: { display: false }, tooltip: tooltipCfg },
             scales: {
               x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#64748b' } },
-              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              y: { beginAtZero: true, grace: '15%', grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
             },
           },
         })
@@ -6730,7 +6732,7 @@ export class App implements OnInit {
             maintainAspectRatio: false,
             plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true, font: { family: fontFamily, size: 11 } } }, tooltip: tooltipCfg },
             scales: {
-              x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
+              x: { beginAtZero: true, grace: '10%', grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { family: fontFamily, size: 11 }, color: '#64748b' } },
               y: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 }, color: '#334155' } },
             },
           },
@@ -7868,6 +7870,9 @@ export class App implements OnInit {
         if (res.success && res.data) {
           this.tenants.set(res.data);
           this.isBackendLive.set(true);
+          if (this.viewMode() === 'SUPER_ADMIN' && this.superAdminTab() === 'charts') {
+            setTimeout(() => this.renderSuperAdminCharts(), 50);
+          }
         }
         checkComplete();
       },
@@ -7900,6 +7905,9 @@ export class App implements OnInit {
         if (res.success && res.data) {
           this.tenants.set(res.data);
           this.isBackendLive.set(true);
+          if (this.viewMode() === 'SUPER_ADMIN' && this.superAdminTab() === 'charts') {
+            setTimeout(() => this.renderSuperAdminCharts(), 50);
+          }
         }
       },
       error: (err) => {
