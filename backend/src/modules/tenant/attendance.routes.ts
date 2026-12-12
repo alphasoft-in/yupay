@@ -15,6 +15,7 @@ import {
   getLimaDateInfo,
   parseHHMMToMinutes,
   syncAttendanceRecordsForScheduleChange,
+  syncAttendanceRecordsForShiftUpdate,
   saveShiftSplitMeta,
   assignEmployeeShiftInDb,
   VALID_REST_DAYS,
@@ -339,7 +340,15 @@ attendanceRouter.post('/attendance/shifts/save', requireModuleAccess('attendance
           updated.id,
           isSplitShift ? { isSplitShift: true, startTime2, endTime2 } : null
         );
-        const all = await ensureAndGetShifts(tenantId);
+        const [all, tenantSettings] = await Promise.all([
+          ensureAndGetShifts(tenantId),
+          getEffectiveTenantSettings(tenantId),
+        ]);
+        const lunchRules = resolveLunchRules(tenantSettings);
+        await syncAttendanceRecordsForShiftUpdate(tenantId, updated.id, all, {
+          graceMinutes: tenantSettings.graceMinutes,
+          ...lunchRules,
+        }).catch(() => {});
         res.json({
           success: true,
           message: 'Configuración del turno actualizada correctamente en base de datos.',
@@ -375,7 +384,15 @@ attendanceRouter.post('/attendance/shifts/save', requireModuleAccess('attendance
       created.id,
       isSplitShift ? { isSplitShift: true, startTime2, endTime2 } : null
     );
-    const all = await ensureAndGetShifts(tenantId);
+    const [all, tenantSettings] = await Promise.all([
+      ensureAndGetShifts(tenantId),
+      getEffectiveTenantSettings(tenantId),
+    ]);
+    const lunchRules = resolveLunchRules(tenantSettings);
+    await syncAttendanceRecordsForShiftUpdate(tenantId, created.id, all, {
+      graceMinutes: tenantSettings.graceMinutes,
+      ...lunchRules,
+    }).catch(() => {});
     res.json({
       success: true,
       message: 'Turno registrado exitosamente en base de datos.',
@@ -476,6 +493,21 @@ attendanceRouter.post('/attendance/shifts/assign', requireModuleAccess('attendan
     }
 
     const assigned = await assignEmployeeShiftInDb(tenantId, employeeId, shiftId, restDay);
+    const [allShifts, tenantSettings] = await Promise.all([
+      ensureAndGetShifts(tenantId),
+      getEffectiveTenantSettings(tenantId),
+    ]);
+    const todayLima = getLimaDateInfo(new Date());
+    const todaySched = await getEmployeeScheduleForDate(tenantId, employeeId, todayLima.utcDate, allShifts, {
+      isCalendarUtcDate: true,
+    });
+    const lunchRules = resolveLunchRules(tenantSettings);
+    await syncAttendanceRecordsForScheduleChange(
+      tenantId,
+      [{ employeeId, dateStr: todayLima.dateStr, shiftId: assigned.shiftId, isRestDay: todaySched.isRestDay }],
+      allShifts,
+      { graceMinutes: tenantSettings.graceMinutes, ...lunchRules }
+    ).catch(() => {});
 
     res.json({
       success: true,

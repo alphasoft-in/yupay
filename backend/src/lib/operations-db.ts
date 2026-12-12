@@ -639,6 +639,44 @@ export async function syncAttendanceRecordsForScheduleChange(
   return updatedCount;
 }
 
+export async function syncAttendanceRecordsForShiftUpdate(
+  tenantId: string,
+  shiftId: string,
+  shifts: TenantWorkShift[],
+  settings: { graceMinutes?: number | null; lunchAllowedMin: number; lunchGraceMin: number; lunchExcessAsLate: boolean }
+): Promise<number> {
+  const shift = shifts.find((s) => s.id === shiftId);
+  if (!shift) return 0;
+
+  const limaTodayStr = getLimaDateInfo(new Date()).dateStr;
+  const monthStartUtc = new Date(`${limaTodayStr.slice(0, 7)}-01T00:00:00.000Z`);
+
+  const records = await prisma.attendanceRecord.findMany({
+    where: {
+      tenantId,
+      shiftId,
+      date: { gte: monthStartUtc },
+      OR: [{ checkIn: { not: null } }, { checkOut: { not: null } }],
+    },
+  });
+  if (!records.length) return 0;
+
+  let updatedCount = 0;
+  for (const rec of records) {
+    const sched = await getEmployeeScheduleForDate(tenantId, rec.employeeId, rec.date, shifts, {
+      isCalendarUtcDate: true,
+    });
+    const metrics = computeWorkedAttendanceMetrics(rec, shift, sched.isRestDay, settings);
+    await prisma.attendanceRecord.update({
+      where: { id: rec.id },
+      data: metrics,
+    });
+    updatedCount++;
+  }
+
+  return updatedCount;
+}
+
 // ==================== ALMACÉN & KARDEX (PostgreSQL) ====================
 
 export function computeStockStatus(currentStock: number, minimumStock: number): 'OPTIMO' | 'POR_AGOTAR' | 'CRITICO' {
