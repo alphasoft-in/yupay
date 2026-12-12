@@ -14724,7 +14724,6 @@ export class App implements OnInit {
         html: `<div class="text-center space-y-1.5 py-1">
           <p class="font-bold text-slate-800 text-sm sm:text-base tracking-tight">PEREZ MEDINA, JEAN FRANCO</p>
           <p class="text-xs text-slate-500 font-medium">Documento: 03133706</p>
-          <p class="text-xs text-emerald-600 font-medium">Información oficial validada con éxito.</p>
         </div>`,
         confirmButtonText: 'Aceptar',
         confirmButtonColor: '#16a34a'
@@ -14844,7 +14843,6 @@ export class App implements OnInit {
             html: `<div class="text-center space-y-1.5 py-1">
               <p class="font-bold text-slate-800 text-sm sm:text-base tracking-tight">${res.data.nombreCompleto}</p>
               <p class="text-xs text-slate-500 font-medium">Documento: ${res.data.dni}</p>
-              <p class="text-xs text-emerald-600 font-medium">Información oficial validada con éxito.</p>
             </div>`,
             confirmButtonText: 'Aceptar',
             confirmButtonColor: '#16a34a'
