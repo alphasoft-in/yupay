@@ -86,7 +86,7 @@
                 @if (host().newEmployee.documentType === '01') {
                 <button type="button" (click)="host().searchDni(host().newEmployee.documentNumber, true)"
                   [disabled]="host().isDniSearching()"
-                  class="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  class="min-w-[118px] justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                   title="Consultar número de DNI en RENIEC / Base de Datos">
                   @if (host().isDniSearching()) {
                   <svg class="w-3.5 h-3.5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
