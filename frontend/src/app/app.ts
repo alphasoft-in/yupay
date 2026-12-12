@@ -7222,14 +7222,24 @@ export class App implements OnInit {
     const emitterName = cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.';
     const emitterRuc = cfg.emitterRuc || '20612026387';
     const emitterAddress = cfg.emitterAddress || 'Lima, Perú';
+    const emitterPhone = cfg.supportPhone || '+51 959 464 155';
+    const emitterEmail = cfg.supportEmail || 'facturacion@alphasoftinnovation.com';
+    const bankName = cfg.bankName || 'BCP (Banco de Crédito del Perú)';
+    const bankAccountNumber = cfg.bankAccountNumber || '191-00000000-0-00';
+    const bankCci = cfg.bankCci || '002-191-000000000000-00';
     const docTypeCode = inv.documentType === 'BOLETA' ? '03' : '01';
     const docTitle = inv.documentType === 'BOLETA' ? 'BOLETA DE VENTA ELECTRÓNICA' : 'FACTURA ELECTRÓNICA';
     const rawRuc = String(inv.tenantRuc || '').trim();
     const clientDocType = rawRuc.length === 11 ? '6' : '1';
-    const clientDocLabel = rawRuc.length === 11 ? 'RUC' : 'DNI';
+    const clientDocLabel = rawRuc.length === 11 ? 'R.U.C.' : 'D.N.I.';
     const tenantObj = this.tenants().find((t) => t.id === inv.tenantId);
-    const clientAddress = inv.tenantAddress || tenantObj?.address || '';
-    const issuedDate = inv.issuedAt ? new Date(inv.issuedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const clientAddress = inv.tenantAddress || tenantObj?.address || '-';
+    const issuedObj = inv.issuedAt ? new Date(inv.issuedAt) : new Date();
+    const issuedDate = issuedObj.toISOString().slice(0, 10);
+    const issuedDateTime = issuedObj.toLocaleString('es-PE', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+    });
     const [numSeries, numCorrelative] = String(inv.number || '').split('-');
     const series = inv.series || numSeries || (docTypeCode === '03' ? 'B001' : 'F001');
     const correlative = inv.correlative || numCorrelative || '00000001';
@@ -7239,8 +7249,8 @@ export class App implements OnInit {
     const subtotal = subtotalNum.toFixed(2);
     const igv = igvNum.toFixed(2);
     const total = totalNum.toFixed(2);
-    const amountInWords = `SON: ${this.numberToWords(totalNum)}`;
-    const paymentMethod = inv.paymentMethod || 'Contado';
+    const amountInWords = `SON ${this.numberToWords(totalNum)}`;
+    const paymentMethod = inv.paymentMethod || 'Al contado';
 
     this.saasInvoicePreviewFormat.set(format);
     this.saasInvoicePreviewData.set({
@@ -7248,10 +7258,16 @@ export class App implements OnInit {
       emitterName,
       emitterRuc,
       emitterAddress,
+      emitterPhone,
+      emitterEmail,
+      bankName,
+      bankAccountNumber,
+      bankCci,
       docTitle,
       clientDocLabel,
       clientAddress,
       issuedDate,
+      issuedDateTime,
       subtotal,
       igv,
       total,
@@ -7298,17 +7314,17 @@ export class App implements OnInit {
           <div class="b">${inv.docTitle}</div>
           <div class="b" style="font-size:13px;">${inv.number}</div>
           <div>Fecha Emisión: ${inv.issuedDate}</div>
-          <div>Forma de Pago: ${inv.paymentMethod || 'Contado'}</div>
+          <div>Forma de Pago: ${inv.paymentMethod || 'Al contado'}</div>
         </div>
         <div class="sep"></div>
         <div><span class="b">Cliente:</span> ${inv.tenantBusinessName || ''}</div>
-        <div><span class="b">${inv.clientDocLabel || 'RUC'}:</span> ${inv.tenantRuc || ''}</div>
-        ${inv.clientAddress ? `<div><span class="b">Dirección:</span> ${inv.clientAddress}</div>` : ''}
-        <div><span class="b">Moneda:</span> ${inv.currency || 'PEN'} (Soles)</div>
+        <div><span class="b">${inv.clientDocLabel || 'R.U.C.'}:</span> ${inv.tenantRuc || ''}</div>
+        ${inv.clientAddress && inv.clientAddress !== '-' ? `<div><span class="b">Dirección:</span> ${inv.clientAddress}</div>` : ''}
+        <div><span class="b">Moneda:</span> Soles (${inv.currency || 'PEN'})</div>
         <div class="sep"></div>
         <table>
           <thead><tr><td class="b">Cant. / Descripción</td><td class="r b">Importe</td></tr></thead>
-          <tbody><tr><td>1 ZZ · ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${inv.total}</td></tr></tbody>
+          <tbody><tr><td>1 SERVICIO · ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${inv.total}</td></tr></tbody>
         </table>
         <div class="sep"></div>
         <table>
@@ -7327,54 +7343,122 @@ export class App implements OnInit {
       : `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - PDF A4</title>
         <style>
           @page { size: A4; margin: 14mm; }
-          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; }
-          .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; }
-          .box { border: 1.5px solid #1e293b; border-radius: 10px; padding: 12px 18px; text-align: center; min-width: 230px; }
-          .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: #f8fafc; line-height: 1.5; }
-          table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
-          table.items th { background: #0f172a; color: #fff; text-align: left; padding: 8px 10px; font-size: 11px; }
-          table.items td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; }
-          .words { margin-top: 12px; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11px; font-weight: 700; }
-          .totals { margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-          .totals table { width: 260px; border-collapse: collapse; }
-          .totals td { padding: 5px 8px; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 12px; font-size: 11px; line-height: 1.4; }
+          .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+          .box { border: 1.5px solid #111827; padding: 14px 20px; text-align: center; min-width: 225px; }
+          table.grid { width: 100%; border-collapse: collapse; margin-top: 12px; }
+          table.grid th, table.grid td { border: 1px solid #374151; padding: 5px 7px; font-size: 10.5px; }
+          table.grid th { background: #ffffff; font-weight: 700; text-align: center; text-transform: uppercase; }
+          .summary { margin-top: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+          .summary-right table { width: 230px; border-collapse: collapse; font-size: 11px; }
+          .summary-right td { padding: 2px 4px; }
+          .footer { margin-top: 36px; text-align: center; font-size: 10px; color: #4b5563; font-style: italic; }
         </style></head><body>
         <div class="head">
           <div>
-            <div style="font-size:16px;font-weight:700;">${inv.emitterName}</div>
-            <div style="color:#475569;margin-top:4px;">${inv.emitterAddress}</div>
-            <div style="color:#475569;margin-top:2px;">Plataforma SaaS YupayCloud</div>
+            <div style="font-size:15px;font-weight:700;letter-spacing:0.2px;">${inv.emitterName}</div>
+            <div style="margin-top:4px;color:#374151;">${inv.emitterAddress}</div>
+            <div style="color:#374151;">Telf: ${inv.emitterPhone} - Email: ${inv.emitterEmail}</div>
           </div>
           <div class="box">
-            <div style="font-weight:700;">RUC ${inv.emitterRuc}</div>
-            <div style="font-size:13px;font-weight:700;margin:4px 0;color:#2563eb;">${inv.docTitle}</div>
-            <div style="font-size:15px;font-weight:700;">${inv.number}</div>
+            <div style="font-size:12px;font-weight:700;">R.U.C. ${inv.emitterRuc}</div>
+            <div style="font-size:13px;font-weight:700;margin:6px 0;">${inv.docTitle}</div>
+            <div style="font-size:13px;">${inv.number}</div>
           </div>
         </div>
-        <div class="card">
-          <div><strong>Señor(es):</strong> ${inv.tenantBusinessName || ''}</div>
-          <div><strong>${inv.clientDocLabel || 'RUC'}:</strong> ${inv.tenantRuc || ''}${inv.clientAddress ? ` &nbsp;|&nbsp; <strong>Dirección:</strong> ${inv.clientAddress}` : ''}</div>
-          <div><strong>Fecha de Emisión:</strong> ${inv.issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'} (Soles) &nbsp;|&nbsp; <strong>Forma de Pago:</strong> ${inv.paymentMethod || 'Contado'}</div>
+        <div style="margin-top:14px;font-size:11px;line-height:1.55;">
+          <div><strong>Razón Social:</strong> ${inv.tenantBusinessName || ''}</div>
+          <div><strong>${inv.clientDocLabel || 'R.U.C.'}:</strong> ${inv.tenantRuc || ''}</div>
+          <div><strong>Dirección:</strong> ${inv.clientAddress || '-'}</div>
         </div>
-        <table class="items">
-          <thead><tr><th>Cant.</th><th>Und.</th><th>Descripción</th><th style="text-align:right;">V. Unit</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Importe</th></tr></thead>
-          <tbody><tr><td>1.00</td><td>ZZ</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${inv.subtotal}</td><td style="text-align:right;">S/ ${inv.total}</td><td style="text-align:right;">S/ ${inv.total}</td></tr></tbody>
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Fecha de Emisión</th>
+              <th>Forma de Pago</th>
+              <th>Tipo Moneda</th>
+              <th>Número de Guía</th>
+              <th>Orden de Compra</th>
+              <th>Número de Placa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;">${inv.issuedDateTime || inv.issuedDate}</td>
+              <td style="text-align:center;">${inv.paymentMethod || 'Al contado'}</td>
+              <td style="text-align:center;">Soles</td>
+              <td></td><td></td><td></td>
+            </tr>
+          </tbody>
         </table>
-        <div class="words">${inv.amountInWords || ''}</div>
-        <div class="totals">
-          <div style="display:flex;align-items:center;gap:12px;">
-            ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;border:1px solid #e2e8f0;border-radius:6px;padding:4px;" />` : ''}
-            <div style="font-size:11px;color:#475569;max-width:320px;">
-              <div><strong>Estado SUNAT:</strong> ${inv.sunatStatus || 'EMITIDO'}</div>
-              <div style="margin-top:4px;">Representación impresa de la ${inv.docTitle} emitida bajo normativa SUNAT UBL 2.1. Consulte su comprobante en www.sunat.gob.pe.</div>
+        <table class="grid">
+          <thead>
+            <tr>
+              <th style="width:48px;">Cant.</th>
+              <th>Descripción</th>
+              <th style="width:82px;">Precio</th>
+              <th style="width:82px;">Unid/Med</th>
+              <th style="width:74px;">Afect.IGV</th>
+              <th style="width:82px;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;">1</td>
+              <td>${inv.description || 'Suscripción Mensual Plataforma YupayCloud SaaS'}</td>
+              <td style="text-align:right;">S/ ${inv.subtotal}</td>
+              <td style="text-align:center;">SERVICIO</td>
+              <td style="text-align:center;">Gravado</td>
+              <td style="text-align:right;">S/ ${inv.subtotal}</td>
+            </tr>
+            <tr>
+              <td colspan="6" style="font-weight:700;">${inv.amountInWords || ''}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="summary">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:88px;height:88px;" />` : ''}
+            <div style="font-size:10.5px;color:#111827;line-height:1.5;">
+              <div><strong>Consulte su documento electrónico en:</strong></div>
+              <div>https://www.sunat.gob.pe</div>
+              <div><strong>ESTADO:</strong> ${inv.sunatStatus || 'EMITIDO'}</div>
+              <div>Representación Impresa de ${inv.docTitle}</div>
             </div>
           </div>
-          <table>
-            <tr><td>Op. Gravada</td><td style="text-align:right;">S/ ${inv.subtotal}</td></tr>
-            <tr><td>IGV (18%)</td><td style="text-align:right;">S/ ${inv.igv}</td></tr>
-            <tr style="border-top:2px solid #0f172a;font-weight:700;font-size:14px;"><td>Importe Total</td><td style="text-align:right;">S/ ${inv.total}</td></tr>
-          </table>
+          <div class="summary-right">
+            <div style="font-weight:700;margin-bottom:3px;">RESUMEN:</div>
+            <table>
+              <tr><td>Gravada:</td><td style="text-align:right;">S/ ${inv.subtotal}</td></tr>
+              <tr><td>IGV (18.00%):</td><td style="text-align:right;">S/ ${inv.igv}</td></tr>
+              <tr><td>Descuento Total:</td><td style="text-align:right;">S/ 0.00</td></tr>
+              <tr style="font-weight:700;"><td>Total:</td><td style="text-align:right;">S/ ${inv.total}</td></tr>
+            </table>
+          </div>
         </div>
+        <table class="grid" style="margin-top:14px;">
+          <thead>
+            <tr>
+              <th>Banco</th>
+              <th>Titular</th>
+              <th>Tipo Cta</th>
+              <th>Moneda</th>
+              <th>Cta Cte</th>
+              <th>CCI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${inv.bankName}</td>
+              <td>${inv.emitterName}</td>
+              <td style="text-align:center;">Cuenta Corriente</td>
+              <td style="text-align:center;">Soles</td>
+              <td style="text-align:center;">${inv.bankAccountNumber}</td>
+              <td style="text-align:center;">${inv.bankCci || '-'}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="footer">Emitido por: YupayCloud · ${inv.emitterName}</div>
         </body></html>`;
 
     const iframe = document.createElement('iframe');

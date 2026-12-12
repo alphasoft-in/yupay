@@ -1524,72 +1524,118 @@
               </div>
             </div>
             } @else {
-            <div class="w-full max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5 text-slate-800">
-              <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div class="w-full max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-3.5 text-slate-800 text-[11px]">
+              <div class="flex items-start justify-between gap-4">
                 <div>
-                  <div class="text-base font-semibold text-slate-900">{{ invPrev.emitterName }}</div>
-                  <div class="text-xs text-slate-500 mt-1">{{ invPrev.emitterAddress }}</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Plataforma SaaS YupayCloud</div>
+                  <div class="text-sm font-bold text-slate-900">{{ invPrev.emitterName }}</div>
+                  <div class="text-[11px] text-slate-600 mt-1">{{ invPrev.emitterAddress }}</div>
+                  <div class="text-[11px] text-slate-600">Telf: {{ invPrev.emitterPhone }} - Email: {{ invPrev.emitterEmail }}</div>
                 </div>
-                <div class="border border-slate-800 rounded-xl px-4 py-3 text-center min-w-[200px]">
-                  <div class="text-xs font-medium">RUC {{ invPrev.emitterRuc }}</div>
-                  <div class="text-xs font-semibold text-blue-600 my-1">{{ invPrev.docTitle }}</div>
-                  <div class="text-sm font-semibold text-slate-900">{{ invPrev.number }}</div>
-                </div>
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
-                <div><span class="text-slate-500">Señor(es):</span> <span class="font-medium">{{ invPrev.tenantBusinessName }}</span></div>
-                <div class="flex flex-wrap gap-x-5 gap-y-1 text-slate-600">
-                  <span>{{ invPrev.clientDocLabel }}: {{ invPrev.tenantRuc }}</span>
-                  @if (invPrev.clientAddress) {
-                  <span>Dirección: {{ invPrev.clientAddress }}</span>
-                  }
-                  <span>Fecha: {{ invPrev.issuedDate }}</span>
-                  <span>Moneda: {{ invPrev.currency || 'PEN' }} (Soles)</span>
-                  <span>Forma de Pago: {{ invPrev.paymentMethod }}</span>
+                <div class="border border-slate-800 px-5 py-3 text-center min-w-[210px]">
+                  <div class="text-xs font-bold">R.U.C. {{ invPrev.emitterRuc }}</div>
+                  <div class="text-xs font-bold my-1">{{ invPrev.docTitle }}</div>
+                  <div class="text-xs">{{ invPrev.number }}</div>
                 </div>
               </div>
-              <table class="w-full text-xs border-collapse">
+
+              <div class="text-[11px] leading-relaxed pt-1">
+                <div><span class="font-bold">Razón Social:</span> {{ invPrev.tenantBusinessName }}</div>
+                <div><span class="font-bold">{{ invPrev.clientDocLabel }}:</span> {{ invPrev.tenantRuc }}</div>
+                <div><span class="font-bold">Dirección:</span> {{ invPrev.clientAddress }}</div>
+              </div>
+
+              <table class="w-full border-collapse text-[10.5px]">
                 <thead>
-                  <tr class="bg-slate-900 text-white">
-                    <th class="px-3 py-2 text-left rounded-l-lg">Cant.</th>
-                    <th class="px-3 py-2 text-left">Und.</th>
-                    <th class="px-3 py-2 text-left">Descripción</th>
-                    <th class="px-3 py-2 text-right">V. Unit</th>
-                    <th class="px-3 py-2 text-right">P. Unit</th>
-                    <th class="px-3 py-2 text-right rounded-r-lg">Importe</th>
+                  <tr>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Fecha de Emisión</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Forma de Pago</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Tipo Moneda</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Número de Guía</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Orden de Compra</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Número de Placa</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="border-b border-slate-100">
-                    <td class="px-3 py-2.5">1.00</td>
-                    <td class="px-3 py-2.5">ZZ</td>
-                    <td class="px-3 py-2.5">{{ invPrev.description }}</td>
-                    <td class="px-3 py-2.5 text-right">S/ {{ invPrev.subtotal }}</td>
-                    <td class="px-3 py-2.5 text-right">S/ {{ invPrev.total }}</td>
-                    <td class="px-3 py-2.5 text-right font-medium">S/ {{ invPrev.total }}</td>
+                  <tr>
+                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.issuedDateTime }}</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.paymentMethod }}</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">Soles</td>
+                    <td class="border border-slate-600 px-2 py-1"></td>
+                    <td class="border border-slate-600 px-2 py-1"></td>
+                    <td class="border border-slate-600 px-2 py-1"></td>
                   </tr>
                 </tbody>
               </table>
-              <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] font-medium text-slate-700">
-                {{ invPrev.amountInWords }}
-              </div>
-              <div class="flex items-end justify-between gap-4 pt-2">
-                <div class="flex items-center gap-3">
+
+              <table class="w-full border-collapse text-[10.5px]">
+                <thead>
+                  <tr>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-12">Cant.</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Descripción</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Precio</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Unid/Med</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-18">Afect.IGV</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Importe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-600 px-2 py-1.5 text-center">1</td>
+                    <td class="border border-slate-600 px-2 py-1.5">{{ invPrev.description }}</td>
+                    <td class="border border-slate-600 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                    <td class="border border-slate-600 px-2 py-1.5 text-center">SERVICIO</td>
+                    <td class="border border-slate-600 px-2 py-1.5 text-center">Gravado</td>
+                    <td class="border border-slate-600 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="6" class="border border-slate-600 px-2 py-1 font-bold">{{ invPrev.amountInWords }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="flex items-start justify-between gap-4 pt-1">
+                <div class="flex items-start gap-3">
                   @if (saasInvoicePreviewQr()) {
-                  <img [src]="saasInvoicePreviewQr()" class="w-24 h-24 border border-slate-200 rounded-lg p-1" alt="QR SUNAT" />
+                  <img [src]="saasInvoicePreviewQr()" class="w-22 h-22 shrink-0" alt="QR SUNAT" />
                   }
-                  <div class="text-[11px] text-slate-500 max-w-xs space-y-1">
-                    <div>Estado SUNAT: <span class="font-medium text-slate-700">{{ invPrev.sunatStatus }}</span></div>
-                    <div>Representación impresa de la {{ invPrev.docTitle }} SUNAT UBL 2.1. Consulte su comprobante en www.sunat.gob.pe.</div>
+                  <div class="text-[10.5px] text-slate-700 leading-snug space-y-0.5">
+                    <div class="font-bold">Consulte su documento electrónico en:</div>
+                    <div>https://www.sunat.gob.pe</div>
+                    <div><span class="font-bold">ESTADO:</span> {{ invPrev.sunatStatus }}</div>
+                    <div>Representación Impresa de {{ invPrev.docTitle }}</div>
                   </div>
                 </div>
-                <div class="w-56 space-y-1.5 text-xs">
-                  <div class="flex justify-between text-slate-600"><span>Op. Gravada</span><span>S/ {{ invPrev.subtotal }}</span></div>
-                  <div class="flex justify-between text-slate-600"><span>IGV (18%)</span><span>S/ {{ invPrev.igv }}</span></div>
-                  <div class="flex justify-between font-semibold text-sm text-slate-900 border-t border-slate-300 pt-1.5"><span>Total</span><span>S/ {{ invPrev.total }}</span></div>
+                <div class="w-52 text-[11px] space-y-0.5">
+                  <div class="font-bold">RESUMEN:</div>
+                  <div class="flex justify-between"><span>Gravada:</span><span>S/ {{ invPrev.subtotal }}</span></div>
+                  <div class="flex justify-between"><span>IGV (18.00%):</span><span>S/ {{ invPrev.igv }}</span></div>
+                  <div class="flex justify-between"><span>Descuento Total:</span><span>S/ 0.00</span></div>
+                  <div class="flex justify-between font-bold pt-0.5"><span>Total:</span><span>S/ {{ invPrev.total }}</span></div>
                 </div>
               </div>
+
+              <table class="w-full border-collapse text-[10.5px]">
+                <thead>
+                  <tr>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Banco</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Titular</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Tipo Cta</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Moneda</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Cta Cte</th>
+                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">CCI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-600 px-2 py-1">{{ invPrev.bankName }}</td>
+                    <td class="border border-slate-600 px-2 py-1">{{ invPrev.emitterName }}</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">Cuenta Corriente</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">Soles</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.bankAccountNumber }}</td>
+                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.bankCci }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
             }
           </div>
