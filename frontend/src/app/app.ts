@@ -11292,14 +11292,14 @@ export class App implements OnInit {
       return;
     }
 
-    // 4. Comparación facial estricta 1:1 usando captura nítida tras confirmar rostro (+ 1 reintento ante desenfoque/parpadeo)
+    // 4. Comparación facial 1:1 usando captura nítida tras confirmar rostro (+ hasta 2 reintentos ante desenfoque/parpadeo)
     let snapshot = this.captureKioskSnapshot();
     let comparison = snapshot
       ? await this.biometricVisionService.compareBiometricFaces(localEmp.photoUrl, snapshot)
       : { match: false, score: 0, confidence: 'FAILED' as const, message: 'No se pudo capturar el cuadro facial.' };
 
-    if (!comparison.match) {
-      await this.waitKioskMs(200);
+    for (let attempt = 0; attempt < 2 && !comparison.match; attempt++) {
+      await this.waitKioskMs(150);
       const retrySnapshot = this.captureKioskSnapshot();
       if (retrySnapshot) {
         const retryComparison = await this.biometricVisionService.compareBiometricFaces(localEmp.photoUrl, retrySnapshot);
@@ -11316,10 +11316,13 @@ export class App implements OnInit {
       this.playKioskSound('error');
       this.kioskDocumentInput.set('');
       this.isKioskAlphaMode.set(false);
+      const failureHtml = comparison.confidence === 'FAILED'
+        ? `${this.escapeKioskHtml(comparison.message)}<br><span class="text-xs text-slate-400 mt-1 block">Coloque su rostro frente a la luz e intente nuevamente.</span>`
+        : `El rostro capturado no coincide con la fotografía oficial registrada para este documento (Coincidencia: <strong>${verifiedScore}%</strong> · Mínimo: 60%).<br><span class="text-xs text-slate-400 mt-1 block">Coloque su rostro frente a la luz e intente nuevamente.</span>`;
       this.showKioskSwal({
         icon: 'error',
-        title: 'Identidad Facial No Verificada',
-        html: `El rostro capturado no coincide con la fotografía oficial registrada para este documento (Coincidencia: <strong>${verifiedScore}%</strong> · Mínimo: 60%).<br><span class="text-xs text-slate-400 mt-1 block">Coloque su rostro frente a la luz e intente nuevamente.</span>`,
+        title: comparison.confidence === 'FAILED' ? 'Captura Facial Incompleta' : 'Identidad Facial No Verificada',
+        html: failureHtml,
         timerMs: 4600
       });
       return;

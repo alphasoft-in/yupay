@@ -329,15 +329,16 @@ export class BiometricVisionService {
       const squareCanvas = this.drawCenteredSquare(input, 360, flipX);
       if (squareCanvas) {
         const dSquare = await detectFromCanvas(squareCanvas);
-        if (dSquare) {
-          results.push(dSquare);
-          return;
-        }
+        if (dSquare) results.push(dSquare);
       }
-      const containedCanvas = this.drawContainedSquare(input, 360, flipX);
-      if (containedCanvas) {
-        const dContained = await detectFromCanvas(containedCanvas);
-        if (dContained) results.push(dContained);
+      const srcW = input instanceof HTMLImageElement ? (input.naturalWidth || input.width) : input.width;
+      const srcH = input instanceof HTMLImageElement ? (input.naturalHeight || input.height) : input.height;
+      if (!results.length || Math.abs(srcW - srcH) > 10) {
+        const containedCanvas = this.drawContainedSquare(input, 360, flipX);
+        if (containedCanvas) {
+          const dContained = await detectFromCanvas(containedCanvas);
+          if (dContained) results.push(dContained);
+        }
       }
     };
 
@@ -410,12 +411,12 @@ export class BiometricVisionService {
           }
         }
 
-        // Calibración ResNet-34 optimizada para cámaras tablet/kitchen (umbral operativo d <= 0.63):
-        // d <= 0.63 -> 64%..99.6% (Aprobado); d > 0.63 -> <58% (Rechazado)
-        const thresholdDist = 0.63;
+        // Calibración ResNet-34 optimizada para cámaras tablet/móvil en iluminación real (umbral operativo d <= 0.69):
+        // d <= 0.69 -> 60%..99.6% (Aprobado); d > 0.69 -> <58% (Rechazado)
+        const thresholdDist = 0.69;
         let calibratedScore = 0;
         if (bestDist <= thresholdDist) {
-          calibratedScore = 64 + ((thresholdDist - bestDist) / 0.45) * 35.6;
+          calibratedScore = 60 + ((thresholdDist - bestDist) / 0.51) * 39.6;
         } else {
           calibratedScore = Math.max(0, 58 - ((bestDist - thresholdDist) / 0.35) * 58);
         }
@@ -572,9 +573,33 @@ export class BiometricVisionService {
   private loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => resolve(img);
-      img.onerror = (err) => reject(err);
+      img.onerror = async (err) => {
+        if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+          try {
+            const resp = await fetch(src, { mode: 'cors' });
+            if (resp.ok) {
+              const blob = await resp.blob();
+              const objUrl = URL.createObjectURL(blob);
+              const fallbackImg = new Image();
+              fallbackImg.onload = () => {
+                URL.revokeObjectURL(objUrl);
+                resolve(fallbackImg);
+              };
+              fallbackImg.onerror = (e2) => {
+                URL.revokeObjectURL(objUrl);
+                reject(e2);
+              };
+              fallbackImg.src = objUrl;
+              return;
+            }
+          } catch (_) { }
+        }
+        reject(err);
+      };
       img.src = src;
     });
   }
