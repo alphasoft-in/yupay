@@ -5484,17 +5484,19 @@ export class App implements OnInit {
             ...(res.data.settings || {}),
             ...res.data,
           };
-          if (s.ruc) { this.editRuc.set(s.ruc); localStorage.setItem('piorico_ruc', s.ruc); }
-          if (s.businessName) { this.editBusinessName.set(s.businessName); localStorage.setItem('piorico_business_name', s.businessName); }
-          if (s.tradeName) { this.editTradeName.set(s.tradeName); this.companyTradeName.set(s.tradeName); localStorage.setItem('piorico_trade_name', s.tradeName); }
-          if (s.logoUrl) { this.editLogoUrl.set(s.logoUrl); this.companyLogoUrl.set(s.logoUrl); localStorage.setItem('piorico_logo_url', s.logoUrl); }
-          if (s.address) { this.editAddress.set(s.address); localStorage.setItem('piorico_address', s.address); }
-          if (s.contactPhone) { this.editPhone.set(s.contactPhone); localStorage.setItem('piorico_phone', s.contactPhone); }
-          if (s.contactEmail) { this.editContactEmail.set(s.contactEmail); localStorage.setItem('piorico_email', s.contactEmail); }
-          if (s.ubigeo) { this.editUbigeo.set(s.ubigeo); localStorage.setItem('piorico_ubigeo', s.ubigeo); }
-          if (s.legalRepName) { this.editLegalRepName.set(s.legalRepName); localStorage.setItem('piorico_rep_name', s.legalRepName); }
-          if (s.legalRepDni) { this.editLegalRepDni.set(s.legalRepDni); localStorage.setItem('piorico_rep_dni', s.legalRepDni); }
-          if (s.regime) { this.editRegime.set(s.regime); localStorage.setItem('piorico_regime', s.regime); }
+          this.editRuc.set(s.ruc || '');
+          this.editBusinessName.set(s.businessName || '');
+          this.editTradeName.set(s.tradeName || s.businessName || '');
+          this.companyTradeName.set(s.tradeName || s.businessName || 'YupayCloud');
+          this.editLogoUrl.set(s.logoUrl || '');
+          this.companyLogoUrl.set(s.logoUrl || '');
+          this.editAddress.set(s.address || '');
+          this.editPhone.set(s.contactPhone || '');
+          this.editContactEmail.set(s.contactEmail || '');
+          this.editUbigeo.set(s.ubigeo || '');
+          this.editLegalRepName.set(s.legalRepName || '');
+          this.editLegalRepDni.set(s.legalRepDni || '');
+          this.editRegime.set(s.regime || 'Régimen General (D.L. 728)');
 
           if (s.rmv !== undefined) { this.editRmv.set(Number(s.rmv)); localStorage.setItem('param_rmv', String(s.rmv)); }
           if (s.asigFam !== undefined) { this.editAsigFam.set(Number(s.asigFam)); localStorage.setItem('param_asigfam', String(s.asigFam)); }
@@ -6587,6 +6589,14 @@ export class App implements OnInit {
     this.shiftRoster.set([]);
     this.rbacMatrix.set(this.initRbacMatrix());
     this.companyLogoUrl.set('');
+    this.editLogoUrl.set('');
+    this.editAddress.set('');
+    this.editPhone.set('');
+    this.editContactEmail.set('');
+    this.editUbigeo.set('');
+    this.editLegalRepName.set('');
+    this.editLegalRepDni.set('');
+    this.editEmployerSealUrl.set('');
   }
 
   enterTenantPanel(tenant: Tenant): void {
