@@ -176,11 +176,11 @@
             </div>
           </div>
           <!-- 3. Cargo, Área y Régimen Laboral -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-3">
               <label class="block text-slate-600 font-medium text-[11px] mb-1">Cargo / Puesto *</label>
               <input type="text" [(ngModel)]="host().newEmployee.position" (input)="host().clearFieldError('position')"
-                name="position" required placeholder="Ej. Asistente de Operaciones"
+                name="position" required placeholder="Ej. Asistente"
                 [class.border-red-400]="host().employeeFormErrors()['position']"
                 [class.ring-1]="host().employeeFormErrors()['position']"
                 [class.ring-red-400]="host().employeeFormErrors()['position']"
@@ -189,12 +189,12 @@
               <span class="text-[10px] text-red-600 font-medium mt-0.5 block">{{ host().employeeFormErrors()['position'] }}</span>
               }
             </div>
-            <div>
+            <div class="sm:col-span-3">
               <label class="block text-slate-600 font-medium text-[11px] mb-1">Área / Centro de Costos</label>
               <input type="text" [(ngModel)]="host().newEmployee.department" name="department" placeholder="Ej. Operaciones"
                 class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition">
             </div>
-            <div>
+            <div class="sm:col-span-6">
               <label class="block text-slate-600 font-medium text-[11px] mb-1">Régimen Laboral *</label>
               <div class="relative">
                 <select [(ngModel)]="host().newEmployee.regime" name="regime"
