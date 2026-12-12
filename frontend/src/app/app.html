@@ -1525,70 +1525,73 @@
             </div>
             } @else {
             <div class="w-full max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-3.5 text-slate-800 text-[11px]">
-              <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
                 <div>
-                  <div class="text-sm font-bold text-slate-900">{{ invPrev.emitterName }}</div>
-                  <div class="text-[11px] text-slate-600 mt-1">{{ invPrev.emitterAddress }}</div>
-                  <div class="text-[11px] text-slate-600">Telf: {{ invPrev.emitterPhone }} - Email: {{ invPrev.emitterEmail }}</div>
+                  <div class="text-sm font-semibold text-slate-900">{{ invPrev.emitterName }}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">{{ invPrev.emitterAddress }} @if (invPrev.emitterUbigeo) { · Ubigeo {{ invPrev.emitterUbigeo }} }</div>
+                  <div class="text-[11px] text-slate-500">Tel: {{ invPrev.emitterPhone }} · Correo: {{ invPrev.emitterEmail }}</div>
                 </div>
-                <div class="border border-slate-800 px-5 py-3 text-center min-w-[210px]">
-                  <div class="text-xs font-bold">R.U.C. {{ invPrev.emitterRuc }}</div>
-                  <div class="text-xs font-bold my-1">{{ invPrev.docTitle }}</div>
-                  <div class="text-xs">{{ invPrev.number }}</div>
+                <div class="border border-slate-800 rounded-xl overflow-hidden text-center min-w-[215px]">
+                  <div class="px-4 pt-2 pb-1 text-[11px] font-medium text-slate-800">R.U.C. {{ invPrev.emitterRuc }}</div>
+                  <div class="bg-slate-900 text-white px-4 py-1 text-[11px] font-medium tracking-wide">{{ invPrev.docTitle }}</div>
+                  <div class="px-4 py-1.5 text-xs font-medium text-slate-900">{{ invPrev.number }}</div>
                 </div>
               </div>
 
-              <div class="text-[11px] leading-relaxed pt-1">
-                <div><span class="font-bold">Razón Social:</span> {{ invPrev.tenantBusinessName }}</div>
-                <div><span class="font-bold">{{ invPrev.clientDocLabel }}:</span> {{ invPrev.tenantRuc }}</div>
-                <div><span class="font-bold">Dirección:</span> {{ invPrev.clientAddress }}</div>
+              <div class="bg-slate-50/80 border border-slate-200 rounded-lg px-3.5 py-2.5 text-[11px] leading-relaxed">
+                <div><span class="text-slate-500">Razón Social:</span> <span class="font-medium text-slate-800">{{ invPrev.tenantBusinessName }}</span></div>
+                <div>
+                  <span class="text-slate-500">{{ invPrev.clientDocLabel }}:</span> {{ invPrev.tenantRuc }}
+                  @if (invPrev.clientEmail) { <span class="text-slate-400 mx-1.5">|</span> <span class="text-slate-500">Correo:</span> {{ invPrev.clientEmail }} }
+                </div>
+                <div><span class="text-slate-500">Dirección:</span> {{ invPrev.clientAddress }}</div>
               </div>
 
               <table class="w-full border-collapse text-[10.5px]">
                 <thead>
-                  <tr>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Fecha de Emisión</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Forma de Pago</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Tipo Moneda</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Número de Guía</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Orden de Compra</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Número de Placa</th>
+                  <tr class="bg-slate-100 text-slate-600">
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Fecha de Emisión</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Forma de Pago</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Tipo Moneda</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">N° Guía</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Orden Compra</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">N° Placa</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.issuedDateTime }}</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.paymentMethod }}</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">Soles</td>
-                    <td class="border border-slate-600 px-2 py-1"></td>
-                    <td class="border border-slate-600 px-2 py-1"></td>
-                    <td class="border border-slate-600 px-2 py-1"></td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.issuedDateTime }}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.paymentMethod }}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.currencyLabel }}</td>
+                    <td class="border border-slate-300 px-2 py-1"></td>
+                    <td class="border border-slate-300 px-2 py-1"></td>
+                    <td class="border border-slate-300 px-2 py-1"></td>
                   </tr>
                 </tbody>
               </table>
 
               <table class="w-full border-collapse text-[10.5px]">
                 <thead>
-                  <tr>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-12">Cant.</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Descripción</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Precio</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Unid/Med</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-18">Afect.IGV</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase w-20">Importe</th>
+                  <tr class="bg-slate-100 text-slate-600">
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px] w-12">Cant.</th>
+                    <th class="border border-slate-300 px-2 py-1 text-left font-medium uppercase text-[9.5px]">Descripción</th>
+                    <th class="border border-slate-300 px-2 py-1 text-right font-medium uppercase text-[9.5px] w-20">Precio Unit.</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px] w-20">Unid/Med</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px] w-18">Afect. IGV</th>
+                    <th class="border border-slate-300 px-2 py-1 text-right font-medium uppercase text-[9.5px] w-20">Importe</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="border border-slate-600 px-2 py-1.5 text-center">1</td>
-                    <td class="border border-slate-600 px-2 py-1.5">{{ invPrev.description }}</td>
-                    <td class="border border-slate-600 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
-                    <td class="border border-slate-600 px-2 py-1.5 text-center">SERVICIO</td>
-                    <td class="border border-slate-600 px-2 py-1.5 text-center">Gravado</td>
-                    <td class="border border-slate-600 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                    <td class="border border-slate-300 px-2 py-1.5 text-center">1.00</td>
+                    <td class="border border-slate-300 px-2 py-1.5">{{ invPrev.description }}</td>
+                    <td class="border border-slate-300 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
+                    <td class="border border-slate-300 px-2 py-1.5 text-center">SERVICIO</td>
+                    <td class="border border-slate-300 px-2 py-1.5 text-center">Gravado</td>
+                    <td class="border border-slate-300 px-2 py-1.5 text-right">S/ {{ invPrev.subtotal }}</td>
                   </tr>
-                  <tr>
-                    <td colspan="6" class="border border-slate-600 px-2 py-1 font-bold">{{ invPrev.amountInWords }}</td>
+                  <tr class="bg-slate-50/70">
+                    <td colspan="6" class="border border-slate-300 px-2 py-1 font-medium text-slate-800">{{ invPrev.amountInWords }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -1596,46 +1599,49 @@
               <div class="flex items-start justify-between gap-4 pt-1">
                 <div class="flex items-start gap-3">
                   @if (saasInvoicePreviewQr()) {
-                  <img [src]="saasInvoicePreviewQr()" class="w-22 h-22 shrink-0" alt="QR SUNAT" />
+                  <img [src]="saasInvoicePreviewQr()" class="w-22 h-22 border border-slate-200 rounded-lg p-1 shrink-0" alt="QR SUNAT" />
                   }
-                  <div class="text-[10.5px] text-slate-700 leading-snug space-y-0.5">
-                    <div class="font-bold">Consulte su documento electrónico en:</div>
+                  <div class="text-[10px] text-slate-500 leading-relaxed space-y-0.5">
+                    <div class="font-medium text-slate-700">Consulte su documento electrónico en:</div>
                     <div>https://www.sunat.gob.pe</div>
-                    <div><span class="font-bold">ESTADO:</span> {{ invPrev.sunatStatus }}</div>
+                    <div>Entorno / Estado: <span class="text-slate-700">{{ invPrev.environmentLabel }} · {{ invPrev.sunatStatus }}</span></div>
                     <div>Representación Impresa de {{ invPrev.docTitle }}</div>
                   </div>
                 </div>
-                <div class="w-52 text-[11px] space-y-0.5">
-                  <div class="font-bold">RESUMEN:</div>
-                  <div class="flex justify-between"><span>Gravada:</span><span>S/ {{ invPrev.subtotal }}</span></div>
-                  <div class="flex justify-between"><span>IGV (18.00%):</span><span>S/ {{ invPrev.igv }}</span></div>
-                  <div class="flex justify-between"><span>Descuento Total:</span><span>S/ 0.00</span></div>
-                  <div class="flex justify-between font-bold pt-0.5"><span>Total:</span><span>S/ {{ invPrev.total }}</span></div>
+                <div class="w-56 bg-slate-50/80 border border-slate-200 rounded-lg p-2.5 text-[11px] space-y-1">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Resumen</div>
+                  <div class="flex justify-between text-slate-600"><span>Op. Gravada</span><span>S/ {{ invPrev.subtotal }}</span></div>
+                  <div class="flex justify-between text-slate-600"><span>IGV ({{ invPrev.igvPercent }}.00%)</span><span>S/ {{ invPrev.igv }}</span></div>
+                  <div class="flex justify-between text-slate-600"><span>Descuento Total</span><span>S/ 0.00</span></div>
+                  <div class="flex justify-between font-medium text-slate-900 border-t border-slate-200 pt-1 text-xs"><span>Total</span><span>S/ {{ invPrev.total }}</span></div>
                 </div>
               </div>
 
-              <table class="w-full border-collapse text-[10.5px]">
+              <table class="w-full border-collapse text-[10px]">
                 <thead>
-                  <tr>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Banco</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Titular</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Tipo Cta</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Moneda</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">Cta Cte</th>
-                    <th class="border border-slate-600 px-2 py-1 text-center font-bold uppercase">CCI</th>
+                  <tr class="bg-slate-100 text-slate-600">
+                    <th class="border border-slate-300 px-2 py-1 text-left font-medium uppercase text-[9.5px]">Banco</th>
+                    <th class="border border-slate-300 px-2 py-1 text-left font-medium uppercase text-[9.5px]">Titular</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Tipo Cta</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Moneda</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">Cta Cte</th>
+                    <th class="border border-slate-300 px-2 py-1 text-center font-medium uppercase text-[9.5px]">CCI</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="border border-slate-600 px-2 py-1">{{ invPrev.bankName }}</td>
-                    <td class="border border-slate-600 px-2 py-1">{{ invPrev.emitterName }}</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">Cuenta Corriente</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">Soles</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.bankAccountNumber }}</td>
-                    <td class="border border-slate-600 px-2 py-1 text-center">{{ invPrev.bankCci }}</td>
+                    <td class="border border-slate-300 px-2 py-1">{{ invPrev.bankName }}</td>
+                    <td class="border border-slate-300 px-2 py-1">{{ invPrev.emitterName }}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">Cuenta Corriente</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.currencyLabel }}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.bankAccountNumber }}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center">{{ invPrev.bankCci }}</td>
                   </tr>
                 </tbody>
               </table>
+              @if (invPrev.yapePlinPhone) {
+              <div class="text-[10px] text-slate-500">Yape / Plin autorizado: <span class="font-medium text-slate-700">{{ invPrev.yapePlinPhone }}</span></div>
+              }
             </div>
             }
           </div>
