@@ -1,5 +1,5 @@
 // Service Worker PWA para YupayCloud SaaS — Soporte Kiosko Tablet / Móvil Offline
-const CACHE_NAME = 'yupaycloud-saas-v13';
+const CACHE_NAME = 'yupaycloud-saas-v14';
 const PRECACHE_URLS = [
   '/index.html',
   '/kiosko',

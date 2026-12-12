@@ -57,13 +57,13 @@
       <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <div
           class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 flex items-center justify-center text-slate-950 font-black shadow-md shadow-amber-500/20 text-xs sm:text-base shrink-0">
-          PR
+          {{ (host().kioskVerifiedTenant()?.tradeName || host().kioskVerifiedTenant()?.businessName || host().currentTenant()?.tradeName || 'YC').slice(0, 2).toUpperCase() }}
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-amber-400 font-bold tracking-wider text-xs sm:text-base truncate uppercase">
               {{ host().kioskVerifiedTenant()?.tradeName || host().kioskVerifiedTenant()?.businessName || host().currentTenant()?.tradeName
-              || 'PÍO RICO' }}
+              || 'YUPAYCLOUD' }}
             </span>
             <span
               class="hidden sm:inline-block text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
@@ -179,7 +179,7 @@
             <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
             <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
           </svg>
-          <span>Cumpleaños en Pío Rico</span>
+          <span>Cumpleaños del Equipo</span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2">
           @for (b of host().upcomingEmployeeBirthdays(); track b.employee.id) {

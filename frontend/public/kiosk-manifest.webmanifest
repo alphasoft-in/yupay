@@ -1,7 +1,7 @@
 {
-  "name": "Pío Rico — Kiosko de Asistencia",
-  "short_name": "Pío Rico Kiosko",
-  "description": "Terminal biométrica exclusiva para marcación de asistencia de Pío Rico S.A.C.",
+  "name": "YupayCloud — Kiosko de Asistencia",
+  "short_name": "Yupay Kiosko",
+  "description": "Terminal biométrica de marcación de asistencia YupayCloud.",
   "start_url": "/kiosko",
   "scope": "/kiosko",
   "display": "standalone",

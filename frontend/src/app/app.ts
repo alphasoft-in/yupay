@@ -9956,15 +9956,61 @@ export class App implements OnInit {
     }
   }
 
+  private kioskManifestBlobUrl: string | null = null;
+
   private injectKioskPwaManifest(): void {
     if (typeof document === 'undefined') return;
-    if (!document.getElementById('piorico-kiosk-manifest')) {
-      const link = document.createElement('link');
-      link.id = 'piorico-kiosk-manifest';
+    const vt = this.kioskVerifiedTenant();
+    const ct = this.currentTenant();
+    const rawName = (vt?.tradeName || vt?.businessName || ct?.tradeName || ct?.businessName || '').trim();
+    const brandName = rawName || 'YupayCloud';
+    const shortName = rawName
+      ? (rawName.length > 16 ? `${rawName.slice(0, 15).trim()} Kiosko` : `${rawName} Kiosko`)
+      : 'Yupay Kiosko';
+
+    let manifestHref = '/kiosk-manifest.webmanifest';
+    if (typeof URL !== 'undefined' && typeof Blob !== 'undefined' && typeof window !== 'undefined') {
+      if (this.kioskManifestBlobUrl) {
+        URL.revokeObjectURL(this.kioskManifestBlobUrl);
+        this.kioskManifestBlobUrl = null;
+      }
+      const origin = window.location.origin;
+      const dynamicManifest = {
+        name: `${brandName} — Kiosko de Asistencia`,
+        short_name: shortName,
+        description: `Terminal biométrica de marcación de asistencia de ${brandName}.`,
+        start_url: `${origin}/kiosko`,
+        scope: `${origin}/kiosko`,
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#020617',
+        theme_color: '#0f172a',
+        lang: 'es-PE',
+        icons: [
+          {
+            src: `${origin}/icon.svg`,
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+        ],
+      };
+      this.kioskManifestBlobUrl = URL.createObjectURL(
+        new Blob([JSON.stringify(dynamicManifest)], { type: 'application/manifest+json' })
+      );
+      manifestHref = this.kioskManifestBlobUrl;
+    }
+
+    let link = document.getElementById('yupay-kiosk-manifest') as HTMLLinkElement | null;
+    if (!link) {
+      document.getElementById('piorico-kiosk-manifest')?.remove();
+      link = document.createElement('link');
+      link.id = 'yupay-kiosk-manifest';
       link.rel = 'manifest';
-      link.href = '/kiosk-manifest.webmanifest';
       document.head.appendChild(link);
     }
+    link.href = manifestHref;
+
     const ensureMeta = (name: string, content: string) => {
       let meta = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
       if (!meta) {
@@ -9978,12 +10024,17 @@ export class App implements OnInit {
     ensureMeta('mobile-web-app-capable', 'yes');
     ensureMeta('apple-mobile-web-app-capable', 'yes');
     ensureMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
-    ensureMeta('apple-mobile-web-app-title', 'Pío Rico Kiosko');
+    ensureMeta('apple-mobile-web-app-title', shortName);
   }
 
   private removeKioskPwaManifest(): void {
     if (typeof document === 'undefined') return;
+    document.getElementById('yupay-kiosk-manifest')?.remove();
     document.getElementById('piorico-kiosk-manifest')?.remove();
+    if (this.kioskManifestBlobUrl && typeof URL !== 'undefined') {
+      URL.revokeObjectURL(this.kioskManifestBlobUrl);
+      this.kioskManifestBlobUrl = null;
+    }
     document.querySelectorAll('meta[data-kiosk-meta="true"]').forEach(el => el.remove());
   }
 
