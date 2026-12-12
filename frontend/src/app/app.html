@@ -1863,18 +1863,18 @@
               </div>
             </div>
 
-            <div class="space-y-2 pt-1">
+            <div class="space-y-2 pt-2">
               <a [href]="'https://wa.me/' + (saasPaymentInfo().supportPhone || '').replace(/\D/g, '')" target="_blank"
-                class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                class="w-full py-2.5 px-3.5 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-lg font-medium inline-flex items-center justify-center gap-2 transition shadow-xs">
+                <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.734-.641-3.047-1.313-5.031-4.375-5.188-4.578-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375s.406.016.578.016c.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.609.172.313.766 1.266 1.656 2.063 1.141 1.016 2.109 1.328 2.406 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.141.266.109 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/>
                 </svg>
                 <span>Enviar Constancia por WhatsApp</span>
               </a>
               <button type="button" (click)="verifyTenantReactivation()"
-                class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                class="w-full py-2.5 px-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Ya pagué, verificar acceso</span>
               </button>
@@ -1891,55 +1891,55 @@
                 <div class="text-[11px] text-slate-400">Realiza la transferencia o depósito y comparte tu constancia para activación inmediata</div>
               </div>
 
-              <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
-                  <span class="text-slate-500">Titular</span>
-                  <span class="font-medium text-slate-800 text-right">{{ saasPaymentInfo().emitterBusinessName }}</span>
+              <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+                <div class="px-4 py-3 flex items-center justify-between gap-4 bg-slate-50/40">
+                  <span class="text-slate-500 shrink-0">Titular</span>
+                  <span class="font-medium text-slate-800 text-right truncate">{{ saasPaymentInfo().emitterBusinessName }}</span>
                 </div>
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
-                  <span class="text-slate-500">RUC Emisor</span>
+                <div class="px-4 py-3 flex items-center justify-between gap-4">
+                  <span class="text-slate-500 shrink-0">RUC Emisor</span>
                   <span class="font-mono text-slate-800">{{ saasPaymentInfo().emitterRuc }}</span>
                 </div>
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
-                  <span class="text-slate-500">Entidad Bancaria</span>
-                  <span class="font-medium text-slate-800">{{ saasPaymentInfo().bankName }}</span>
+                <div class="px-4 py-3 flex items-center justify-between gap-4 bg-slate-50/40">
+                  <span class="text-slate-500 shrink-0">Entidad Bancaria</span>
+                  <span class="font-medium text-slate-800 text-right">{{ saasPaymentInfo().bankName }}</span>
                 </div>
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
-                  <span class="text-slate-500">Nro. de Cuenta</span>
-                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
-                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar cuenta">
-                    <span>{{ saasPaymentInfo().bankAccountNumber }}</span>
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
+                <div class="px-4 py-3 flex items-center justify-between gap-4">
+                  <span class="text-slate-500 shrink-0">Nro. de Cuenta</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().bankAccountNumber }}</span>
+                    <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
+                      class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
+                      Copiar
+                    </button>
+                  </div>
                 </div>
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
-                  <span class="text-slate-500">CCI Interbancario</span>
-                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
-                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar CCI">
-                    <span>{{ saasPaymentInfo().bankCci }}</span>
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
+                <div class="px-4 py-3 flex items-center justify-between gap-4 bg-slate-50/40">
+                  <span class="text-slate-500 shrink-0">CCI Interbancario</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().bankCci }}</span>
+                    <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
+                      class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
+                      Copiar
+                    </button>
+                  </div>
                 </div>
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
-                  <span class="text-slate-500">Yape / Plin</span>
-                  <button type="button" (click)="copyDomainUrl(saasPaymentInfo().yapePlinPhone)"
-                    class="inline-flex items-center gap-1.5 font-mono text-blue-600 hover:text-blue-700 cursor-pointer" title="Copiar número">
-                    <span>{{ saasPaymentInfo().yapePlinPhone }}</span>
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
+                <div class="px-4 py-3 flex items-center justify-between gap-4">
+                  <span class="text-slate-500 shrink-0">Yape / Plin</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().yapePlinPhone }}</span>
+                    <button type="button" (click)="copyDomainUrl(saasPaymentInfo().yapePlinPhone)"
+                      class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
+                      Copiar
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-500 flex items-center gap-2">
               <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
               <span>Conexión segura · Al confirmar tu pago emitiremos tu comprobante electrónico SUNAT.</span>
             </div>
