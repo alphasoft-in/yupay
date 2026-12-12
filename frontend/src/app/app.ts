@@ -6133,7 +6133,7 @@ export class App implements OnInit {
     bankCci: '002-191-000000000000-00',
     yapePlinPhone: '959 464 155',
     supportPhone: '+51 959 464 155',
-    supportEmail: 'alphasoftinnovation@gmail.com',
+    supportEmail: 'facturacion@alphasoftinnovation.com',
     plans: [],
   });
   suspendedPlanPrice = computed(() => {

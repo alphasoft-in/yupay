@@ -1804,7 +1804,7 @@
   <!-- ==================== PANTALLA DE SUSPENSIÓN Y PAGO (TENANT SUSPENDIDO) ==================== -->
   @else if (!auth.isSuperAdmin() && (auth.isTenantSuspended() || currentTenant()?.status === 'SUSPENDED' || currentTenant()?.status === 'CANCELLED')) {
   <div class="flex-1 min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#f8fafc]">
-    <div class="max-w-3xl w-full bg-white border border-slate-200/90 rounded-2xl shadow-lg overflow-hidden text-xs">
+    <div class="max-w-4xl w-full bg-white border border-slate-200/90 rounded-2xl shadow-lg overflow-hidden text-xs">
       <!-- Top Header -->
       <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
         <div class="flex items-center gap-3">
@@ -1906,8 +1906,8 @@
                 </div>
                 <div class="px-4 py-3 flex items-center justify-between gap-4">
                   <span class="text-slate-500 shrink-0">Nro. de Cuenta</span>
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().bankAccountNumber }}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono text-slate-800 whitespace-nowrap">{{ saasPaymentInfo().bankAccountNumber }}</span>
                     <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankAccountNumber)"
                       class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
                       Copiar
@@ -1916,8 +1916,8 @@
                 </div>
                 <div class="px-4 py-3 flex items-center justify-between gap-4 bg-slate-50/40">
                   <span class="text-slate-500 shrink-0">CCI Interbancario</span>
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().bankCci }}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono text-slate-800 whitespace-nowrap">{{ saasPaymentInfo().bankCci }}</span>
                     <button type="button" (click)="copyDomainUrl(saasPaymentInfo().bankCci)"
                       class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
                       Copiar
@@ -1926,8 +1926,8 @@
                 </div>
                 <div class="px-4 py-3 flex items-center justify-between gap-4">
                   <span class="text-slate-500 shrink-0">Yape / Plin</span>
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono text-slate-800">{{ saasPaymentInfo().yapePlinPhone }}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono text-slate-800 whitespace-nowrap">{{ saasPaymentInfo().yapePlinPhone }}</span>
                     <button type="button" (click)="copyDomainUrl(saasPaymentInfo().yapePlinPhone)"
                       class="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded text-[10px] font-medium transition cursor-pointer">
                       Copiar

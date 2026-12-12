@@ -119,7 +119,7 @@ app.get('/api/v1/system/payment-info', async (_req, res) => {
         bankCci: billing.bankCci || '002-191-000000000000-00',
         yapePlinPhone: billing.yapePlinPhone || '959 464 155',
         supportPhone: billing.supportPhone || '+51 959 464 155',
-        supportEmail: billing.supportEmail || process.env.SERVICE_SUSPENDED_CONTACT || 'alphasoftinnovation@gmail.com',
+        supportEmail: billing.supportEmail || 'facturacion@alphasoftinnovation.com',
         plans,
       },
     });
@@ -134,7 +134,7 @@ app.get('/api/v1/system/payment-info', async (_req, res) => {
         bankCci: '002-191-000000000000-00',
         yapePlinPhone: '959 464 155',
         supportPhone: '+51 959 464 155',
-        supportEmail: 'alphasoftinnovation@gmail.com',
+        supportEmail: 'facturacion@alphasoftinnovation.com',
         plans: [],
       },
     });
