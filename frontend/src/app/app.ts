@@ -84,7 +84,35 @@ export class App implements OnInit {
   // Modo de Vista SaaS: Consola SuperAdmin o Panel de Empresa Inquilina
   viewMode = signal<'SUPER_ADMIN' | 'TENANT_PANEL'>('TENANT_PANEL');
   currentTenant = signal<Tenant | null>(null);
-  authMode = signal<'LOGIN' | 'REGISTER'>('LOGIN');
+  private readonly TENANT_TAB_ROUTES: Record<string, string> = {
+    dashboard: '/resumen',
+    employees: '/colaboradores',
+    payroll: '/planilla',
+    attendance: '/asistencia',
+    advances: '/adelantos',
+    vales: '/vales',
+    warehouse: '/almacen',
+    control: '/control',
+    users: '/usuarios',
+    audit: '/auditoria',
+    settings: '/configuracion',
+  };
+
+  private resolveTabFromLocation(): string | null {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    for (const [tab, routePath] of Object.entries(this.TENANT_TAB_ROUTES)) {
+      if (path === routePath) return tab;
+    }
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    return urlTab && this.TENANT_TAB_ROUTES[urlTab] ? urlTab : null;
+  }
+
+  authMode = signal<'LOGIN' | 'REGISTER'>(
+    (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/registro')
+      ? 'REGISTER'
+      : 'LOGIN'
+  );
   registerForm = {
     ruc: '',
     businessName: '',
@@ -99,8 +127,17 @@ export class App implements OnInit {
     (() => {
       if (typeof window !== 'undefined') {
         try {
-          const urlTab = new URLSearchParams(window.location.search).get('tab');
           const valid = ['dashboard', 'employees', 'payroll', 'attendance', 'advances', 'vales', 'warehouse', 'control', 'settings', 'users', 'audit'];
+          const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+          for (const [t, rp] of Object.entries({
+            dashboard: '/resumen', employees: '/colaboradores', payroll: '/planilla',
+            attendance: '/asistencia', advances: '/adelantos', vales: '/vales',
+            warehouse: '/almacen', control: '/control', users: '/usuarios',
+            audit: '/auditoria', settings: '/configuracion',
+          })) {
+            if (path === rp) return t as any;
+          }
+          const urlTab = new URLSearchParams(window.location.search).get('tab');
           if (urlTab && valid.includes(urlTab)) return urlTab as any;
           const stored = localStorage.getItem('piorico_active_tenant_tab');
           if (stored && valid.includes(stored)) return stored as any;
@@ -5167,28 +5204,51 @@ export class App implements OnInit {
       }
     });
 
-    // Persistencia reactiva del tab principal y sincronización con URL
+    // Protección de rutas y sincronización de URLs amigables según estado de sesión
     effect(() => {
+      const isAuth = this.auth.isAuthenticated();
+      const mode = this.authMode();
+      const view = this.viewMode();
+      const suspended = this.auth.isTenantSuspended();
       const tab = this.tenantTab();
-      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-        localStorage.setItem('piorico_active_tenant_tab', tab);
+      const isKiosk = this.isKioskStandaloneRoute();
+
+      if (typeof window !== 'undefined' && !isKiosk) {
         try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('tab', tab);
-          window.history.replaceState({}, '', url.toString());
+          let targetPath = '/login';
+          if (!isAuth) {
+            targetPath = mode === 'REGISTER' ? '/registro' : '/login';
+          } else if (suspended) {
+            targetPath = '/suspendido';
+          } else if (view === 'SUPER_ADMIN' && this.auth.isSuperAdmin()) {
+            targetPath = '/admin';
+          } else {
+            targetPath = this.TENANT_TAB_ROUTES[tab] || '/resumen';
+          }
+          const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+          if (currentPath !== targetPath || window.location.search !== '') {
+            window.history.replaceState({}, '', targetPath);
+          }
         } catch (_) { }
       }
-      if (tab === 'control') {
-        setTimeout(() => this.loadControlData(), 100);
+
+      if (isAuth && typeof localStorage !== 'undefined') {
+        localStorage.setItem('piorico_active_tenant_tab', tab);
       }
-      if (tab === 'advances') {
-        setTimeout(() => this.loadAdvancesData(), 100);
-      }
-      if (tab === 'vales') {
-        setTimeout(() => this.loadValesData(), 100);
-      }
-      if (tab === 'audit') {
-        setTimeout(() => this.loadTenantAuditLogs(), 100);
+
+      if (isAuth && view === 'TENANT_PANEL' && !suspended) {
+        if (tab === 'control') {
+          setTimeout(() => this.loadControlData(), 100);
+        }
+        if (tab === 'advances') {
+          setTimeout(() => this.loadAdvancesData(), 100);
+        }
+        if (tab === 'vales') {
+          setTimeout(() => this.loadValesData(), 100);
+        }
+        if (tab === 'audit') {
+          setTimeout(() => this.loadTenantAuditLogs(), 100);
+        }
       }
     });
 
@@ -7740,15 +7800,15 @@ export class App implements OnInit {
     }
 
     this.viewMode.set('TENANT_PANEL');
-    // Restaurar pestaña activa guardada en URL o localStorage
+    // Restaurar pestaña activa guardada en ruta amigable, query o localStorage
     if (typeof window !== 'undefined') {
       try {
         const qp = new URLSearchParams(window.location.search);
-        const urlTab = qp.get('tab');
+        const routeTab = this.resolveTabFromLocation();
         const modeParam = qp.get('mode') || qp.get('kiosk');
         const valid = ['dashboard', 'employees', 'payroll', 'attendance', 'advances', 'vales', 'warehouse', 'control', 'settings', 'users', 'audit'];
-        if (urlTab && valid.includes(urlTab)) {
-          this.tenantTab.set(urlTab as any);
+        if (routeTab && valid.includes(routeTab)) {
+          this.tenantTab.set(routeTab as any);
         } else {
           const stored = localStorage.getItem('piorico_active_tenant_tab');
           if (stored && valid.includes(stored)) {
