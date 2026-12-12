@@ -175,7 +175,7 @@
                 <span>Configuración del Sistema</span>
               </h1>
               <p class="text-xs text-slate-500 mt-1">
-                Ajustes corporativos de PÍO RICO S.A.C., parámetros de cálculo de planillas, biometría y seguridad.
+                Ajustes corporativos de {{ host().currentTenant()?.businessName || host().companyTradeName() || 'la empresa' }}, parámetros de cálculo de planillas, biometría y seguridad.
               </p>
             </div>
           </div>
@@ -408,7 +408,7 @@
                           </svg>
                         </span>
                         <input type="text" [ngModel]="host().editTradeName()" (ngModelChange)="host().editTradeName.set($event)"
-                          placeholder="ej. Pío Rico"
+                          placeholder="ej. Mi Empresa"
                           class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-800 text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition">
                       </div>
                       <p class="text-[10px] text-slate-400">Nombre de uso común visible en la cabecera del sistema y en
@@ -566,7 +566,7 @@
                           </svg>
                         </span>
                         <input type="text" [ngModel]="host().editBusinessName()" (ngModelChange)="host().editBusinessName.set($event)"
-                          placeholder="PÍO RICO S.A.C."
+                          placeholder="RAZÓN SOCIAL S.A.C."
                           class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-800 text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition">
                       </div>
                       <p class="text-[10px] text-slate-400">Nombre legal de la entidad empleadora que se consigna en
