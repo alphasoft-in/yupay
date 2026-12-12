@@ -7210,6 +7210,210 @@ export class App implements OnInit {
     });
   }
 
+  async printSaasInvoice(inv: any, format: 'A4' | 'TICKET_80'): Promise<void> {
+    if (typeof window === 'undefined') return;
+    const cfg = this.saasBillingConfig() || {};
+    const emitterName = cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.';
+    const emitterRuc = cfg.emitterRuc || '20612026387';
+    const emitterAddress = cfg.emitterAddress || 'Lima, Perú';
+    const docTypeCode = inv.documentType === 'BOLETA' ? '03' : '01';
+    const docTitle = inv.documentType === 'BOLETA' ? 'BOLETA DE VENTA ELECTRÓNICA' : 'FACTURA ELECTRÓNICA';
+    const clientDocType = String(inv.tenantRuc || '').length === 11 ? '6' : '1';
+    const issuedDate = inv.issuedAt ? new Date(inv.issuedAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const subtotal = Number(inv.subtotal ?? (Number(inv.total || 0) / 1.18)).toFixed(2);
+    const igv = Number(inv.igv ?? (Number(inv.total || 0) - Number(subtotal))).toFixed(2);
+    const total = Number(inv.total || 0).toFixed(2);
+
+    const qrText = `${emitterRuc}|${docTypeCode}|${inv.series || 'F001'}|${inv.correlative || '00000001'}|${igv}|${total}|${issuedDate}|${clientDocType}|${inv.tenantRuc || ''}|`;
+    let qrDataUrl = '';
+    try {
+      const qrMod: any = await import('qrcode');
+      const QRCode = qrMod.default || qrMod;
+      qrDataUrl = await QRCode.toDataURL(qrText, { width: format === 'TICKET_80' ? 140 : 120, margin: 1 });
+    } catch { }
+
+    const win = window.open('', '_blank', format === 'TICKET_80' ? 'width=380,height=720' : 'width=900,height=760');
+    if (!win) {
+      this.alertService.warning('Ventana bloqueada', 'Permite las ventanas emergentes para generar el PDF / Ticket.');
+      return;
+    }
+
+    const html = format === 'TICKET_80'
+      ? `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - Ticket 80mm</title>
+        <style>
+          @page { size: 80mm auto; margin: 3mm; }
+          body { font-family: 'Courier New', monospace; width: 74mm; margin: 0 auto; padding: 6px 2px; color: #111827; font-size: 11px; line-height: 1.35; }
+          .c { text-align: center; }
+          .r { text-align: right; }
+          .b { font-weight: 700; }
+          .sep { border-top: 1px dashed #9ca3af; margin: 7px 0; }
+          table { width: 100%; border-collapse: collapse; font-size: 11px; }
+          td { padding: 2px 0; vertical-align: top; }
+        </style></head><body>
+        <div class="c">
+          <div class="b" style="font-size:12px;">${emitterName}</div>
+          <div>RUC: ${emitterRuc}</div>
+          <div style="font-size:10px;">${emitterAddress}</div>
+        </div>
+        <div class="sep"></div>
+        <div class="c">
+          <div class="b">${docTitle}</div>
+          <div class="b" style="font-size:13px;">${inv.number}</div>
+          <div>Fecha: ${issuedDate}</div>
+        </div>
+        <div class="sep"></div>
+        <div><span class="b">Cliente:</span> ${inv.tenantBusinessName || ''}</div>
+        <div><span class="b">RUC/Doc:</span> ${inv.tenantRuc || ''}</div>
+        <div><span class="b">Moneda:</span> ${inv.currency || 'PEN'}</div>
+        <div class="sep"></div>
+        <table>
+          <thead><tr><td class="b">Descripción</td><td class="r b">Importe</td></tr></thead>
+          <tbody><tr><td>1 x ${inv.description || 'Suscripción SaaS'}</td><td class="r">S/ ${total}</td></tr></tbody>
+        </table>
+        <div class="sep"></div>
+        <table>
+          <tr><td>OP. GRAVADA</td><td class="r">S/ ${subtotal}</td></tr>
+          <tr><td>IGV (18%)</td><td class="r">S/ ${igv}</td></tr>
+          <tr class="b" style="font-size:13px;"><td>TOTAL A PAGAR</td><td class="r">S/ ${total}</td></tr>
+        </table>
+        <div class="sep"></div>
+        <div class="c">
+          ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;margin:4px auto;display:block;" />` : ''}
+          <div style="font-size:10px;">Estado SUNAT: ${inv.sunatStatus || 'EMITIDO'}</div>
+          <div style="font-size:9px;margin-top:3px;">Representación impresa del Comprobante Electrónico.</div>
+        </div>
+        <script>window.onload = function(){ window.print(); };</script>
+        </body></html>`
+      : `<!doctype html><html><head><meta charset="utf-8"><title>${inv.number} - PDF A4</title>
+        <style>
+          @page { size: A4; margin: 14mm; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; }
+          .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; }
+          .box { border: 1.5px solid #1e293b; border-radius: 10px; padding: 12px 18px; text-align: center; min-width: 220px; }
+          .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: #f8fafc; }
+          table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
+          table.items th { background: #0f172a; color: #fff; text-align: left; padding: 8px 10px; font-size: 11px; }
+          table.items td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; }
+          .totals { margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+          .totals table { width: 260px; border-collapse: collapse; }
+          .totals td { padding: 5px 8px; }
+        </style></head><body>
+        <div class="head">
+          <div>
+            <div style="font-size:16px;font-weight:700;">${emitterName}</div>
+            <div style="color:#475569;margin-top:4px;">${emitterAddress}</div>
+            <div style="color:#475569;margin-top:2px;">Plataforma SaaS YupayCloud</div>
+          </div>
+          <div class="box">
+            <div style="font-weight:700;">RUC ${emitterRuc}</div>
+            <div style="font-size:13px;font-weight:700;margin:4px 0;color:#2563eb;">${docTitle}</div>
+            <div style="font-size:15px;font-weight:700;">${inv.number}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div><strong>Señor(es):</strong> ${inv.tenantBusinessName || ''}</div>
+          <div style="margin-top:4px;"><strong>RUC / Documento:</strong> ${inv.tenantRuc || ''} &nbsp;|&nbsp; <strong>Fecha Emisión:</strong> ${issuedDate} &nbsp;|&nbsp; <strong>Moneda:</strong> ${inv.currency || 'PEN'}</div>
+        </div>
+        <table class="items">
+          <thead><tr><th>Cant.</th><th>Unidad</th><th>Descripción</th><th style="text-align:right;">V. Unit</th><th style="text-align:right;">Total</th></tr></thead>
+          <tbody><tr><td>1</td><td>NIU</td><td>${inv.description || 'Suscripción SaaS'}</td><td style="text-align:right;">S/ ${subtotal}</td><td style="text-align:right;">S/ ${total}</td></tr></tbody>
+        </table>
+        <div class="totals">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:96px;height:96px;border:1px solid #e2e8f0;border-radius:6px;padding:4px;" />` : ''}
+            <div style="font-size:11px;color:#475569;max-width:300px;">
+              <div><strong>Estado SUNAT:</strong> ${inv.sunatStatus || 'EMITIDO'}</div>
+              <div style="margin-top:4px;">Representación impresa del Comprobante de Pago Electrónico emitido bajo normativa SUNAT UBL 2.1.</div>
+            </div>
+          </div>
+          <table>
+            <tr><td>Op. Gravada</td><td style="text-align:right;">S/ ${subtotal}</td></tr>
+            <tr><td>IGV (18%)</td><td style="text-align:right;">S/ ${igv}</td></tr>
+            <tr style="border-top:2px solid #0f172a;font-weight:700;font-size:14px;"><td>Importe Total</td><td style="text-align:right;">S/ ${total}</td></tr>
+          </table>
+        </div>
+        <script>window.onload = function(){ window.print(); };</script>
+        </body></html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+
+  async sendSaasInvoiceByEmail(inv: any): Promise<void> {
+    const tenant = this.tenants().find((t) => t.id === inv.tenantId);
+    const defaultEmail = tenant?.contactEmail || '';
+    const res = await this.alertService.fire({
+      title: `Enviar ${inv.number} por Correo`,
+      input: 'email',
+      inputLabel: 'Correo electrónico de destino',
+      inputValue: defaultEmail,
+      inputPlaceholder: 'cliente@empresa.com',
+      showCancelButton: true,
+      confirmButtonText: 'Enviar correo',
+      cancelButtonText: 'Cancelar',
+    });
+    if (!res.isConfirmed || !res.value) return;
+
+    const toEmail = String(res.value).trim();
+    this.tenantsService.sendInvoiceByEmail(inv.id, toEmail).subscribe({
+      next: (r) => {
+        if (r.simulated) {
+          const subject = encodeURIComponent(`Comprobante Electrónico ${inv.number} - ${inv.tenantBusinessName}`);
+          const body = encodeURIComponent(
+            `Estimado cliente (${inv.tenantBusinessName} - RUC ${inv.tenantRuc}),\n\n` +
+            `Adjuntamos el detalle de su comprobante electrónico ${inv.number}:\n` +
+            `- Concepto: ${inv.description}\n` +
+            `- Total: S/ ${Number(inv.total || 0).toFixed(2)}\n` +
+            `- Estado SUNAT: ${inv.sunatStatus}\n\nSaludos,\nYupayCloud`
+          );
+          window.open(`mailto:${encodeURIComponent(toEmail)}?subject=${subject}&body=${body}`, '_blank');
+          this.alertService.info('Envío preparado', 'SMTP no está configurado en el servidor; se abrió tu cliente de correo con los datos listos.');
+        } else {
+          this.alertService.success('Correo enviado', r.message || `Comprobante ${inv.number} enviado a ${toEmail}.`);
+        }
+      },
+      error: (err) => this.alertService.error('Error al enviar', err.error?.message || 'No se pudo enviar el correo.'),
+    });
+  }
+
+  async sendSaasInvoiceByWhatsApp(inv: any): Promise<void> {
+    const tenant = this.tenants().find((t) => t.id === inv.tenantId);
+    const defaultPhone = tenant?.contactPhone || '';
+    const res = await this.alertService.fire({
+      title: `Enviar ${inv.number} por WhatsApp`,
+      input: 'text',
+      inputLabel: 'Número de WhatsApp (ej. 959464155)',
+      inputValue: defaultPhone,
+      inputPlaceholder: '9XXXXXXXX',
+      showCancelButton: true,
+      confirmButtonText: 'Abrir WhatsApp',
+      cancelButtonText: 'Cancelar',
+    });
+    if (!res.isConfirmed || !res.value) return;
+
+    const digits = String(res.value).replace(/\D/g, '');
+    const waPhone = digits.length === 9 && digits.startsWith('9') ? `51${digits}` : digits;
+    if (waPhone.length < 9) {
+      this.alertService.error('Número inválido', 'Ingresa un número de WhatsApp válido.');
+      return;
+    }
+
+    const cfg = this.saasBillingConfig() || {};
+    const emitterName = cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.';
+    const text =
+      `*${emitterName}*\n` +
+      `*COMPROBANTE ELECTRÓNICO ${inv.number}*\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n` +
+      `Empresa: ${inv.tenantBusinessName}\n` +
+      `RUC: ${inv.tenantRuc}\n` +
+      `Concepto: ${inv.description}\n` +
+      `Total: *S/ ${Number(inv.total || 0).toFixed(2)}*\n` +
+      `Estado SUNAT: ${inv.sunatStatus}`;
+
+    window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
   async onIssueSaasInvoice(): Promise<void> {
     if (!this.newSaasInvoice.tenantId || this.newSaasInvoice.amount <= 0) {
       this.alertService.error('Datos incompletos', 'Selecciona una empresa y un monto válido.');

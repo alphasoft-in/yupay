@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import bcrypt from 'bcrypt';
+import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma.js';
 import { AuthRequest, authenticate, requireSuperAdmin } from '../../middleware/auth.js';
@@ -839,6 +840,86 @@ router.get('/invoices/:id/cdr', async (req: AuthRequest, res: Response): Promise
     res.send(buf);
   } catch {
     res.status(500).json({ success: false, message: 'Error al descargar CDR.' });
+  }
+});
+
+// POST /api/v1/superadmin/invoices/:id/send-email
+router.post('/invoices/:id/send-email', async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const invoices = await getSaasConfigJson<any[]>('SAAS_INVOICES_HISTORY', []);
+    const inv = invoices.find((i) => i.id === req.params.id);
+    if (!inv) {
+      res.status(404).json({ success: false, message: 'Comprobante no encontrado.' });
+      return;
+    }
+
+    const toEmail = String(req.body?.email || '').trim();
+    if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail)) {
+      res.status(400).json({ success: false, message: 'Ingrese un correo electrónico válido.' });
+      return;
+    }
+
+    const cfg = await getSaasConfigJson<any>('SAAS_ELECTRONIC_BILLING_CONFIG', {});
+    const emitterName = cfg.emitterBusinessName || 'ALPHASOFT INNOVATION TECHNOLOGY E.I.R.L.';
+    const emitterRuc = cfg.emitterRuc || '20612026387';
+    const host = process.env.SMTP_HOST || '';
+    const user = process.env.SMTP_USER || '';
+    const pass = process.env.SMTP_PASS || '';
+
+    if (!host || !user || !pass) {
+      res.json({
+        success: true,
+        simulated: true,
+        message: `SMTP no configurado en el servidor. Se preparó el envío para ${toEmail}.`,
+      });
+      return;
+    }
+
+    const attachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+    if (inv.xmlS3Uri) {
+      const xmlBuf = await downloadBufferFromS3(inv.xmlS3Uri).catch(() => null);
+      if (xmlBuf) attachments.push({ filename: `${inv.number}.xml`, content: xmlBuf, contentType: 'application/xml' });
+    }
+    if (inv.cdrS3Uri) {
+      const cdrBuf = await downloadBufferFromS3(inv.cdrS3Uri).catch(() => null);
+      if (cdrBuf) attachments.push({ filename: `R-${inv.number}.xml`, content: cdrBuf, contentType: 'application/xml' });
+    }
+
+    const transporter = nodemailer.createTransport({
+      host,
+      port: parseInt(process.env.SMTP_PORT || '587', 10),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: { user, pass },
+    });
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+        <h2 style="margin: 0 0 6px; font-size: 18px; color: #0f172a;">Comprobante Electrónico ${inv.number}</h2>
+        <p style="margin: 0 0 16px; font-size: 13px; color: #64748b;">Emisor: ${emitterName} (RUC ${emitterRuc})</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+          <tr><td style="padding: 6px 0; color: #64748b;">Cliente:</td><td style="padding: 6px 0; text-align: right;">${inv.tenantBusinessName} (RUC ${inv.tenantRuc})</td></tr>
+          <tr><td style="padding: 6px 0; color: #64748b;">Tipo:</td><td style="padding: 6px 0; text-align: right;">${inv.documentType}</td></tr>
+          <tr><td style="padding: 6px 0; color: #64748b;">Concepto:</td><td style="padding: 6px 0; text-align: right;">${inv.description}</td></tr>
+          <tr><td style="padding: 6px 0; color: #64748b;">Op. Gravada:</td><td style="padding: 6px 0; text-align: right;">S/ ${Number(inv.subtotal || 0).toFixed(2)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #64748b;">IGV (18%):</td><td style="padding: 6px 0; text-align: right;">S/ ${Number(inv.igv || 0).toFixed(2)}</td></tr>
+          <tr style="border-top: 1px solid #e2e8f0;"><td style="padding: 10px 0; font-weight: bold;">Total:</td><td style="padding: 10px 0; text-align: right; font-weight: bold;">S/ ${Number(inv.total || 0).toFixed(2)}</td></tr>
+        </table>
+        <p style="font-size: 12px; color: #64748b; margin: 0;">Estado SUNAT: <strong>${inv.sunatStatus}</strong>${attachments.length ? ' · Se adjuntan XML/CDR oficiales.' : ''}</p>
+      </div>
+    `;
+
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || `"${emitterName}" <${user}>`,
+      to: toEmail,
+      subject: `Comprobante Electrónico ${inv.number} - ${emitterName}`,
+      html,
+      attachments,
+    });
+
+    res.json({ success: true, simulated: false, message: `Comprobante ${inv.number} enviado a ${toEmail}.` });
+  } catch (error: any) {
+    console.error('[SuperAdmin] Error enviando comprobante por correo:', error);
+    res.status(500).json({ success: false, message: error?.message || 'Error al enviar comprobante por correo.' });
   }
 });
 

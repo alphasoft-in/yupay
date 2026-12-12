@@ -218,6 +218,14 @@ export class TenantsService {
     });
   }
 
+  sendInvoiceByEmail(id: string, email: string): Observable<{ success: boolean; simulated?: boolean; message: string }> {
+    return this.http.post<{ success: boolean; simulated?: boolean; message: string }>(
+      `${this.apiUrl}/invoices/${id}/send-email`,
+      { email },
+      { headers: this.getHeaders() }
+    );
+  }
+
   getSaasNotifications(): Observable<{ success: boolean; data: any[] }> {
     return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/notifications`, { headers: this.getHeaders() });
   }
