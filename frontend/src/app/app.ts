@@ -325,7 +325,7 @@ export class App implements OnInit {
           localStorage.setItem('piorico_custom_rbac_matrix', JSON.stringify(res.data));
         }
         this.isEditingRbacMatrix.set(false);
-        this.showToast('Matriz RBAC guardada en PostgreSQL y aplicada en vivo en backend y UI.', 'success');
+        this.showToast('Matriz RBAC guardada y aplicada correctamente.', 'success');
       },
       error: (err) => {
         this.isEditingRbacMatrix.set(false);
@@ -343,7 +343,7 @@ export class App implements OnInit {
       next: (res) => {
         const rows = (res.success && Array.isArray(res.data)) ? res.data : JSON.parse(JSON.stringify(DEFAULT_RBAC_MATRIX));
         this.rbacMatrix.set(rows);
-        this.showToast('Matriz de permisos restaurada en PostgreSQL a los valores predeterminados SUNAT/SUNAFIL.', 'info');
+        this.showToast('Matriz de permisos restaurada a los valores predeterminados SUNAT/SUNAFIL.', 'info');
       },
       error: () => {
         this.rbacMatrix.set(JSON.parse(JSON.stringify(DEFAULT_RBAC_MATRIX)));
@@ -3228,7 +3228,7 @@ export class App implements OnInit {
         if (res.success && res.data) {
           if (editId) {
             this.salaryAdvances.update(list => list.map(a => a.id === editId ? res.data : a));
-            this.alertService.success('Adelanto Actualizado', 'El adelanto ha sido modificado en PostgreSQL exitosamente.');
+            this.alertService.success('Adelanto Actualizado', 'El adelanto ha sido actualizado correctamente.');
           } else {
             this.salaryAdvances.update(list => [res.data, ...list]);
             this.alertService.success('Adelanto Registrado', `Se registró el adelanto ${res.data.code} por S/ ${amount.toFixed(2)} a favor de ${emp.fullName}.`);
@@ -3262,7 +3262,7 @@ export class App implements OnInit {
             this.salaryAdvances.update(list => list.filter(a => a.id !== adv.id));
             this.saveAdvancesData();
             this.loadTenantDashboard(tenantId);
-            this.alertService.success('Eliminado', `El adelanto ${adv.code} ha sido eliminado de PostgreSQL.`);
+            this.alertService.success('Eliminado', `El adelanto ${adv.code} ha sido eliminado correctamente.`);
           },
           error: (err) => {
             this.alertService.error('Error', err.error?.message || 'No se pudo eliminar el adelanto.');
@@ -3441,7 +3441,7 @@ export class App implements OnInit {
         if (res.success && res.data) {
           if (editId) {
             this.vales.update(list => list.map(v => v.id === editId ? res.data : v));
-            this.alertService.success('Vale Actualizado', 'El vale ha sido modificado en PostgreSQL exitosamente.');
+            this.alertService.success('Vale Actualizado', 'El vale ha sido actualizado correctamente.');
           } else {
             this.vales.update(list => [res.data, ...list]);
             this.alertService.success('Vale Registrado', `Se emitió el vale ${res.data.code} por S/ ${amount.toFixed(2)}.`);
@@ -3475,7 +3475,7 @@ export class App implements OnInit {
             this.vales.update(list => list.filter(v => v.id !== vale.id));
             this.saveValesData();
             this.loadTenantDashboard(tenantId);
-            this.alertService.success('Eliminado', `El vale ${vale.code} ha sido eliminado de PostgreSQL.`);
+            this.alertService.success('Eliminado', `El vale ${vale.code} ha sido eliminado correctamente.`);
           },
           error: (err) => {
             this.alertService.error('Error', err.error?.message || 'No se pudo eliminar el vale.');
@@ -3837,7 +3837,7 @@ export class App implements OnInit {
 
           this.isMovementModalOpen.set(false);
           const actionDesc = type === 'ENTRADA' ? 'Entrada registrada' : (type.startsWith('SALIDA') ? 'Despacho registrado' : 'Movimiento guardado');
-          this.showToast(`${actionDesc} en PostgreSQL. Stock de ${updatedItem.name}: ${updatedItem.currentStock} ${updatedItem.unit}.`);
+          this.showToast(`${actionDesc} correctamente. Stock de ${updatedItem.name}: ${updatedItem.currentStock} ${updatedItem.unit}.`);
           this.loadTenantDashboard(tenantId);
           if (type.startsWith('SALIDA')) this.loadControlData();
 
@@ -3945,7 +3945,7 @@ export class App implements OnInit {
             const updated = this.warehouseItems().map(item => item.id === savedItem.id ? savedItem : item);
             this.warehouseItems.set(updated);
             localStorage.setItem('piorico_warehouse_items', JSON.stringify(updated));
-            this.showToast(`Insumo "${savedItem.name}" actualizado en PostgreSQL.`);
+            this.showToast(`Insumo "${savedItem.name}" actualizado correctamente.`);
 
             if (this.returnToDetailModal()) {
               this.selectedDetailItem.set(savedItem);
@@ -3959,7 +3959,7 @@ export class App implements OnInit {
             const updated = [...this.warehouseItems(), savedItem];
             this.warehouseItems.set(updated);
             localStorage.setItem('piorico_warehouse_items', JSON.stringify(updated));
-            this.showToast(`Insumo "${savedItem.name}" creado en PostgreSQL.`);
+            this.showToast(`Insumo "${savedItem.name}" creado correctamente.`);
           }
           this.loadTenantDashboard(tenantId);
           this.isItemModalOpen.set(false);
@@ -5651,7 +5651,7 @@ export class App implements OnInit {
       });
     }
 
-    this.syncAllSettingsToBackend('Identidad y datos de empresa guardados en PostgreSQL con éxito.');
+    this.syncAllSettingsToBackend('Identidad y datos de empresa guardados correctamente.');
   }
 
   savePayrollSettings(): void {
@@ -5667,7 +5667,7 @@ export class App implements OnInit {
     localStorage.setItem('param_sctr_pct', String(this.editSctrPct()));
     localStorage.setItem('param_working_days', String(this.editWorkingDays()));
     localStorage.setItem('param_weekly_hours', String(this.editWeeklyHours()));
-    this.syncAllSettingsToBackend('Parámetros de planilla y leyes laborales sincronizados en PostgreSQL.');
+    this.syncAllSettingsToBackend('Parámetros de planilla y leyes laborales guardados correctamente.');
   }
 
   saveAttendanceSettings(): void {
@@ -5774,7 +5774,7 @@ export class App implements OnInit {
           this.currentPasswordInput.set('');
           this.newPasswordInput.set('');
           this.confirmPasswordInput.set('');
-          this.syncAllSettingsToBackend(res.message || 'Contraseña actualizada en PostgreSQL con éxito.');
+          this.syncAllSettingsToBackend(res.message || 'Contraseña actualizada correctamente.');
         },
         error: (err) => {
           this.showToast(err.error?.message || 'Error al actualizar contraseña en el servidor.', 'error');
@@ -11532,7 +11532,7 @@ export class App implements OnInit {
         this.isSavingEnrollment.set(false);
         this.alertService.success(
           'Biometría Facial Guardada',
-          `La fotografía facial de ${emp.fullName} quedó guardada permanentemente en PostgreSQL.`
+          `La fotografía facial de ${emp.fullName} se ha guardado correctamente.`
         );
         this.closeBiometricEnrollModal();
       },
@@ -11540,7 +11540,7 @@ export class App implements OnInit {
         this.isSavingEnrollment.set(false);
         this.alertService.error(
           'Error al Guardar Fotografía',
-          err.error?.message || 'No se pudo guardar el perfil biométrico en la base de datos.'
+          err.error?.message || 'No se pudo guardar el perfil biométrico. Por favor, inténtalo nuevamente.'
         );
       }
     });
