@@ -13,6 +13,7 @@ import {
 } from '../../middleware/auth.js';
 import { createIpRateLimiter } from '../../lib/rate-limit.js';
 import { resolvePlanMaxEmployees } from '../../lib/saas-config.js';
+import { notificationService } from '../tenant/notification.service.js';
 
 const router = Router();
 const loginRateLimiter = createIpRateLimiter({
@@ -489,6 +490,19 @@ router.post('/register', registerRateLimiter, async (req, res: Response): Promis
     });
 
     recordUserActivity(user.id);
+
+    await Promise.race([
+      notificationService.sendNewTenantAlertEmail({
+        ruc: tenant.ruc,
+        businessName: tenant.businessName,
+        tradeName: tenant.tradeName,
+        adminEmail: user.email,
+        contactPhone: tenant.contactPhone,
+        plan: tenant.plan,
+        status: tenant.status,
+      }).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 3500)),
+    ]);
 
     const token = jwt.sign(
       {

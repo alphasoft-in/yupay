@@ -231,6 +231,78 @@ export class NotificationService {
   }
 
   /**
+   * Notifica a los administradores SaaS cuando una nueva empresa se registra en YupayCloud
+   */
+  public async sendNewTenantAlertEmail(params: {
+    ruc: string;
+    businessName: string;
+    tradeName?: string | null;
+    adminEmail: string;
+    contactPhone?: string | null;
+    plan: string;
+    status: string;
+  }): Promise<{ status: 'SENT' | 'SIMULATED' | 'FAILED'; error?: string }> {
+    const recipients = (
+      process.env.SAAS_ALERT_EMAILS ||
+      'rtipiani@gmail.com, hola@alphasoftinnovation.com'
+    )
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean);
+
+    if (recipients.length === 0) return { status: 'SIMULATED' };
+
+    const registeredAt = new Date().toLocaleString('es-PE', {
+      timeZone: 'America/Lima',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+
+    const subject = `Nueva empresa registrada en YupayCloud: ${params.businessName} (RUC ${params.ruc})`;
+    const from = process.env.SMTP_FROM || `"YupayCloud SaaS" <no-reply@yupaycloud.com>`;
+    const html = `
+      <div style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:580px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#ffffff;">
+        <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
+          <p style="margin:0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;">YupayCloud SaaS · Notificación de Registro</p>
+          <h2 style="margin:6px 0 0;font-size:18px;font-weight:600;">Nueva Empresa Registrada</h2>
+        </div>
+        <div style="padding:22px 24px;color:#1e293b;font-size:13.5px;line-height:1.55;">
+          <p style="margin:0 0 14px;">Se ha registrado una nueva empresa en la plataforma:</p>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <tr><td style="padding:7px 0;color:#64748b;width:160px;">Razón Social:</td><td style="padding:7px 0;font-weight:600;">${escapeHtml(params.businessName)}</td></tr>
+            <tr><td style="padding:7px 0;color:#64748b;">RUC:</td><td style="padding:7px 0;font-family:monospace;">${escapeHtml(params.ruc)}</td></tr>
+            <tr><td style="padding:7px 0;color:#64748b;">Correo Acceso:</td><td style="padding:7px 0;">${escapeHtml(params.adminEmail)}</td></tr>
+            ${params.contactPhone ? `<tr><td style="padding:7px 0;color:#64748b;">Teléfono:</td><td style="padding:7px 0;">${escapeHtml(params.contactPhone)}</td></tr>` : ''}
+            <tr><td style="padding:7px 0;color:#64748b;">Plan / Estado:</td><td style="padding:7px 0;">${escapeHtml(params.plan)} (${escapeHtml(params.status)})</td></tr>
+            <tr><td style="padding:7px 0;color:#64748b;">Fecha (Lima):</td><td style="padding:7px 0;">${escapeHtml(registeredAt)}</td></tr>
+          </table>
+        </div>
+        <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:12px 24px;font-size:11.5px;color:#64748b;">
+          YupayCloud — Notificación automática de alta SaaS
+        </div>
+      </div>
+    `;
+
+    if (this.isConfigured && this.transporter) {
+      try {
+        await this.transporter.sendMail({
+          from,
+          to: recipients.join(', '),
+          subject,
+          html,
+        });
+        return { status: 'SENT' };
+      } catch (err: any) {
+        console.error('[SMTP] Error enviando alerta de nuevo registro SaaS:', err);
+        return { status: 'FAILED', error: err?.message || 'Error SMTP' };
+      }
+    }
+
+    console.log(`[SIMULACIÓN DE CORREO] Alerta nuevo registro -> ${recipients.join(', ')} | ${subject}`);
+    return { status: 'SIMULATED' };
+  }
+
+  /**
    * Procesa el envío masivo de boletas por Periodo de Planilla
    */
   public async processBulkDispatch(
