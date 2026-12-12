@@ -405,6 +405,7 @@ export interface TenantOperationalSettings {
   onpPct: number;
   vidaLeyPct: number;
   sctrPct: number;
+  afpInsuranceCap: number;
   afpRates: AfpRatesMap;
   workingDays: number;
   weeklyHours: number;
@@ -444,6 +445,7 @@ export const DEFAULT_TENANT_SETTINGS: TenantOperationalSettings = {
   onpPct: 13.0,
   vidaLeyPct: 0.7,
   sctrPct: 1.23,
+  afpInsuranceCap: 12732.70,
   afpRates: {
     INTEGRA: { ...DEFAULT_AFP_RATES.INTEGRA },
     PRIMA: { ...DEFAULT_AFP_RATES.PRIMA },
@@ -614,12 +616,14 @@ export async function getEffectiveTenantSettings(tenantId: string): Promise<Tena
       const essalud = getVal('ESSALUD_REGULAR');
       const onp = getVal('ONP_PERCENTAGE');
       const asigPct = getVal('ASIGNACION_FAMILIAR_PCT');
+      const afpTope = getVal('AFP_TOPE_SEGURO');
 
       if (rmv) settings.rmv = rmv;
       if (uit) settings.uit = uit;
       if (essalud) settings.essaludPct = Math.round(essalud * 10000) / 100;
       if (onp) settings.onpPct = Math.round(onp * 10000) / 100;
       if (rmv && asigPct) settings.asigFam = Math.round(rmv * asigPct * 100) / 100;
+      if (afpTope && afpTope > 0) settings.afpInsuranceCap = afpTope;
     } catch {
       // Fallback
     }

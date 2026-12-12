@@ -781,10 +781,12 @@ export class App implements OnInit {
       const onpRate = (Number(this.editOnpPct()) || 13.0) / 100;
       return Math.round(pensionBase * onpRate * 100) / 100;
     }
+    const isQuincenal = det?.payrollPeriod?.periodCode?.includes('-Q') || this.selectedPeriodCode().includes('-Q');
+    const rmaCap = this.getAfpInsuranceCap(Boolean(isQuincenal));
     const afpMap = this.editAfpRates() as Record<string, { fondo: number; seguro: number; comision: number }>;
     const afpCfg = afpMap[det.employee.pensionSystem] || { fondo: 10.0, seguro: 1.37, comision: 1.55 };
     const fondo = pensionBase * ((Number(afpCfg.fondo) || 10.0) / 100);
-    const seguro = pensionBase * ((Number(afpCfg.seguro) || 1.37) / 100);
+    const seguro = Math.min(pensionBase, rmaCap) * ((Number(afpCfg.seguro) || 1.37) / 100);
     const comision = det.employee.afpCommissionType === 'FLUJO' ? (pensionBase * ((Number(afpCfg.comision) || 0) / 100)) : 0;
     return Math.round((fondo + seguro + comision) * 100) / 100;
   });
@@ -5038,6 +5040,12 @@ export class App implements OnInit {
     return `${mName} ${year} (Mes Completo)`;
   });
 
+  private getAfpInsuranceCap(isQuincenal: boolean): number {
+    const param = this.legalParameters().find((p) => p.parameterKey === 'AFP_TOPE_SEGURO');
+    const monthlyCap = param && Number(param.numericValue) > 0 ? Number(param.numericValue) : 12732.70;
+    return isQuincenal ? monthlyCap / 2 : monthlyCap;
+  }
+
   currentPeriodNetSalary = computed(() => {
     const period = this.selectedPayrollPeriod();
     if (period && period.totalNetSalary > 0) {
@@ -5052,29 +5060,80 @@ export class App implements OnInit {
     if (dash && dash > 0) return dash;
     const emps = this.tenantEmployees().filter(e => e.status === 'ACTIVE');
     if (emps.length > 0) {
+      const curCode = this.selectedPeriodCode();
+      const isQ1 = curCode.endsWith('-Q1');
+      const isQ2 = curCode.endsWith('-Q2');
+      const isQuincenal = isQ1 || isQ2;
+      const periodFactor = isQuincenal ? 0.5 : 1;
+
+      const baseYm = curCode.replace(/-Q[12]$/, '');
+      const [yStr, mStr] = baseYm.split('-');
+      const yNum = parseInt(yStr, 10) || new Date().getFullYear();
+      const mNum = parseInt(mStr, 10) || (new Date().getMonth() + 1);
+      const mm = String(mNum).padStart(2, '0');
+      const lastDay = new Date(yNum, mNum, 0).getDate();
+      const pStart = isQ2 ? `${yNum}-${mm}-16` : `${yNum}-${mm}-01`;
+      const pEnd = isQ1 ? `${yNum}-${mm}-15` : `${yNum}-${mm}-${String(lastDay).padStart(2, '0')}`;
+
       const asigFamVal = Number(this.editAsigFam()) || 123;
       const onpRate = (Number(this.editOnpPct()) || 13.0) / 100;
       const afpMap = this.editAfpRates() as Record<string, { fondo: number; seguro: number; comision: number }>;
-      const totalNet = emps.reduce((acc, e) => {
-        const remGross = (Number(e.basicSalary) || 0)
-          + (e.hasFamilyAllowance ? asigFamVal : 0)
-          + (Number(e.fixedBonus) || 0)
-          + (Number(e.fixedCommission) || 0);
-        const nonRem = Number(e.mobilityAllowance) || 0;
+      const rmaCap = this.getAfpInsuranceCap(isQuincenal);
+      const workingDays = Number(this.editWorkingDays()) || 30;
+      const dailyHours = Math.max(1, (Number(this.editWeeklyHours()) || 48) / 6);
+      const deductLate = this.editDeductLateFromPayroll();
+
+      const periodAtt = this.attendanceRecords().filter((a) => {
+        const d = String(a.date || '').slice(0, 10);
+        return d >= pStart && d <= pEnd;
+      });
+      const pendingAdvList = this.salaryAdvances().filter((a) => a.status === 'PENDING' && (!a.date || String(a.date).slice(0, 10) <= pEnd));
+      const pendingValesList = this.vales().filter((v) => v.status === 'PENDING' && v.hasEmployee && v.isDeductibleFromLiquidation && (!v.date || String(v.date).slice(0, 10) <= pEnd));
+
+      let totalNet = emps.reduce((acc, e) => {
+        const basic = Math.round(((Number(e.basicSalary) || 0) * periodFactor) * 100) / 100;
+        const fam = e.hasFamilyAllowance ? Math.round((asigFamVal * periodFactor) * 100) / 100 : 0;
+        const bonus = Math.round(((Number(e.fixedBonus) || 0) * periodFactor) * 100) / 100;
+        const comm = Math.round(((Number(e.fixedCommission) || 0) * periodFactor) * 100) / 100;
+        const nonRem = Math.round(((Number(e.mobilityAllowance) || 0) * periodFactor) * 100) / 100;
+        const remGross = Math.round((basic + fam + bonus + comm) * 100) / 100;
+
+        // Incidencias de asistencia del periodo (faltas y tardanzas)
+        const empAtt = periodAtt.filter((a) => a.employeeId === e.id);
+        const absences = empAtt.filter((a) => a.status === 'ABSENT').length;
+        const lateMins = empAtt.reduce((s, a) => s + (Number(a.lateMinutes) || 0) + (Number(a.earlyLeaveMinutes) || 0), 0);
+        const valorDia = (Number(e.basicSalary) || 0) / workingDays;
+        const valorHora = valorDia / dailyHours;
+        const absenceDed = Math.round(absences * valorDia * 100) / 100;
+        const tardinessDed = (deductLate && lateMins > 0) ? Math.round((lateMins / 60) * valorHora * 100) / 100 : 0;
+
+        const pensionBase = Math.max(0, Math.round((remGross - absenceDed - tardinessDed) * 100) / 100);
         let pensionDed = 0;
         if (e.pensionSystem === 'ONP') {
-          pensionDed = Math.round(remGross * onpRate * 100) / 100;
+          pensionDed = Math.round(pensionBase * onpRate * 100) / 100;
         } else {
           const afpCfg = afpMap[e.pensionSystem || 'INTEGRA'] || { fondo: 10.0, seguro: 1.37, comision: 1.55 };
-          const fondo = Math.round(remGross * ((Number(afpCfg.fondo) || 10.0) / 100) * 100) / 100;
-          const seguro = Math.round(remGross * ((Number(afpCfg.seguro) || 1.37) / 100) * 100) / 100;
+          const fondo = Math.round(pensionBase * ((Number(afpCfg.fondo) || 10.0) / 100) * 100) / 100;
+          const seguro = Math.round(Math.min(pensionBase, rmaCap) * ((Number(afpCfg.seguro) || 1.37) / 100) * 100) / 100;
           const comision = e.afpCommissionType === 'FLUJO'
-            ? Math.round(remGross * ((Number(afpCfg.comision) || 0) / 100) * 100) / 100
+            ? Math.round(pensionBase * ((Number(afpCfg.comision) || 0) / 100) * 100) / 100
             : 0;
           pensionDed = Math.round((fondo + seguro + comision) * 100) / 100;
         }
-        return acc + Math.max(0, Math.round((remGross + nonRem - pensionDed) * 100) / 100);
+
+        const empAdvDed = pendingAdvList.filter((a) => a.employeeId === e.id).reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const empValeDed = pendingValesList.filter((v) => v.employeeId === e.id).reduce((s, v) => s + (Number(v.amount) || 0), 0);
+        const totalDed = absenceDed + tardinessDed + pensionDed + empAdvDed + empValeDed;
+        return acc + Math.max(0, Math.round((remGross + nonRem - totalDed) * 100) / 100);
       }, 0);
+
+      // Si aún no se cargaron las listas locales de adelantos/vales, descontar los totales del dashboard
+      if (this.salaryAdvances().length === 0) {
+        totalNet = Math.max(0, totalNet - (Number(this.tenantDashboardData()?.metrics?.pendingAdvancesAmount) || 0));
+      }
+      if (this.vales().length === 0) {
+        totalNet = Math.max(0, totalNet - (Number(this.tenantDashboardData()?.metrics?.pendingValesAmount) || 0));
+      }
       return Math.round(totalNet * 100) / 100;
     }
     return 0;

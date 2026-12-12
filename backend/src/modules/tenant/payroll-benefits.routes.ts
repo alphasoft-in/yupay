@@ -481,8 +481,10 @@ payrollBenefitsRouter.post('/payroll/calculate', requireModuleAccess('payroll', 
       if (emp.pensionSystem === 'ONP') {
         onpDed = Math.round(pensionBase * pRates.fondo * 100) / 100;
       } else {
+        const insuranceCap = (Number(settings.afpInsuranceCap) || 12732.70) / (isQuincenal ? 2 : 1);
+        const insuranceBase = Math.min(pensionBase, insuranceCap);
         afpFund = Math.round(pensionBase * pRates.fondo * 100) / 100;
-        afpSec = Math.round(pensionBase * pRates.seguro * 100) / 100;
+        afpSec = Math.round(insuranceBase * pRates.seguro * 100) / 100;
         afpCom = emp.afpCommissionType === 'FLUJO' ? Math.round(pensionBase * pRates.comision * 100) / 100 : 0;
       }
 
@@ -1285,8 +1287,10 @@ payrollBenefitsRouter.put('/payroll/details/:id', requireModuleAccess('payroll',
     if (emp.pensionSystem === 'ONP') {
       onpDed = Math.round(pensionBase * pRates.fondo * 100) / 100;
     } else {
+      const insuranceCap = (Number(settings.afpInsuranceCap) || 12732.70) / (isQuincenal ? 2 : 1);
+      const insuranceBase = Math.min(pensionBase, insuranceCap);
       afpFund = Math.round(pensionBase * pRates.fondo * 100) / 100;
-      afpSec = Math.round(pensionBase * pRates.seguro * 100) / 100;
+      afpSec = Math.round(insuranceBase * pRates.seguro * 100) / 100;
       afpCom = emp.afpCommissionType === 'FLUJO' ? Math.round(pensionBase * pRates.comision * 100) / 100 : 0;
     }
     const totalPensionDeduction = Math.round((onpDed + afpFund + afpSec + afpCom) * 100) / 100;
