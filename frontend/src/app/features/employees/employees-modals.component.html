@@ -237,9 +237,13 @@
                   <input type="checkbox" [(ngModel)]="host().newEmployee.hasFamilyAllowance" name="hasFamilyAllowance"
                     class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer">
                   <div>
-                    <span class="font-medium text-slate-700 text-xs block leading-tight">Aplica Asignación
-                      Familiar</span>
-                    <span class="text-[10px] text-slate-400 block">+10% RMV vigente (+ S/ 123.00)</span>
+                    <span class="font-medium text-slate-700 text-xs block leading-tight">Aplica Asignación Familiar</span>
+                    <span class="text-[10px] text-slate-400 block">
+                      +10% RMV vigente (+ S/ {{ host().editAsigFam() | number:'1.2-2' }})
+                      @if (host().newEmployee.regime === 'REMYPE_MICRO' || host().newEmployee.regime === 'REMYPE_PEQUENA') {
+                        · <span class="text-amber-600 font-medium">Opcional en REMYPE</span>
+                      }
+                    </span>
                   </div>
                 </label>
               </div>

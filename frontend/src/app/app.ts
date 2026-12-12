@@ -778,11 +778,14 @@ export class App implements OnInit {
     const pensionBase = Math.max(0, gross - absenceDed - tardinessDed);
     const isONP = det.employee.pensionSystem === 'ONP';
     if (isONP) {
-      return Math.round(pensionBase * 0.13 * 100) / 100;
+      const onpRate = (Number(this.editOnpPct()) || 13.0) / 100;
+      return Math.round(pensionBase * onpRate * 100) / 100;
     }
-    const fondo = pensionBase * 0.10;
-    const seguro = pensionBase * 0.0137;
-    const comision = det.employee.afpCommissionType === 'FLUJO' ? (pensionBase * 0.0155) : 0;
+    const afpMap = this.editAfpRates() as Record<string, { fondo: number; seguro: number; comision: number }>;
+    const afpCfg = afpMap[det.employee.pensionSystem] || { fondo: 10.0, seguro: 1.37, comision: 1.55 };
+    const fondo = pensionBase * ((Number(afpCfg.fondo) || 10.0) / 100);
+    const seguro = pensionBase * ((Number(afpCfg.seguro) || 1.37) / 100);
+    const comision = det.employee.afpCommissionType === 'FLUJO' ? (pensionBase * ((Number(afpCfg.comision) || 0) / 100)) : 0;
     return Math.round((fondo + seguro + comision) * 100) / 100;
   });
 
@@ -5047,10 +5050,32 @@ export class App implements OnInit {
     }
     const dash = this.tenantDashboardData()?.metrics?.latestPeriod?.totalNet;
     if (dash && dash > 0) return dash;
-    const emps = this.tenantEmployees();
+    const emps = this.tenantEmployees().filter(e => e.status === 'ACTIVE');
     if (emps.length > 0) {
-      const gross = emps.reduce((acc, e) => acc + (e.basicSalary || 0) + (e.hasFamilyAllowance ? 123 : 0), 0);
-      return Math.round(gross * 0.8705 * 100) / 100;
+      const asigFamVal = Number(this.editAsigFam()) || 123;
+      const onpRate = (Number(this.editOnpPct()) || 13.0) / 100;
+      const afpMap = this.editAfpRates() as Record<string, { fondo: number; seguro: number; comision: number }>;
+      const totalNet = emps.reduce((acc, e) => {
+        const remGross = (Number(e.basicSalary) || 0)
+          + (e.hasFamilyAllowance ? asigFamVal : 0)
+          + (Number(e.fixedBonus) || 0)
+          + (Number(e.fixedCommission) || 0);
+        const nonRem = Number(e.mobilityAllowance) || 0;
+        let pensionDed = 0;
+        if (e.pensionSystem === 'ONP') {
+          pensionDed = Math.round(remGross * onpRate * 100) / 100;
+        } else {
+          const afpCfg = afpMap[e.pensionSystem || 'INTEGRA'] || { fondo: 10.0, seguro: 1.37, comision: 1.55 };
+          const fondo = Math.round(remGross * ((Number(afpCfg.fondo) || 10.0) / 100) * 100) / 100;
+          const seguro = Math.round(remGross * ((Number(afpCfg.seguro) || 1.37) / 100) * 100) / 100;
+          const comision = e.afpCommissionType === 'FLUJO'
+            ? Math.round(remGross * ((Number(afpCfg.comision) || 0) / 100) * 100) / 100
+            : 0;
+          pensionDed = Math.round((fondo + seguro + comision) * 100) / 100;
+        }
+        return acc + Math.max(0, Math.round((remGross + nonRem - pensionDed) * 100) / 100);
+      }, 0);
+      return Math.round(totalNet * 100) / 100;
     }
     return 0;
   });
