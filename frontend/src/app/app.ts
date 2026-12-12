@@ -7888,6 +7888,18 @@ export class App implements OnInit {
     });
 
     this.loadTenantSaasNotifications(tenantId);
+
+    const activeTab = this.tenantTab();
+    if (activeTab === 'attendance') {
+      this.loadTenantAttendance(tenantId);
+      this.loadShifts(tenantId);
+    } else if (activeTab === 'payroll') {
+      this.loadTenantPayroll(tenantId);
+    } else if (activeTab === 'warehouse') {
+      this.loadWarehouseData(tenantId);
+    } else if (activeTab === 'users') {
+      this.loadTenantUsers();
+    }
   }
 
   loadTenantSaasNotifications(tenantId: string): void {
