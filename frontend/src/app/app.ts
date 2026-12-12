@@ -3660,21 +3660,25 @@ export class App implements OnInit {
             this.initDefaultSuppliers();
           }
           try {
-            localStorage.setItem('piorico_warehouse_items', JSON.stringify(res.data.items || []));
-            localStorage.setItem('piorico_warehouse_movements', JSON.stringify(res.data.movements || []));
+            if (tenantId) {
+              localStorage.setItem(`yupaycloud_warehouse_items_${tenantId}`, JSON.stringify(res.data.items || []));
+              localStorage.setItem(`yupaycloud_warehouse_movements_${tenantId}`, JSON.stringify(res.data.movements || []));
+            }
           } catch (_) { }
         }
       },
       error: () => {
-        this.loadWarehouseOfflineFallback();
+        this.loadWarehouseOfflineFallback(tenantId);
       }
     });
   }
 
-  private loadWarehouseOfflineFallback(): void {
-    const savedItems = localStorage.getItem('piorico_warehouse_items');
-    const savedMovements = localStorage.getItem('piorico_warehouse_movements');
-    const savedSuppliers = localStorage.getItem('piorico_warehouse_suppliers');
+  private loadWarehouseOfflineFallback(tenantIdParam?: string): void {
+    const tenantId = tenantIdParam || this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+    if (!tenantId) return;
+    const savedItems = localStorage.getItem(`yupaycloud_warehouse_items_${tenantId}`);
+    const savedMovements = localStorage.getItem(`yupaycloud_warehouse_movements_${tenantId}`);
+    const savedSuppliers = localStorage.getItem(`yupaycloud_warehouse_suppliers_${tenantId}`);
 
     if (savedItems && savedMovements) {
       try {
@@ -5978,7 +5982,7 @@ export class App implements OnInit {
           this.isSavingUser.set(false);
           const list = this.tenantUsers().map(u => u.id === editId ? { ...u, ...res.data, role } : u);
           this.tenantUsers.set(list);
-          localStorage.setItem('piorico_users_list', JSON.stringify(list));
+          if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
 
           const current = this.auth.currentUser();
           if (current && (current.id === editId || current.email?.toLowerCase() === email.toLowerCase())) {
@@ -6012,7 +6016,7 @@ export class App implements OnInit {
           const list = [created, ...this.tenantUsers().filter((u) => u.id !== created.id)];
           this.tenantUsers.set(list);
           try {
-            localStorage.setItem('piorico_users_list', JSON.stringify(list));
+            if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
           } catch (_) { }
           this.loadTenantUsers();
           this.showToast(`${userType === 'COLLABORATOR' ? 'Acceso al Colaborador' : 'Usuario del Sistema'} ${res.data.fullName} creado con éxito.`, 'success');
@@ -6032,13 +6036,13 @@ export class App implements OnInit {
       next: (res) => {
         const list = this.tenantUsers().map(u => u.id === user.id ? { ...u, isActive: !u.isActive } : u);
         this.tenantUsers.set(list);
-        localStorage.setItem('piorico_users_list', JSON.stringify(list));
+        if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
         this.showToast(res.message || `Estado de ${user.fullName} actualizado.`, 'success');
       },
       error: () => {
         const list = this.tenantUsers().map(u => u.id === user.id ? { ...u, isActive: !u.isActive } : u);
         this.tenantUsers.set(list);
-        localStorage.setItem('piorico_users_list', JSON.stringify(list));
+        if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
         this.showToast(`Estado de ${user.fullName} modificado localmente.`, 'info');
       }
     });
@@ -6057,13 +6061,13 @@ export class App implements OnInit {
       next: () => {
         const list = this.tenantUsers().filter(u => u.id !== user.id);
         this.tenantUsers.set(list);
-        localStorage.setItem('piorico_users_list', JSON.stringify(list));
+        if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
         this.alertService.toast(`Usuario ${user.fullName} eliminado.`, 'success');
       },
       error: () => {
         const list = this.tenantUsers().filter(u => u.id !== user.id);
         this.tenantUsers.set(list);
-        localStorage.setItem('piorico_users_list', JSON.stringify(list));
+        if (tenantId) localStorage.setItem(`yupaycloud_users_${tenantId}`, JSON.stringify(list));
         this.alertService.toast(`Usuario ${user.fullName} eliminado.`, 'info');
       }
     });
@@ -8444,7 +8448,7 @@ export class App implements OnInit {
     if (typeof window !== 'undefined') {
       try {
         if (!this.tenantDashboardData()) {
-          const cachedDash = localStorage.getItem('piorico_dashboard_data');
+          const cachedDash = localStorage.getItem(`yupaycloud_dashboard_${tenantId}`);
           if (cachedDash) {
             const parsedDash = JSON.parse(cachedDash);
             if (parsedDash && typeof parsedDash === 'object') {
@@ -8453,7 +8457,7 @@ export class App implements OnInit {
           }
         }
         if (this.tenantEmployees().length === 0) {
-          const cachedEmp = localStorage.getItem('piorico_employees_list');
+          const cachedEmp = localStorage.getItem(`yupaycloud_employees_${tenantId}`);
           if (cachedEmp) {
             const parsed = JSON.parse(cachedEmp);
             if (Array.isArray(parsed) && parsed.length > 0) {
@@ -8462,7 +8466,7 @@ export class App implements OnInit {
           }
         }
         if (this.tenantPayrollPeriods().length === 0) {
-          const cachedPeriods = localStorage.getItem('piorico_payroll_periods');
+          const cachedPeriods = localStorage.getItem(`yupaycloud_periods_${tenantId}`);
           if (cachedPeriods) {
             const parsedPeriods = JSON.parse(cachedPeriods);
             if (Array.isArray(parsedPeriods) && parsedPeriods.length > 0) {
@@ -8473,7 +8477,7 @@ export class App implements OnInit {
           }
         }
         if (this.payrollDetails().length === 0) {
-          const cachedDetails = localStorage.getItem('piorico_payroll_details');
+          const cachedDetails = localStorage.getItem(`yupaycloud_details_${tenantId}`);
           if (cachedDetails) {
             const parsedDetails = JSON.parse(cachedDetails);
             if (Array.isArray(parsedDetails) && parsedDetails.length > 0) {
@@ -8516,7 +8520,7 @@ export class App implements OnInit {
         if (res.success) {
           this.tenantDashboardData.set(res.data);
           try {
-            localStorage.setItem('piorico_dashboard_data', JSON.stringify(res.data));
+            localStorage.setItem(`yupaycloud_dashboard_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
         }
       },
@@ -8540,7 +8544,7 @@ export class App implements OnInit {
             this.tenantEmployees.set([]);
             try {
               if (typeof window !== 'undefined') {
-                localStorage.removeItem('piorico_employees_list');
+                localStorage.removeItem(`yupaycloud_employees_${tenantId}`);
               }
             } catch (_) { }
           } else {
@@ -8574,7 +8578,7 @@ export class App implements OnInit {
             this.tenantEmployees.set(enriched);
             try {
               const cacheWithoutHeavyPhotos = enriched.map(({ photoUrl: _p, ...rest }) => rest);
-              localStorage.setItem('piorico_employees_list', JSON.stringify(cacheWithoutHeavyPhotos));
+              localStorage.setItem(`yupaycloud_employees_${tenantId}`, JSON.stringify(cacheWithoutHeavyPhotos));
             } catch (_) { }
 
             for (const item of pendingMigrations) {
@@ -8603,7 +8607,7 @@ export class App implements OnInit {
         if (res.success) {
           this.tenantPayrollPeriods.set(res.data);
           try {
-            localStorage.setItem('piorico_payroll_periods', JSON.stringify(res.data));
+            localStorage.setItem(`yupaycloud_periods_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
           const currentCode = this.selectedPeriodCode();
           const match = res.data.find(p => p.periodCode === currentCode);
@@ -8654,7 +8658,7 @@ export class App implements OnInit {
         if (res.success) {
           this.payrollDetails.set(res.data);
           try {
-            localStorage.setItem('piorico_payroll_details', JSON.stringify(res.data));
+            localStorage.setItem(`yupaycloud_details_${tenantId}`, JSON.stringify(res.data));
           } catch (_) { }
         }
       },
