@@ -663,56 +663,56 @@
     </main>
     } @else if (superAdminTab() === 'bi') {
     <!-- ==================== BUSINESS INTELLIGENCE (BI) ==================== -->
-    <main class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
       <!-- KPIs Financieros BI -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs text-slate-500">MRR Estimado (Mensual)</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</div>
-            <div class="text-[11px] text-slate-400 mt-1">Ingreso recurrente mensual</div>
+            <div class="text-[11px] text-slate-500">MRR Estimado (Mensual)</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Ingreso recurrente mensual</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs text-slate-500">ARR Proyectado (Anual)</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().arr | number:'1.2-2' }}</div>
-            <div class="text-[11px] text-blue-600 mt-1">Proyección a 12 meses</div>
+            <div class="text-[11px] text-slate-500">ARR Proyectado (Anual)</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">S/ {{ saasBiMetrics().arr | number:'1.2-2' }}</div>
+            <div class="text-[10px] text-blue-600 mt-0.5">Proyección a 12 meses</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs text-slate-500">ARPU (Ticket Promedio)</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">S/ {{ saasBiMetrics().arpu | number:'1.2-2' }}</div>
-            <div class="text-[11px] text-slate-400 mt-1">Por empresa activa / trial</div>
+            <div class="text-[11px] text-slate-500">ARPU (Ticket Promedio)</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">S/ {{ saasBiMetrics().arpu | number:'1.2-2' }}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Por empresa activa / trial</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex items-start justify-between gap-3">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
-            <div class="text-xs text-slate-500">Retención & Facturado</div>
-            <div class="text-2xl font-medium text-slate-900 mt-1.5">{{ saasBiMetrics().retentionRate }}%</div>
-            <div class="text-[11px] text-emerald-600 mt-1">Cobrado: S/ {{ saasBiMetrics().invoicedTotal | number:'1.2-2' }}</div>
+            <div class="text-[11px] text-slate-500">Retención & Facturado</div>
+            <div class="text-lg font-medium text-slate-900 mt-1">{{ saasBiMetrics().retentionRate }}%</div>
+            <div class="text-[10px] text-emerald-600 mt-0.5">Cobrado: S/ {{ saasBiMetrics().invoicedTotal | number:'1.2-2' }}</div>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
@@ -720,21 +720,21 @@
       </div>
 
       <!-- Unit Economics por Plan + Salud de Cartera -->
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+      <div class="grid lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-medium text-slate-800">Desglose de Ingresos por Plan (Unit Economics)</h3>
-              <p class="text-xs text-slate-400">Contribución al MRR según nivel de suscripción</p>
+              <h3 class="text-xs font-medium text-slate-800">Desglose de Ingresos por Plan (Unit Economics)</h3>
+              <p class="text-[11px] text-slate-400">Contribución al MRR según nivel de suscripción</p>
             </div>
-            <span class="text-xs text-slate-500">Total S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</span>
+            <span class="text-[11px] text-slate-500">Total S/ {{ saasBiMetrics().mrr | number:'1.2-2' }}</span>
           </div>
-          <div class="space-y-3">
+          <div class="space-y-2.5">
             @for (pb of saasBiMetrics().planBreakdown; track pb.plan) {
-            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 space-y-2">
-              <div class="flex items-center justify-between text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
                 <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium">{{ pb.plan }}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-medium">{{ pb.plan }}</span>
                   <span class="text-slate-500">{{ pb.tenantsCount }} empresa(s) · S/ {{ pb.unitPrice }}/mes</span>
                 </div>
                 <div class="font-medium text-slate-800">S/ {{ pb.mrr | number:'1.2-2' }} <span class="font-normal text-slate-400">({{ pb.sharePct }}%)</span></div>
@@ -747,25 +747,25 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+        <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-3">
           <div>
-            <h3 class="text-sm font-medium text-slate-800">Salud de Cartera y Capacidad</h3>
-            <p class="text-xs text-slate-400">Indicadores clave de uso y retención SaaS</p>
+            <h3 class="text-xs font-medium text-slate-800">Salud de Cartera y Capacidad</h3>
+            <p class="text-[11px] text-slate-400">Indicadores clave de uso y retención SaaS</p>
           </div>
-          <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="space-y-2 text-[11px]">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span class="text-slate-600">Tasa de Retención Activa</span>
               <span class="font-medium text-emerald-600">{{ saasBiMetrics().retentionRate }}%</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span class="text-slate-600">Cuentas Suspendidas / Churn</span>
               <span class="font-medium text-rose-600">{{ saasBiMetrics().suspendedCount }}</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span class="text-slate-600">Ocupación Global de Licencias</span>
               <span class="font-medium text-slate-800">{{ saasBiMetrics().totalEmployees }} / {{ saasBiMetrics().totalCapacity }} ({{ saasBiMetrics().capacityPct }}%)</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span class="text-slate-600">Comprobantes SUNAT Emitidos</span>
               <span class="font-medium text-blue-600">{{ saasInvoices().length }}</span>
             </div>
@@ -775,22 +775,22 @@
 
       <!-- Tabla BI por Empresa -->
       <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-medium text-slate-800">Rentabilidad y Adopción por Empresa Inquilina</h3>
-            <p class="text-xs text-slate-400">Detalle de MRR, ARR estimado, ocupación de planilla y estado operativo</p>
+            <h3 class="text-xs font-medium text-slate-800">Rentabilidad y Adopción por Empresa Inquilina</h3>
+            <p class="text-[11px] text-slate-400">Detalle de MRR, ARR estimado, ocupación de planilla y estado operativo</p>
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
               <tr>
-                <th class="px-4 py-3 font-medium">Empresa / RUC</th>
-                <th class="px-4 py-3 font-medium">Plan</th>
-                <th class="px-4 py-3 font-medium">MRR</th>
-                <th class="px-4 py-3 font-medium">ARR Proyectado</th>
-                <th class="px-4 py-3 font-medium">Adopción Colab.</th>
-                <th class="px-4 py-3 font-medium">Estado</th>
+                <th class="px-4 py-2.5 font-medium">Empresa / RUC</th>
+                <th class="px-4 py-2.5 font-medium">Plan</th>
+                <th class="px-4 py-2.5 font-medium">MRR</th>
+                <th class="px-4 py-2.5 font-medium">ARR Proyectado</th>
+                <th class="px-4 py-2.5 font-medium">Adopción Colab.</th>
+                <th class="px-4 py-2.5 font-medium">Estado</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
