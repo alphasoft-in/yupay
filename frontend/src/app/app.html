@@ -2313,6 +2313,29 @@
       <!-- Contenido Dinámico de la Empresa -->
       <main class="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 min-w-0">
 
+        @if (visibleTenantSaasNotifications().length > 0) {
+        <div class="max-w-7xl mx-auto mb-4 space-y-2">
+          @for (notif of visibleTenantSaasNotifications(); track notif.id) {
+          <div
+            [class]="notif.severity === 'CRITICAL' ? 'flex items-start justify-between gap-3 px-4 py-3 rounded-xl border border-red-200 bg-red-50/90 text-red-900 text-xs shadow-2xs' :
+                     notif.severity === 'WARNING' ? 'flex items-start justify-between gap-3 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50/90 text-amber-900 text-xs shadow-2xs' :
+                     notif.severity === 'SUCCESS' ? 'flex items-start justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50/90 text-emerald-900 text-xs shadow-2xs' :
+                     'flex items-start justify-between gap-3 px-4 py-3 rounded-xl border border-blue-200 bg-blue-50/90 text-blue-900 text-xs shadow-2xs'">
+            <div class="min-w-0">
+              <div class="font-medium text-xs">{{ notif.title }}</div>
+              <div class="text-[11px] opacity-85 mt-0.5">{{ notif.message }}</div>
+            </div>
+            <button type="button" (click)="dismissSaasNotification(notif.id)"
+              class="shrink-0 p-1 rounded-lg hover:bg-black/5 transition cursor-pointer" title="Ocultar aviso">
+              <svg class="w-4 h-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          }
+        </div>
+        }
+
         <!-- ==================== TAB 1: RESUMEN / DASHBOARD EMPRESA ==================== -->
         @if (tenantTab() === 'dashboard') {
         @if (isLoadingDashboard()) {

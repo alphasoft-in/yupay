@@ -12,6 +12,7 @@ import {
   computePasswordSignature,
 } from '../../middleware/auth.js';
 import { createIpRateLimiter } from '../../lib/rate-limit.js';
+import { resolvePlanMaxEmployees } from '../../lib/saas-config.js';
 
 const router = Router();
 const loginRateLimiter = createIpRateLimiter({
@@ -437,8 +438,8 @@ router.post('/register', registerRateLimiter, async (req, res: Response): Promis
       return;
     }
 
-    const plan = input.plan || 'ENTERPRISE';
-    const maxEmployees = plan === 'ENTERPRISE' ? 1000 : plan === 'PRO' ? 200 : 25;
+    const plan = String(input.plan || 'ENTERPRISE').trim().toUpperCase();
+    const maxEmployees = await resolvePlanMaxEmployees(plan);
     const passwordHash = await bcrypt.hash(input.password, 10);
     const adminName = input.fullName?.trim() || 'Administrador';
 

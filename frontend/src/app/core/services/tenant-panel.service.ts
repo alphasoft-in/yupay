@@ -1799,4 +1799,18 @@ export class TenantPanelService {
       { headers: this.getHeaders(tenantId) }
     );
   }
+
+  getSaasNotifications(tenantId: string): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(
+      `${this.apiUrl}/saas-notifications`,
+      { headers: this.getHeaders(tenantId) }
+    );
+  }
+
+  getSaasInvoices(tenantId: string): Observable<{ success: boolean; data: any[] }> {
+    return this.http.get<{ success: boolean; data: any[] }>(
+      `${this.apiUrl}/saas-invoices`,
+      { headers: this.getHeaders(tenantId) }
+    );
+  }
 }

@@ -17,6 +17,7 @@ import {
 import { createAuditMiddleware, queryAuditLogs } from '../../lib/audit-trail.js';
 import { getLimaDateInfo } from '../../lib/operations-db.js';
 import { getTenantId } from './tenant-context.js';
+import { getSaasConfigJson } from '../../lib/saas-config.js';
 import { kitchenWarehouseRouter } from './kitchen-warehouse.routes.js';
 import { kioskPublicRouter, kioskProtectedRouter } from './kiosk.routes.js';
 import { advancesValesRouter } from './advances-vales.routes.js';
@@ -930,6 +931,30 @@ router.get('/audit-logs', async (req: AuthRequest, res: Response): Promise<void>
   } catch (error: any) {
     console.error('Error al consultar logs globales de auditoría:', error);
     res.status(500).json({ success: false, message: 'Error al consultar los logs de auditoría.' });
+  }
+});
+
+// GET /api/v1/tenant/saas-notifications - Comunicados emitidos por el SuperAdmin hacia todas o esta empresa
+router.get('/saas-notifications', async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const tenantId = getTenantId(req);
+    const items = await getSaasConfigJson<any[]>('SAAS_NOTIFICATIONS_LOG', []);
+    const filtered = items.filter((n) => n?.targetTenantId === 'ALL' || (tenantId && n?.targetTenantId === tenantId));
+    res.json({ success: true, data: filtered });
+  } catch {
+    res.status(500).json({ success: false, message: 'Error al consultar comunicados del sistema.' });
+  }
+});
+
+// GET /api/v1/tenant/saas-invoices - Comprobantes electrónicos emitidos por la plataforma a esta empresa
+router.get('/saas-invoices', async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const tenantId = getTenantId(req);
+    const invoices = await getSaasConfigJson<any[]>('SAAS_INVOICES_HISTORY', []);
+    const filtered = tenantId ? invoices.filter((inv) => inv?.tenantId === tenantId) : [];
+    res.json({ success: true, data: filtered });
+  } catch {
+    res.status(500).json({ success: false, message: 'Error al consultar comprobantes de suscripción.' });
   }
 });
 

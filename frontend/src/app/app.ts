@@ -3087,8 +3087,8 @@ export class App implements OnInit {
       },
       error: () => {
         try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            const raw = localStorage.getItem('piorico_advances');
+          if (typeof window !== 'undefined' && window.localStorage && tenantId) {
+            const raw = localStorage.getItem(`yupaycloud_advances_${tenantId}`);
             if (raw) {
               const parsed = JSON.parse(raw);
               if (Array.isArray(parsed)) {
@@ -3105,8 +3105,9 @@ export class App implements OnInit {
 
   saveAdvancesData(): void {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem('piorico_advances', JSON.stringify(this.salaryAdvances()));
+      const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+      if (typeof window !== 'undefined' && window.localStorage && tenantId) {
+        localStorage.setItem(`yupaycloud_advances_${tenantId}`, JSON.stringify(this.salaryAdvances()));
       }
     } catch (e) {
       console.error('Error guardando adelantos:', e);
@@ -3128,8 +3129,8 @@ export class App implements OnInit {
       },
       error: () => {
         try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            const raw = localStorage.getItem('piorico_vales');
+          if (typeof window !== 'undefined' && window.localStorage && tenantId) {
+            const raw = localStorage.getItem(`yupaycloud_vales_${tenantId}`);
             if (raw) {
               const parsed = JSON.parse(raw);
               if (Array.isArray(parsed)) {
@@ -3146,8 +3147,9 @@ export class App implements OnInit {
 
   saveValesData(): void {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem('piorico_vales', JSON.stringify(this.vales()));
+      const tenantId = this.currentTenant()?.id || (this.auth.currentUser()?.tenant?.id || '');
+      if (typeof window !== 'undefined' && window.localStorage && tenantId) {
+        localStorage.setItem(`yupaycloud_vales_${tenantId}`, JSON.stringify(this.vales()));
       }
     } catch (e) {
       console.error('Error guardando vales:', e);
@@ -6098,6 +6100,8 @@ export class App implements OnInit {
   superAdminTab = signal<'charts' | 'bi' | 'notifications' | 'tenants' | 'settings'>('charts');
   superAdminSettingsSubTab = signal<'users' | 'roles' | 'plans' | 'billing'>('users');
   saasNotifications = signal<any[]>([]);
+  tenantSaasNotifications = signal<any[]>([]);
+  dismissedSaasNotificationIds = signal<string[]>([]);
   newSaasNotification = { title: '', message: '', severity: 'INFO', targetTenantId: 'ALL' };
   saasUsers = signal<any[]>([]);
   newSaasUser = { fullName: '', email: '', password: '', role: 'SUPER_ADMIN' };
@@ -7392,6 +7396,40 @@ export class App implements OnInit {
         this.isLoadingDashboard.set(false);
       }
     });
+
+    this.loadTenantSaasNotifications(tenantId);
+  }
+
+  loadTenantSaasNotifications(tenantId: string): void {
+    if (!tenantId) return;
+    try {
+      const raw = localStorage.getItem(`yupaycloud_dismissed_notif_${tenantId}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) this.dismissedSaasNotificationIds.set(parsed);
+      }
+    } catch { }
+    this.tenantPanelService.getSaasNotifications(tenantId).subscribe({
+      next: (res) => {
+        if (res.success && Array.isArray(res.data)) {
+          this.tenantSaasNotifications.set(res.data);
+        }
+      },
+    });
+  }
+
+  visibleTenantSaasNotifications(): any[] {
+    const dismissed = new Set(this.dismissedSaasNotificationIds());
+    return this.tenantSaasNotifications().filter((n) => !dismissed.has(n.id)).slice(0, 3);
+  }
+
+  dismissSaasNotification(id: string): void {
+    const tenantId = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
+    const next = Array.from(new Set([...this.dismissedSaasNotificationIds(), id]));
+    this.dismissedSaasNotificationIds.set(next);
+    if (tenantId) {
+      try { localStorage.setItem(`yupaycloud_dismissed_notif_${tenantId}`, JSON.stringify(next)); } catch { }
+    }
   }
 
   private toastTimer: any = null;
@@ -12128,8 +12166,14 @@ export class App implements OnInit {
 
   getCustomConceptsForDetail(detailId?: string): CustomConceptEntry[] {
     if (!detailId) return [];
+    const fromDb = (this.payrollDetails().find((d: any) => d.id === detailId) as any)?.customConcepts;
+    if (Array.isArray(fromDb) && fromDb.length > 0) {
+      return fromDb;
+    }
     try {
-      const raw = localStorage.getItem('piorico_custom_concepts_' + detailId);
+      const tenantId = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
+      const raw = (tenantId ? localStorage.getItem(`yupaycloud_custom_concepts_${tenantId}_${detailId}`) : null)
+        || localStorage.getItem('piorico_custom_concepts_' + detailId);
       return raw ? JSON.parse(raw) : [];
     } catch (e) {
       return [];
@@ -12139,7 +12183,9 @@ export class App implements OnInit {
   saveCustomConceptsForDetail(detailId: string, concepts: CustomConceptEntry[]): void {
     if (!detailId) return;
     try {
-      localStorage.setItem('piorico_custom_concepts_' + detailId, JSON.stringify(concepts));
+      const tenantId = this.currentTenant()?.id || this.auth.currentUser()?.tenant?.id || '';
+      const key = tenantId ? `yupaycloud_custom_concepts_${tenantId}_${detailId}` : `piorico_custom_concepts_${detailId}`;
+      localStorage.setItem(key, JSON.stringify(concepts));
     } catch (e) {
       console.error('Error al guardar conceptos SUNAT personalizados:', e);
     }
@@ -12414,6 +12460,7 @@ export class App implements OnInit {
       valesDeduction: valeDed,
       otherDeductions: pureOtherDed,
       incomeTax5thCategory: renta5ta,
+      customConcepts: this.customConceptsList(),
     };
 
     this.tenantPanelService.updatePayrollDetail(tenant.id, detail.id, payload).subscribe({

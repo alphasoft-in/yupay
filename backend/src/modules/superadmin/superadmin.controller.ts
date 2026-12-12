@@ -11,22 +11,23 @@ import {
   signSunatXml,
   sendBillToSunat,
 } from '../../lib/sunat-billing.service.js';
+import {
+  DEFAULT_SAAS_PLANS,
+  getSaasConfigJson,
+  saveSaasConfigJson,
+  resolvePlanFromCatalog,
+  resolvePlanMaxEmployees,
+} from '../../lib/saas-config.js';
 
 const router = Router();
 
 router.use(authenticate, requireSuperAdmin);
 
-const PLAN_LIMITS: Record<string, number> = {
-  STARTER: 25,
-  PRO: 200,
-  ENTERPRISE: 1000,
-};
-
 const createTenantSchema = z.object({
   ruc: z.string().regex(/^\d{11}$/, 'El RUC debe tener exactamente 11 dígitos numéricos'),
   businessName: z.string().min(2, 'La Razón Social es obligatoria'),
   tradeName: z.string().optional(),
-  plan: z.enum(['STARTER', 'PRO', 'ENTERPRISE']).default('PRO'),
+  plan: z.string().trim().min(2).default('PRO').transform((v) => v.toUpperCase()),
   maxEmployees: z.number().int().positive().optional(),
   contactEmail: z.string().email('Correo de contacto inválido').optional().or(z.literal('')),
   contactPhone: z.string().optional(),
@@ -139,7 +140,7 @@ router.post('/tenants', async (req: AuthRequest, res: Response): Promise<void> =
       }
     }
 
-    const effectiveMaxEmployees = input.maxEmployees || PLAN_LIMITS[input.plan] || 100;
+    const effectiveMaxEmployees = await resolvePlanMaxEmployees(input.plan, input.maxEmployees);
 
     const created = await prisma.$transaction(async (tx) => {
       const tenant = await tx.tenant.create({
@@ -240,14 +241,13 @@ router.patch('/tenants/:id/plan', async (req: AuthRequest, res: Response): Promi
     const reason = String(req.body?.reason || '').trim();
     const customMaxEmployees = req.body?.customMaxEmployees ? Number(req.body.customMaxEmployees) : undefined;
 
-    if (!['STARTER', 'PRO', 'ENTERPRISE'].includes(plan)) {
-      res.status(400).json({ success: false, message: 'Plan inválido. Use STARTER, PRO o ENTERPRISE.' });
+    const catalogMatch = await resolvePlanFromCatalog(plan);
+    if (!catalogMatch && !['STARTER', 'PRO', 'ENTERPRISE'].includes(plan)) {
+      res.status(400).json({ success: false, message: `El plan "${plan}" no existe en el catálogo de planes SaaS.` });
       return;
     }
 
-    const maxEmployees = customMaxEmployees && customMaxEmployees > 0
-      ? customMaxEmployees
-      : PLAN_LIMITS[plan] || 100;
+    const maxEmployees = await resolvePlanMaxEmployees(plan, customMaxEmployees);
 
     const currentEmployees = await prisma.employee.count({ where: { tenantId: id } });
     const updated = await prisma.tenant.update({
@@ -349,78 +349,6 @@ router.get('/audit-logs', async (req: AuthRequest, res: Response): Promise<void>
 // ============================================================================
 // CONFIGURACIÓN GLOBAL DEL SAAS (Usuarios, Roles/Permisos, Planes, Facturación)
 // ============================================================================
-
-async function getSaasConfigJson<T>(parameterKey: string, fallback: T): Promise<T> {
-  const row = await prisma.legalParameter.findFirst({
-    where: { parameterKey, category: 'SYSTEM_SETTINGS' },
-  });
-  if (!row?.stringValue) return fallback;
-  try {
-    return JSON.parse(row.stringValue) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-async function saveSaasConfigJson<T>(parameterKey: string, name: string, value: T): Promise<T> {
-  const serialized = JSON.stringify(value);
-  const existing = await prisma.legalParameter.findFirst({
-    where: { parameterKey, category: 'SYSTEM_SETTINGS' },
-  });
-  if (existing) {
-    await prisma.legalParameter.update({
-      where: { id: existing.id },
-      data: { stringValue: serialized },
-    });
-  } else {
-    await prisma.legalParameter.create({
-      data: {
-        parameterKey,
-        category: 'SYSTEM_SETTINGS',
-        name,
-        numericValue: 0,
-        stringValue: serialized,
-        effectiveStartDate: new Date('2026-01-01'),
-        referenceLaw: 'SAAS_GLOBAL',
-        description: name,
-      },
-    });
-  }
-  return value;
-}
-
-const DEFAULT_SAAS_PLANS = [
-  {
-    code: 'STARTER',
-    name: 'Starter MYPE',
-    badge: 'MYPE (D.L. 1086)',
-    monthlyPrice: 99,
-    annualPrice: 990,
-    maxEmployees: 25,
-    features: ['Hasta 25 colaboradores', 'Planilla PLAME y Boletas', 'Asistencia básica'],
-    isActive: true,
-  },
-  {
-    code: 'PRO',
-    name: 'Plan Pro',
-    badge: 'Régimen General D.L. 728',
-    monthlyPrice: 249,
-    annualPrice: 2490,
-    maxEmployees: 200,
-    features: ['Hasta 200 colaboradores', 'Kiosko Biométrico Facial', 'AFPnet, CTS, Gratificaciones'],
-    isActive: true,
-  },
-  {
-    code: 'ENTERPRISE',
-    name: 'Enterprise Corporativo',
-    badge: 'Corporativo Multi-Sede',
-    monthlyPrice: 599,
-    annualPrice: 5990,
-    maxEmployees: 1000,
-    features: ['Hasta 1000 colaboradores', 'Dominio personalizado', 'Soporte prioritario y Auditoría'],
-    isActive: true,
-  },
-];
 
 const DEFAULT_SAAS_RBAC = {
   SUPER_ADMIN: { tenants: 'TOTAL', users: 'TOTAL', plans: 'TOTAL', billing: 'TOTAL', audit: 'TOTAL', settings: 'TOTAL' },

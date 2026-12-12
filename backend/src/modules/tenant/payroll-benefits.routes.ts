@@ -963,7 +963,29 @@ payrollBenefitsRouter.get('/payroll/periods/:id/details', async (req: AuthReques
       orderBy: { employee: { fullName: 'asc' } },
     });
 
-    res.json({ success: true, data: details });
+    const conceptKeys = details.map((d) => `PAYROLL_CUSTOM_CONCEPTS_${d.id}`);
+    const conceptRows = conceptKeys.length > 0
+      ? await prisma.legalParameter.findMany({
+          where: { category: 'SYSTEM_SETTINGS', parameterKey: { in: conceptKeys } },
+        })
+      : [];
+    const conceptsByDetailId = new Map<string, any[]>();
+    for (const row of conceptRows) {
+      if (!row.stringValue) continue;
+      try {
+        const parsed = JSON.parse(row.stringValue);
+        if (Array.isArray(parsed)) {
+          conceptsByDetailId.set(row.parameterKey.replace('PAYROLL_CUSTOM_CONCEPTS_', ''), parsed);
+        }
+      } catch { }
+    }
+
+    const enrichedDetails = details.map((d) => ({
+      ...d,
+      customConcepts: conceptsByDetailId.get(d.id) || [],
+    }));
+
+    res.json({ success: true, data: enrichedDetails });
   } catch (error: any) {
     res.status(500).json({ success: false, message: 'Error al consultar boletas de pago.' });
   }
@@ -1338,11 +1360,21 @@ payrollBenefitsRouter.put('/payroll/details/:id', requireModuleAccess('payroll',
           where: { tenantId, employeeId: emp.id, status: 'PENDING' },
           data: { status: 'DEDUCTED', deductedInPeriodId: existing.payrollPeriodId, payrollDetailId: updatedDetail.id },
         });
+      } else {
+        await tx.salaryAdvance.updateMany({
+          where: { tenantId, employeeId: emp.id, status: 'DEDUCTED', payrollDetailId: updatedDetail.id },
+          data: { status: 'PENDING', deductedInPeriodId: null, payrollDetailId: null },
+        });
       }
       if (valesDeduction > 0) {
         await tx.vale.updateMany({
           where: { tenantId, employeeId: emp.id, status: 'PENDING', hasEmployee: true, isDeductibleFromLiquidation: true },
           data: { status: 'DEDUCTED', deductedInPeriodId: existing.payrollPeriodId, payrollDetailId: updatedDetail.id },
+        });
+      } else {
+        await tx.vale.updateMany({
+          where: { tenantId, employeeId: emp.id, status: 'DEDUCTED', payrollDetailId: updatedDetail.id },
+          data: { status: 'PENDING', deductedInPeriodId: null, payrollDetailId: null },
         });
       }
 
@@ -1367,10 +1399,39 @@ payrollBenefitsRouter.put('/payroll/details/:id', requireModuleAccess('payroll',
       return updatedDetail;
     });
 
+    let persistedCustomConcepts: any[] | undefined;
+    if (Array.isArray(body.customConcepts)) {
+      persistedCustomConcepts = body.customConcepts;
+      const conceptKey = `PAYROLL_CUSTOM_CONCEPTS_${id}`;
+      const serialized = JSON.stringify(body.customConcepts);
+      const existingConcept = await prisma.legalParameter.findFirst({
+        where: { parameterKey: conceptKey, category: 'SYSTEM_SETTINGS' },
+      });
+      if (existingConcept) {
+        await prisma.legalParameter.update({
+          where: { id: existingConcept.id },
+          data: { stringValue: serialized },
+        });
+      } else {
+        await prisma.legalParameter.create({
+          data: {
+            parameterKey: conceptKey,
+            category: 'SYSTEM_SETTINGS',
+            name: `Conceptos Boleta ${id}`,
+            numericValue: 0,
+            stringValue: serialized,
+            effectiveStartDate: new Date('2026-01-01'),
+            referenceLaw: tenantId,
+            description: 'Desglose SUNAT Tabla 22 por boleta',
+          },
+        });
+      }
+    }
+
     res.json({
       success: true,
       message: 'Conceptos de planilla actualizados y recalculados exitosamente.',
-      data: updated,
+      data: persistedCustomConcepts ? { ...updated, customConcepts: persistedCustomConcepts } : updated,
     });
   } catch (error: any) {
     console.error('Error al actualizar conceptos de boleta:', error);
