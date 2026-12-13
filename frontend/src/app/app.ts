@@ -12361,7 +12361,7 @@ export class App implements OnInit {
             }
 
             // Horas extras en Domingo / Festivo / DSO
-            let holidayOvertimeHours = (isSunday && effectiveHours > 0) ? effectiveHours : 0.0;
+            const holidayOvertimeHours = (isSunday && effectiveHours > 0) ? effectiveHours : 0.0;
 
             if (!notes) {
               if (status === 'EXCUSED') {
