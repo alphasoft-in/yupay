@@ -138,6 +138,7 @@ const createEmployeeSchema = z.object({
   position: z.string().min(2, 'El cargo o puesto es requerido'),
   department: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   contractType: z.string().default('01'),
+  contractEndDate: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   hireDate: z.string().optional(),
   basicSalary: z.coerce.number().min(1230, 'El sueldo básico debe ser al menos la RMV (S/ 1,230)'),
   fixedBonus: z.coerce.number().min(0).default(0),
@@ -263,6 +264,7 @@ employeesRouter.post('/employees', requireModuleAccess('directory', 'TOTAL'), as
         position: d.position,
         department: d.department || 'Operaciones',
         contractType: d.contractType,
+        contractEndDate: d.contractType === '01' ? null : (d.contractEndDate ? new Date(d.contractEndDate) : null),
         hireDate: d.hireDate ? new Date(d.hireDate) : new Date(),
         basicSalary: d.basicSalary,
         fixedBonus: d.fixedBonus,
@@ -350,6 +352,7 @@ const updateEmployeeSchema = z.object({
   position: z.string().min(2, 'El cargo o puesto es requerido').optional(),
   department: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   contractType: z.string().optional(),
+  contractEndDate: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().optional().nullable()),
   hireDate: z.string().optional().nullable(),
   basicSalary: z.coerce.number().min(1230, 'El sueldo básico debe ser al menos la RMV (S/ 1,230)').optional(),
   fixedBonus: z.coerce.number().min(0).optional(),
@@ -476,6 +479,11 @@ employeesRouter.put('/employees/:id', requireModuleAccess('directory', 'TOTAL'),
         position: d.position ?? existing.position,
         department: d.department !== undefined ? d.department : existing.department,
         contractType: d.contractType ?? existing.contractType,
+        contractEndDate: (d.contractType ?? existing.contractType) === '01'
+          ? null
+          : (d.contractEndDate !== undefined
+            ? (d.contractEndDate ? new Date(d.contractEndDate) : null)
+            : (existing as any).contractEndDate ?? null),
         hireDate: d.hireDate ? new Date(d.hireDate) : existing.hireDate,
         basicSalary: d.basicSalary ?? existing.basicSalary,
         fixedBonus: d.fixedBonus ?? (existing as any).fixedBonus ?? 0,

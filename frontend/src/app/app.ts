@@ -4832,6 +4832,56 @@ export class App implements OnInit {
   // Modal Nuevo Colaborador
   isNewEmployeeModalOpen = signal(false);
   isSavingEmployee = signal(false);
+  readonly sunatContractTypes: ReadonlyArray<{ code: string; label: string; legalNote: string }> = [
+    { code: '01', label: '01 — A Plazo Indeterminado', legalNote: 'D.S. N° 003-97-TR Art. 4 (sin fecha de término)' },
+    { code: '02', label: '02 — Inicio o Incremento de Actividad', legalNote: 'Modalidad temporal · Máx. 3 años (Art. 57)' },
+    { code: '03', label: '03 — Necesidades del Mercado', legalNote: 'Modalidad temporal · Máx. 5 años (Art. 58)' },
+    { code: '04', label: '04 — Reconversión Empresarial', legalNote: 'Modalidad temporal · Máx. 2 años (Art. 59)' },
+    { code: '05', label: '05 — Ocasional', legalNote: 'Modalidad accidental · Máx. 6 meses al año (Art. 60)' },
+    { code: '06', label: '06 — De Suplencia', legalNote: 'Modalidad accidental · Reemplazo de titular (Art. 61)' },
+    { code: '07', label: '07 — De Emergencia', legalNote: 'Modalidad accidental · Caso fortuito o fuerza mayor (Art. 62)' },
+    { code: '08', label: '08 — Para Obra Determinada o Servicio Específico', legalNote: 'Modalidad obra/servicio · Duración del proyecto (Art. 63)' },
+    { code: '09', label: '09 — Intermitente', legalNote: 'Modalidad obra/servicio · Actividad discontinua (Art. 64)' },
+    { code: '10', label: '10 — De Temporada', legalNote: 'Modalidad obra/servicio · Épocas determinadas (Art. 67)' },
+    { code: '11', label: '11 — A Tiempo Parcial (Part-Time)', legalNote: 'Jornada < 4h diarias promedio · Presentación MTPE (Art. 4)' },
+  ];
+
+  getContractTypeLabel(code?: string | null): string {
+    const clean = String(code || '01').trim();
+    return this.sunatContractTypes.find((c) => c.code === clean)?.label || `${clean} — Contrato Laboral`;
+  }
+
+  getContractShortLabel(code?: string | null): string {
+    const clean = String(code || '01').trim();
+    const full = this.sunatContractTypes.find((c) => c.code === clean)?.label || '';
+    return full ? full.replace(/^\d+\s+—\s+/, '') : 'Plazo Indeterminado';
+  }
+
+  getContractExpiryInfo(emp: Employee): { status: 'EXPIRED' | 'EXPIRING_SOON' | 'ACTIVE'; daysLeft: number; dateLabel: string } | null {
+    if (!emp || emp.status === 'TERMINATED' || (emp.contractType || '01') === '01' || !emp.contractEndDate) return null;
+    const raw = String(emp.contractEndDate).split('T')[0];
+    const parts = raw.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+    const endUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const daysLeft = Math.round((endUtc - todayUtc) / 86_400_000);
+    const dateLabel = `${String(parts[2]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}/${parts[0]}`;
+    if (daysLeft < 0) return { status: 'EXPIRED', daysLeft, dateLabel };
+    if (daysLeft <= 15) return { status: 'EXPIRING_SOON', daysLeft, dateLabel };
+    return { status: 'ACTIVE', daysLeft, dateLabel };
+  }
+
+  expiringContracts = computed(() => {
+    return this.tenantEmployees()
+      .filter((e) => e.status === 'ACTIVE')
+      .map((emp) => ({ emp, info: this.getContractExpiryInfo(emp) }))
+      .filter((item): item is { emp: Employee; info: NonNullable<ReturnType<App['getContractExpiryInfo']>> } =>
+        Boolean(item.info && (item.info.status === 'EXPIRED' || item.info.status === 'EXPIRING_SOON'))
+      )
+      .sort((a, b) => a.info.daysLeft - b.info.daysLeft);
+  });
+
   employeeFormErrors = signal<Record<string, string>>({});
   hasEmployeeFormErrors = computed(() => Object.keys(this.employeeFormErrors()).length > 0);
   newEmployee = {
@@ -4844,6 +4894,7 @@ export class App implements OnInit {
     department: 'Operaciones',
     regime: 'DL_728',
     contractType: '01',
+    contractEndDate: '',
     basicSalary: 1230.0,
     fixedBonus: 0,
     fixedCommission: 0,
@@ -14068,6 +14119,7 @@ export class App implements OnInit {
       department: 'Operaciones',
       regime: 'DL_728',
       contractType: '01',
+      contractEndDate: '',
       basicSalary: 1230.0,
       fixedBonus: 0,
       fixedCommission: 0,
@@ -14153,6 +14205,7 @@ export class App implements OnInit {
       department: cleanDepartment,
       regime: emp.regime || 'DL_728',
       contractType: emp.contractType || '01',
+      contractEndDate: emp.contractEndDate ? String(emp.contractEndDate).split('T')[0] : '',
       basicSalary: emp.basicSalary || 1230.0,
       fixedBonus: emp.fixedBonus || 0,
       fixedCommission: emp.fixedCommission || 0,
@@ -14261,6 +14314,80 @@ export class App implements OnInit {
     this.settlementPreview.set(null);
     this.isTerminateEmployeeModalOpen.set(true);
     this.fetchSettlementPreview();
+  }
+
+  printEmployeeContract(emp: Employee): void {
+    if (typeof window === 'undefined') return;
+    const tenant = this.currentTenant();
+    const companyName = (this.editBusinessName() || tenant?.businessName || this.companyTradeName() || 'LA EMPRESA').toUpperCase();
+    const companyRuc = this.editRuc() || tenant?.ruc || '-';
+    const companyAddress = this.editAddress() || tenant?.address || 'Lima, Perú';
+    const legalRep = this.editLegalRepName() || 'Representante Legal';
+    const legalRepDni = this.editLegalRepDni() || '________';
+    const contractCode = emp.contractType || '01';
+    const contractInfo = this.sunatContractTypes.find((c) => c.code === contractCode);
+    const contractTitle = contractCode === '01'
+      ? 'CONTRATO DE TRABAJO A PLAZO INDETERMINADO'
+      : contractCode === '11'
+        ? 'CONTRATO DE TRABAJO A TIEMPO PARCIAL'
+        : `CONTRATO DE TRABAJO SUJETO A MODALIDAD (${this.getContractShortLabel(contractCode).toUpperCase()})`;
+    const hireDateStr = this.formatDateDMY(emp.hireDate);
+    const endDateStr = contractCode === '01'
+      ? 'Indeterminado (sin fecha de término)'
+      : (emp.contractEndDate ? this.formatDateDMY(emp.contractEndDate) : 'Según duración de la modalidad');
+    const salaryStr = this.formatCurrency(emp.basicSalary || 1230);
+    const regimeLabel = emp.regime === 'REMYPE_MICRO'
+      ? 'Régimen Laboral Especial REMYPE — Microempresa'
+      : emp.regime === 'REMYPE_PEQUENA'
+        ? 'Régimen Laboral Especial REMYPE — Pequeña Empresa'
+        : emp.regime === 'AGRARIO_LEY_31110'
+          ? 'Régimen Laboral Agrario — Ley N° 31110'
+          : 'Régimen Laboral General de la Actividad Privada (D.L. N° 728)';
+
+    const esc = (v: unknown) => String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(contractTitle)} - ${esc(emp.fullName)}</title>
+      <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; margin: 28px 36px; font-size: 12px; line-height: 1.55; }
+        h1 { text-align: center; font-size: 15px; margin: 0 0 4px; letter-spacing: 0.4px; }
+        .sub { text-align: center; font-size: 11px; color: #475569; margin: 0 0 18px; }
+        .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; background: #f8fafc; font-size: 11.5px; }
+        .clause { margin-bottom: 11px; text-align: justify; }
+        .clause strong { color: #0f172a; }
+        .signs { display: flex; justify-content: space-between; margin-top: 56px; gap: 32px; }
+        .sign-col { width: 45%; text-align: center; border-top: 1px solid #334155; padding-top: 6px; font-size: 11px; }
+        @media print { body { margin: 16mm 18mm; } }
+      </style></head><body>
+      <h1>${esc(contractTitle)}</h1>
+      <p class="sub">${esc(contractInfo?.legalNote || 'D.S. N° 003-97-TR — TUO del D.L. N° 728')} · Código T-Registro SUNAT: ${esc(contractCode)}</p>
+      <div class="box">
+        <strong>Empleador:</strong> ${esc(companyName)} · <strong>RUC:</strong> ${esc(companyRuc)} · <strong>Domicilio:</strong> ${esc(companyAddress)}<br>
+        <strong>Trabajador:</strong> ${esc(emp.fullName)} · <strong>Doc. Identidad:</strong> ${esc(emp.documentNumber)} · <strong>Cargo / Área:</strong> ${esc(emp.position)} (${esc(emp.department || 'Operaciones')})<br>
+        <strong>Régimen:</strong> ${esc(regimeLabel)} · <strong>Inicio:</strong> ${esc(hireDateStr)} · <strong>Término:</strong> ${esc(endDateStr)}
+      </div>
+      <div class="clause">Conste por el presente documento el <strong>${esc(contractTitle)}</strong> que celebran, al amparo del TUO del Decreto Legislativo N° 728 aprobado por D.S. N° 003-97-TR, de una parte <strong>${esc(companyName)}</strong>, con RUC N° <strong>${esc(companyRuc)}</strong>, con domicilio en ${esc(companyAddress)}, debidamente representada por <strong>${esc(legalRep)}</strong> (DNI N° ${esc(legalRepDni)}), en adelante <strong>EL EMPLEADOR</strong>; y de la otra parte <strong>${esc(emp.fullName)}</strong>, identificado(a) con documento N° <strong>${esc(emp.documentNumber)}</strong>, domiciliado(a) en ${esc(emp.address || 'el domicilio declarado en su legajo')}, en adelante <strong>EL TRABAJADOR</strong>, bajo los términos siguientes:</div>
+      <div class="clause"><strong>PRIMERO (OBJETO Y MODALIDAD):</strong> EL EMPLEADOR contrata los servicios personales de EL TRABAJADOR bajo la modalidad <strong>${esc(this.getContractShortLabel(contractCode))}</strong> (Código T-Registro ${esc(contractCode)}) para desempeñar el cargo de <strong>${esc(emp.position)}</strong> en el área de <strong>${esc(emp.department || 'Operaciones')}</strong>, sujetándose a las directivas, reglamento interno y políticas de EL EMPLEADOR.</div>
+      <div class="clause"><strong>SEGUNDO (VIGENCIA Y PERIODO DE PRUEBA):</strong> El presente contrato rige desde el <strong>${esc(hireDateStr)}</strong>${contractCode === '01' ? ' a plazo indeterminado' : ` hasta el <strong>${esc(endDateStr)}</strong>`}. Conforme al Art. 10 del D.S. N° 003-97-TR, los primeros tres (3) meses constituyen periodo de prueba legal.</div>
+      <div class="clause"><strong>TERCERO (JORNADA Y HORARIO):</strong> EL TRABAJADOR cumplirá su prestación de servicios dentro del horario asignado por EL EMPLEADOR${contractCode === '11' ? ' en jornada a tiempo parcial menor a cuatro (4) horas diarias promedio' : ', respetando la jornada máxima legal vigente (Art. 25 de la Constitución Política del Perú y D.S. N° 007-2002-TR)'}.</div>
+      <div class="clause"><strong>CUARTO (REMUNERACIÓN Y RÉGIMEN LABORAL):</strong> EL EMPLEADOR abonará como remuneración básica mensual la suma de <strong>${esc(salaryStr)}</strong>${emp.hasFamilyAllowance ? ', más la Asignación Familiar vigente de ley' : ''}, bajo el <strong>${esc(regimeLabel)}</strong>, sujeta a los descuentos y aportaciones previsionales (${esc(emp.pensionSystem || 'ONP')}) y tributarias de ley.</div>
+      <div class="clause"><strong>QUINTO (OBLIGACIONES Y CONFIDENCIALIDAD):</strong> EL TRABAJADOR se obliga a cumplir sus funciones con diligencia, buena fe laboral y reserva estricta respecto a la información operativa, comercial y de clientes de EL EMPLEADOR.</div>
+      <div class="clause">En señal de conformidad, las partes suscriben el presente contrato en dos ejemplares de igual tenor en la ciudad de Lima.</div>
+      <div class="signs">
+        <div class="sign-col"><strong>EL EMPLEADOR</strong><br>${esc(companyName)}<br>RUC: ${esc(companyRuc)}</div>
+        <div class="sign-col"><strong>EL TRABAJADOR</strong><br>${esc(emp.fullName)}<br>Doc.: ${esc(emp.documentNumber)}</div>
+      </div>
+      <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };</script>
+      </body></html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=780');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    } else {
+      this.showToast('Permita ventanas emergentes para visualizar el contrato PDF.', 'warning');
+    }
   }
 
   closeTerminateEmployeeModal(): void {
@@ -15201,6 +15328,9 @@ export class App implements OnInit {
       paternalSurname: this.newEmployee.paternalSurname.trim(),
       maternalSurname: (this.newEmployee.maternalSurname || '').trim(),
       birthDate: (this.newEmployee.birthDate && this.newEmployee.birthDate.trim() !== '' ? this.newEmployee.birthDate.trim() : null) as any,
+      contractEndDate: this.newEmployee.contractType === '01'
+        ? null
+        : (this.newEmployee.contractEndDate && this.newEmployee.contractEndDate.trim() !== '' ? this.newEmployee.contractEndDate.trim() : null),
       email: this.newEmployee.email && this.newEmployee.email.trim() !== '' ? this.newEmployee.email.trim() : undefined,
       phone: this.newEmployee.phone && this.newEmployee.phone.trim() !== '' ? this.newEmployee.phone.trim() : undefined,
       department: this.newEmployee.department && this.newEmployee.department.trim() !== '' ? this.newEmployee.department.trim() : 'Operaciones',

@@ -126,6 +126,31 @@
           </div>
           }
 
+          <!-- Alerta de Vencimiento de Contratos (SUNAFIL) -->
+          @if (host().expiringContracts().length > 0) {
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 text-xs font-medium text-amber-800 shrink-0">
+              <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+              </svg>
+              <span>Contratos por vencer / vencidos:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              @for (c of host().expiringContracts(); track c.emp.id) {
+              <button type="button" (click)="host().openEditEmployeeModal(c.emp)"
+                [class]="c.info.status === 'EXPIRED'
+                  ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs text-rose-800 hover:bg-rose-50 transition cursor-pointer'
+                  : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-xs text-amber-900 hover:bg-amber-50 transition cursor-pointer'">
+                <span class="font-medium">{{ c.emp.fullName }}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-normal">
+                  {{ c.info.status === 'EXPIRED' ? 'Venció ' + c.info.dateLabel : 'Vence ' + c.info.dateLabel + ' (' + c.info.daysLeft + 'd)' }}
+                </span>
+              </button>
+              }
+            </div>
+          </div>
+          }
+
           <!-- Toolbar de Búsqueda y Filtros de Colaboradores -->
           <div
             class="bg-white border border-slate-200/90 rounded-xl shadow-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -259,7 +284,17 @@
                     </td>
                     <td class="py-3 px-4">
                       <div class="text-slate-800 font-medium">{{ emp.position }}</div>
-                      <div class="text-[10px] text-slate-400">{{ emp.department || 'Operaciones' }}</div>
+                      <div class="text-[10px] text-slate-400">{{ emp.department || 'Operaciones' }} · {{ host().getContractShortLabel(emp.contractType) }}</div>
+                      @if (host().getContractExpiryInfo(emp); as cExp) {
+                      <span
+                        [class]="cExp.status === 'EXPIRED'
+                          ? 'inline-block mt-0.5 px-1.5 py-[1px] rounded text-[9px] font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                          : (cExp.status === 'EXPIRING_SOON'
+                            ? 'inline-block mt-0.5 px-1.5 py-[1px] rounded text-[9px] font-medium bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'inline-block mt-0.5 px-1.5 py-[1px] rounded text-[9px] font-normal bg-slate-50 text-slate-500 border border-slate-200')">
+                        {{ cExp.status === 'EXPIRED' ? 'Contrato vencido ' + cExp.dateLabel : 'Vence ' + cExp.dateLabel }}
+                      </span>
+                      }
                     </td>
                     <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">
                       {{ host().formatCurrency(emp.basicSalary) }}
@@ -440,6 +475,22 @@
                 <div class="flex-1 min-w-0">
                   <div class="font-medium text-slate-800 group-hover:text-blue-700">Editar Colaborador</div>
                   <div class="text-[10px] text-slate-400">Datos laborales y previsionales</div>
+                </div>
+              </button>
+
+              <!-- Contrato Laboral PDF -->
+              <button type="button" (click)="host().printEmployeeContract(activeEmp); host().closeEmployeeActionDropdown()"
+                class="w-full px-2.5 py-2 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/80 rounded-lg flex items-center gap-2.5 transition text-left cursor-pointer group">
+                <span
+                  class="w-7 h-7 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-medium text-slate-800 group-hover:text-emerald-700">Contrato PDF (SUNAFIL)</div>
+                  <div class="text-[10px] text-slate-400">{{ host().getContractShortLabel(activeEmp.contractType) }}</div>
                 </div>
               </button>
 

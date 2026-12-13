@@ -184,7 +184,8 @@ model Employee {
   regime                  String   @default("DL_728") // DL_728 (General), REMYPE_MICRO, REMYPE_PEQUENA, AGRARIO_LEY_31110
   position                String   // Cargo / Ocupación
   department              String?  // Área / Centro de Costos
-  contractType            String   @default("01") // 01=Indeterminado, 02=Modalidad
+  contractType            String   @default("01") // Tabla 12 T-Registro SUNAT (01=Indeterminado, 02-10=Modalidad, 11=Tiempo Parcial)
+  contractEndDate         DateTime? // Fecha de vencimiento para contratos sujetos a modalidad / tiempo parcial
   hireDate                DateTime @default(now())
   terminationDate         DateTime? // Fecha de Cese / Baja (T-Registro)
   terminationReason       String?   // Motivo de Cese / Baja (T-Registro SUNAT)

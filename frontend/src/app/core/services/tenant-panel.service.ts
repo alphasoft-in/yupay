@@ -37,6 +37,7 @@ export interface Employee {
   position: string;
   department?: string;
   contractType: string;
+  contractEndDate?: string | null;
   hireDate: string;
   terminationDate?: string;
   terminationReason?: string;
